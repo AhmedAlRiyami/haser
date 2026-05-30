@@ -1,0 +1,233 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { SpendingBarChart } from "@/components/charts/spending-bar-chart";
+import { CategoryDonutChart } from "@/components/charts/category-donut-chart";
+import { BudgetProgress } from "@/components/transactions/budget-progress";
+import { CategoryBadge } from "@/components/transactions/category-badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Hash } from "lucide-react";
+import type { Transaction } from "@/lib/db";
+import { createClient } from "@/lib/supabase";
+
+type Summary = {
+  year: number;
+  month: number;
+  totalSpent: number;
+  totalIncome: number;
+  transactionCount: number;
+  biggestCategory: { name: string; icon: string; amount: number } | null;
+  categories: { name: string; icon: string; color: string; amount: number }[];
+  dailyArray: { day: number; amount: number }[];
+  budgetProgress: { id: string; category: { id: string; name: string; icon: string; color: string } | null; limit: number; spent: number; pct: number }[];
+};
+
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export default function DashboardPage() {
+  const now = new Date();
+  const [year, setYear] = useState(now.getFullYear());
+  const [month, setMonth] = useState(now.getMonth() + 1);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [recentTx, setRecentTx] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [summaryRes, txRes] = await Promise.all([
+      fetch(`/api/analytics/summary?year=${year}&month=${month}`).then((r) => r.json()),
+      fetch("/api/transactions?page=1&limit=10").then((r) => r.json()),
+    ]);
+    setSummary(summaryRes);
+    setRecentTx(txRes.data ?? []);
+    setLoading(false);
+  }, [year, month]);
+
+  useEffect(() => { load(); }, [load]);
+
+  function prevMonth() {
+    if (month === 1) { setYear((y) => y - 1); setMonth(12); }
+    else setMonth((m) => m - 1);
+  }
+  function nextMonth() {
+    const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
+    if (isCurrentMonth) return;
+    if (month === 12) { setYear((y) => y + 1); setMonth(1); }
+    else setMonth((m) => m + 1);
+  }
+
+  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
+
+  const sar = (n: number) => n.toLocaleString("en-SA", { style: "currency", currency: "SAR", maximumFractionDigits: 0 });
+
+  return (
+    <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
+
+      {/* Month selector */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={prevMonth}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-sm font-medium text-foreground w-20 text-center">
+            {MONTH_NAMES[month - 1]} {year}
+          </span>
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={nextMonth} disabled={isCurrentMonth}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      {loading ? (
+        <DashboardSkeleton />
+      ) : !summary ? (
+        <p className="text-muted-foreground text-sm">Failed to load data.</p>
+      ) : summary.transactionCount === 0 ? (
+        <EmptyState />
+      ) : (
+        <>
+          {/* Summary cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <SummaryCard
+              label="Total spent"
+              value={sar(summary.totalSpent)}
+              icon={<TrendingDown className="h-4 w-4 text-destructive" />}
+            />
+            <SummaryCard
+              label="Total income"
+              value={sar(summary.totalIncome)}
+              icon={<TrendingUp className="h-4 w-4 text-[#10B981]" />}
+            />
+            <SummaryCard
+              label="Transactions"
+              value={String(summary.transactionCount)}
+              icon={<Hash className="h-4 w-4 text-muted-foreground" />}
+              sub={summary.biggestCategory ? `Top: ${summary.biggestCategory.icon} ${summary.biggestCategory.name}` : undefined}
+            />
+          </div>
+
+          {/* Charts */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Daily spending</p>
+              <SpendingBarChart data={summary.dailyArray} />
+            </div>
+            <div className="rounded-lg border border-border bg-card p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">By category</p>
+              <CategoryDonutChart data={summary.categories} />
+            </div>
+          </div>
+
+          {/* Budget progress */}
+          {summary.budgetProgress.length > 0 && (
+            <div className="rounded-lg border border-border bg-card p-4 space-y-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Budget progress</p>
+              <div className="space-y-4">
+                {summary.budgetProgress.map((b) => (
+                  <div key={b.id} className="space-y-1">
+                    <div className="flex items-center gap-2 text-sm text-foreground">
+                      <span>{b.category?.icon}</span>
+                      <span>{b.category?.name}</span>
+                    </div>
+                    <BudgetProgress spent={b.spent} limit={b.limit} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Recent transactions */}
+          <div className="rounded-lg border border-border bg-card">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Recent transactions</p>
+              <Link href="/transactions" className="text-xs text-primary hover:underline">View all</Link>
+            </div>
+            {recentTx.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-muted-foreground text-center">No transactions this month.</p>
+            ) : (
+              <div className="divide-y divide-border">
+                {recentTx.map((tx) => (
+                  <Link
+                    key={tx.id}
+                    href={`/transactions/${tx.id}`}
+                    className="flex items-center justify-between px-4 py-3 hover:bg-[#161616] transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-lg leading-none">{(tx.category as { icon?: string } | null)?.icon ?? "📦"}</span>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{tx.merchant}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(tx.transaction_date).toLocaleDateString("en-SA", { month: "short", day: "numeric" })}
+                          {" · "}
+                          <CategoryBadge category={tx.category} />
+                        </p>
+                      </div>
+                    </div>
+                    <span className={`font-mono text-sm font-medium ${tx.type === "credit" ? "text-[#10B981]" : "text-foreground"}`}>
+                      {tx.type === "credit" ? "+" : "-"}
+                      {Number(tx.amount).toLocaleString("en-SA", { style: "currency", currency: "SAR" })}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function SummaryCard({ label, value, icon, sub }: { label: string; value: string; icon: React.ReactNode; sub?: string }) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4 space-y-1">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
+        {icon}
+      </div>
+      <p className="text-2xl font-mono font-semibold text-foreground">{value}</p>
+      {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="rounded-lg border border-border bg-card p-12 text-center space-y-3">
+      <p className="text-foreground font-medium">No transactions yet</p>
+      <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+        Set up your iPhone Shortcut to start sending transactions automatically, or add one manually.
+      </p>
+      <div className="flex items-center justify-center gap-3 pt-2">
+        <Link href="/settings/api">
+          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+            Get API key
+          </Button>
+        </Link>
+        <Link href="/transactions/new">
+          <Button size="sm" variant="outline" className="border-border">
+            Add manually
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-lg bg-muted" />)}
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Skeleton className="h-48 rounded-lg bg-muted" />
+        <Skeleton className="h-48 rounded-lg bg-muted" />
+      </div>
+      <Skeleton className="h-48 rounded-lg bg-muted" />
+    </div>
+  );
+}
