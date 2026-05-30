@@ -38,17 +38,6 @@ export default function LoginPage() {
     });
   }
 
-  async function handlePhoneLogin(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    const fd = new FormData(e.currentTarget);
-    const phone = fd.get("phone") as string;
-    const { error } = await supabase.auth.signInWithOtp({ phone, options: { channel: "sms" } });
-    if (error) { setError(error.message); setLoading(false); }
-    else router.push(`/auth/verify?phone=${encodeURIComponent(phone)}&next=/dashboard`);
-  }
-
   async function handleForgotPassword(email: string) {
     if (!email) { setError("Enter your email above first."); return; }
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -67,10 +56,9 @@ export default function LoginPage() {
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="email">
-          <TabsList className="grid grid-cols-3 w-full mb-6 bg-secondary">
+          <TabsList className="grid grid-cols-2 w-full mb-6 bg-secondary">
             <TabsTrigger value="email">Email</TabsTrigger>
             <TabsTrigger value="google">Google</TabsTrigger>
-            <TabsTrigger value="phone">Phone</TabsTrigger>
           </TabsList>
 
           <TabsContent value="email">
@@ -118,18 +106,6 @@ export default function LoginPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="phone">
-            <form onSubmit={handlePhoneLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone number</Label>
-                <Input id="phone" name="phone" type="tel" placeholder="+966 5X XXX XXXX" required />
-              </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
-                {loading ? "Sending code…" : "Send code"}
-              </Button>
-            </form>
-          </TabsContent>
         </Tabs>
 
         <p className="text-center text-sm text-muted-foreground mt-6">

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function SignupPage() {
-  const router = useRouter();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,23 +42,6 @@ export default function SignupPage() {
     });
   }
 
-  async function handlePhoneSignup(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    const fd = new FormData(e.currentTarget);
-    const phone = fd.get("phone") as string;
-
-    const { error } = await supabase.auth.signInWithOtp({
-      phone,
-      options: { channel: "sms" },
-    });
-
-    if (error) setError(error.message);
-    else router.push(`/auth/verify?phone=${encodeURIComponent(phone)}&next=/onboarding`);
-    setLoading(false);
-  }
-
   return (
     <Card className="w-full max-w-md border-border bg-card">
       <CardHeader className="space-y-1 text-center">
@@ -70,15 +51,14 @@ export default function SignupPage() {
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="email">
-          <TabsList className="grid grid-cols-3 w-full mb-6 bg-secondary">
+          <TabsList className="grid grid-cols-2 w-full mb-6 bg-secondary">
             <TabsTrigger value="email">Email</TabsTrigger>
             <TabsTrigger value="google">Google</TabsTrigger>
-            <TabsTrigger value="phone">Phone</TabsTrigger>
           </TabsList>
 
           <TabsContent value="email">
             {message ? (
-              <p className="text-sm text-center text-[var(--success)] py-4">{message}</p>
+              <p className="text-sm text-center text-[#10B981] py-4">{message}</p>
             ) : (
               <form onSubmit={handleEmailSignup} className="space-y-4">
                 <div className="space-y-2">
@@ -109,19 +89,6 @@ export default function SignupPage() {
                 Continue with Google
               </Button>
             </div>
-          </TabsContent>
-
-          <TabsContent value="phone">
-            <form onSubmit={handlePhoneSignup} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone number</Label>
-                <Input id="phone" name="phone" type="tel" placeholder="+966 5X XXX XXXX" required />
-              </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
-                {loading ? "Sending code…" : "Send verification code"}
-              </Button>
-            </form>
           </TabsContent>
         </Tabs>
 
