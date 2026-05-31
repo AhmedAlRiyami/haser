@@ -46,6 +46,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid date" }, { status: 422 });
   }
 
+  // Duplicate check — same user, account, amount, merchant, type and exact timestamp
+  const { data: existing } = await dbAdmin
+    .from("transactions")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("account", account)
+    .eq("amount", amount)
+    .eq("merchant", merchant)
+    .eq("type", type)
+    .eq("transaction_date", parsedDate.toISOString())
+    .maybeSingle();
+
+  if (existing) {
+    return NextResponse.json(
+      { error: "Duplicate transaction", id: existing.id },
+      { status: 409 }
+    );
+  }
+
   // Auto-categorize: find matching category for this user (custom or default)
   const categoryName = categorize(merchant);
   const { data: category } = await dbAdmin
