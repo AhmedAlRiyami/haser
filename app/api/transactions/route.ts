@@ -137,6 +137,7 @@ export async function GET(request: NextRequest) {
   const from = searchParams.get("from");
   const to = searchParams.get("to");
   const search = searchParams.get("search");
+  const account = searchParams.get("account");
 
   const offset = (page - 1) * limit;
 
@@ -152,6 +153,7 @@ export async function GET(request: NextRequest) {
   if (from) query = query.gte("transaction_date", from);
   if (to) query = query.lte("transaction_date", to);
   if (search) query = query.ilike("merchant", `%${search}%`);
+  if (account) query = query.eq("account", account);
 
   const { data, error, count } = await query;
 

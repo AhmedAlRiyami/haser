@@ -22,17 +22,22 @@ export default function TransactionsPage() {
   const [searchInput, setSearchInput] = useState("");
   const [type, setType] = useState("all");
   const [categoryId, setCategoryId] = useState("all");
+  const [account, setAccount] = useState("all");
+  const [accounts, setAccounts] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Load categories once
+  // Load categories + distinct accounts once
   useEffect(() => {
     const supabase = createClient();
-    supabase
-      .from("categories")
-      .select("*")
-      .order("name")
-      .then(({ data }) => setCategories(data ?? []));
+    Promise.all([
+      supabase.from("categories").select("*").order("name"),
+      supabase.from("transactions").select("account"),
+    ]).then(([{ data: cats }, { data: txns }]) => {
+      setCategories(cats ?? []);
+      const unique = [...new Set((txns ?? []).map((t) => t.account))].filter(Boolean).sort();
+      setAccounts(unique);
+    });
   }, []);
 
   const fetchTransactions = useCallback(async () => {
@@ -41,13 +46,14 @@ export default function TransactionsPage() {
     if (search) params.set("search", search);
     if (type !== "all") params.set("type", type);
     if (categoryId !== "all") params.set("category_id", categoryId);
+    if (account !== "all") params.set("account", account);
 
     const res = await fetch(`/api/transactions?${params}`);
     const json = await res.json();
     setTransactions(json.data ?? []);
     setTotal(json.total ?? 0);
     setLoading(false);
-  }, [page, search, type, categoryId]);
+  }, [page, search, type, categoryId, account]);
 
   useEffect(() => { fetchTransactions(); }, [fetchTransactions]);
 
@@ -111,6 +117,22 @@ export default function TransactionsPage() {
             ))}
           </SelectContent>
         </Select>
+
+        {accounts.length > 1 && (
+          <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
+            <SelectTrigger className="w-48 bg-card border-border">
+              <SelectValue placeholder="Account" />
+            </SelectTrigger>
+            <SelectContent className="bg-card border-border">
+              <SelectItem value="all">All accounts</SelectItem>
+              {accounts.map((a) => (
+                <SelectItem key={a} value={a}>
+                  <span className="font-mono text-xs">{a}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
 
       {/* Table */}
@@ -155,7 +177,10 @@ export default function TransactionsPage() {
                   className="border-b border-border last:border-0 hover:bg-[#161616] transition-colors cursor-pointer"
                   onClick={() => window.location.href = `/transactions/${tx.id}`}
                 >
-                  <td className="px-4 py-3 font-medium text-foreground">{tx.merchant}</td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-foreground">{tx.merchant}</p>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">{tx.account}</p>
+                  </td>
                   <td className="px-4 py-3 hidden sm:table-cell">
                     <CategoryBadge category={tx.category} />
                   </td>
