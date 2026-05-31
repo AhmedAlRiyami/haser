@@ -118,21 +118,19 @@ export default function TransactionsPage() {
           </SelectContent>
         </Select>
 
-        {accounts.length > 1 && (
-          <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
-            <SelectTrigger className="w-48 bg-card border-border">
-              <SelectValue placeholder="Account" />
-            </SelectTrigger>
-            <SelectContent className="bg-card border-border">
-              <SelectItem value="all">All accounts</SelectItem>
-              {accounts.map((a) => (
-                <SelectItem key={a} value={a}>
-                  <span className="font-mono text-xs">{a}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
+          <SelectTrigger className="w-48 bg-card border-border">
+            <SelectValue placeholder="Account" />
+          </SelectTrigger>
+          <SelectContent className="bg-card border-border">
+            <SelectItem value="all">All accounts</SelectItem>
+            {accounts.map((a) => (
+              <SelectItem key={a} value={a}>
+                <span className="font-mono text-xs">{a}</span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}
