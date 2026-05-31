@@ -108,12 +108,6 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
           <span>Account: {tx.account}</span>
           <span>·</span>
           <span className="capitalize">{tx.source}</span>
-          {tx.available_balance != null && (
-            <>
-              <span>·</span>
-              <span>Balance: {Number(tx.available_balance).toLocaleString("en-SA", { style: "currency", currency: "SAR" })}</span>
-            </>
-          )}
         </div>
       </div>
 

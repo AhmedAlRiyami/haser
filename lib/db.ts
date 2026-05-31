@@ -68,7 +68,6 @@ export type Transaction = {
   merchant: string;
   category_id: string | null;
   type: "debit" | "credit";
-  available_balance: number | null;
   source: "api" | "manual";
   note: string | null;
   transaction_date: string;

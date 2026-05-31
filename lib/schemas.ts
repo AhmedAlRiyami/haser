@@ -9,7 +9,6 @@ export const transactionIntakeSchema = z.object({
   ),
   merchant: z.string().min(1),
   type: z.enum(["debit", "credit"]),
-  available_balance: z.number().optional(),
 });
 
 export type TransactionIntake = z.infer<typeof transactionIntakeSchema>;

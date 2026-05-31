@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { account, amount, date, merchant, type, available_balance } = parsed.data;
+  const { account, amount, date, merchant, type } = parsed.data;
 
   const parsedDate = new Date(date);
   if (isNaN(parsedDate.getTime())) {
@@ -84,7 +84,6 @@ export async function POST(request: NextRequest) {
       merchant,
       type,
       category_id: category?.id ?? null,
-      available_balance: available_balance ?? null,
       source: "api",
       transaction_date: parsedDate.toISOString(),
     })
