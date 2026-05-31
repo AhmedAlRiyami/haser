@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { useCurrency } from "@/lib/hooks/use-currency";
 
 const PAGE_SIZE = 20;
 
@@ -51,13 +52,14 @@ export default function TransactionsPage() {
   useEffect(() => { fetchTransactions(); }, [fetchTransactions]);
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
+  const { fmt } = useCurrency();
 
   function formatAmount(tx: Transaction) {
     const sign = tx.type === "credit" ? "+" : "-";
     const color = tx.type === "credit" ? "text-[#10B981]" : "text-foreground";
     return (
       <span className={`font-mono ${color}`}>
-        {sign}{Number(tx.amount).toLocaleString("en-SA", { style: "currency", currency: "SAR" })}
+        {sign}{fmt(Number(tx.amount), { decimals: 3 })}
       </span>
     );
   }

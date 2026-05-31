@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ArrowLeft, Trash2 } from "lucide-react";
+import { useCurrency } from "@/lib/hooks/use-currency";
 
 export default function TransactionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -81,7 +82,8 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
 
   if (!tx) return <div className="p-8 text-muted-foreground">Transaction not found.</div>;
 
-  const amount = Number(tx.amount).toLocaleString("en-SA", { style: "currency", currency: "SAR" });
+  const { fmt } = useCurrency();
+  const amount = fmt(Number(tx.amount), { decimals: 3 });
   const isCredit = tx.type === "credit";
 
   return (

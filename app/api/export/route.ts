@@ -19,13 +19,17 @@ export async function GET(request: NextRequest) {
   const from = dateRe.test(rawFrom) ? rawFrom : defaultFrom;
   const to = dateRe.test(rawTo) ? rawTo : defaultTo;
 
-  const { data: transactions, error } = await dbAdmin
-    .from("transactions")
-    .select("*, category:categories(*)")
-    .eq("user_id", user.id)
-    .gte("transaction_date", from)
-    .lte("transaction_date", `${to}T23:59:59`)
-    .order("transaction_date", { ascending: false });
+  const [{ data: transactions, error }, { data: userData }] = await Promise.all([
+    dbAdmin
+      .from("transactions")
+      .select("*, category:categories(*)")
+      .eq("user_id", user.id)
+      .gte("transaction_date", from)
+      .lte("transaction_date", `${to}T23:59:59`)
+      .order("transaction_date", { ascending: false }),
+    dbAdmin.from("users").select("currency").eq("id", user.id).single(),
+  ]);
+  const currency = userData?.currency ?? "OMR";
 
   if (error || !transactions) {
     return NextResponse.json({ error: "Failed to fetch transactions" }, { status: 500 });
@@ -46,7 +50,7 @@ export async function GET(request: NextRequest) {
 
   if (format === "pdf") {
     try {
-      const pdfBytes = await generatePDF(transactions as unknown as Transaction[], from, to);
+      const pdfBytes = await generatePDF(transactions as unknown as Transaction[], from, to, currency);
       return new NextResponse(Buffer.from(pdfBytes), {
         status: 200,
         headers: {

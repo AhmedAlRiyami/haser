@@ -21,7 +21,7 @@ export function toPDF(transactions: Transaction[], from: string, to: string): Ui
   throw new Error("Call generatePDF directly");
 }
 
-export async function generatePDF(transactions: Transaction[], from: string, to: string): Promise<ArrayBuffer> {
+export async function generatePDF(transactions: Transaction[], from: string, to: string, currency = "OMR"): Promise<ArrayBuffer> {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
@@ -55,7 +55,7 @@ export async function generatePDF(transactions: Transaction[], from: string, to:
   doc.text("Merchant", cols.merchant, y);
   doc.text("Category", cols.category, y);
   doc.text("Type", cols.type, y);
-  doc.text("Amount (SAR)", cols.amount, y);
+  doc.text(`Amount (${currency})`, cols.amount, y);
   y += 4;
   doc.line(MARGIN, y, PAGE_W - MARGIN, y);
   y += 5;
@@ -98,8 +98,8 @@ export async function generatePDF(transactions: Transaction[], from: string, to:
   y += 6;
   doc.setFontSize(10);
   doc.setTextColor(40, 40, 40);
-  doc.text(`Total spent: ${totalDebit.toFixed(2)} SAR`, MARGIN, y);
-  doc.text(`Total income: ${totalCredit.toFixed(2)} SAR`, 110, y);
+  doc.text(`Total spent: ${totalDebit.toFixed(3)} ${currency}`, MARGIN, y);
+  doc.text(`Total income: ${totalCredit.toFixed(3)} ${currency}`, 110, y);
 
   return doc.output("arraybuffer") as ArrayBuffer;
 }

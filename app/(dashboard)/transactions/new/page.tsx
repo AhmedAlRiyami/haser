@@ -88,7 +88,7 @@ export default function NewTransactionPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="amount">Amount (SAR) *</Label>
+                <Label htmlFor="amount">Amount *</Label>
                 <Input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"
                   value={form.amount} onChange={(e) => set("amount", e.target.value)} required className="bg-background border-border" />
               </div>

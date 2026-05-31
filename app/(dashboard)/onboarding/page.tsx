@@ -145,7 +145,7 @@ export default function OnboardingPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Monthly limit (SAR)</Label>
+                <Label>Monthly limit</Label>
                 <Input
                   type="number"
                   min="1"

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Hash } from "lucide-react";
 import type { Transaction } from "@/lib/db";
 import { createClient } from "@/lib/supabase";
+import { useCurrency } from "@/lib/hooks/use-currency";
 
 type Summary = {
   year: number;
@@ -59,8 +60,7 @@ export default function DashboardPage() {
   }
 
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
-
-  const sar = (n: number) => n.toLocaleString("en-SA", { style: "currency", currency: "SAR", maximumFractionDigits: 0 });
+  const { fmt } = useCurrency();
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
@@ -93,12 +93,12 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <SummaryCard
               label="Total spent"
-              value={sar(summary.totalSpent)}
+              value={fmt(summary.totalSpent, { decimals: 2 })}
               icon={<TrendingDown className="h-4 w-4 text-destructive" />}
             />
             <SummaryCard
               label="Total income"
-              value={sar(summary.totalIncome)}
+              value={fmt(summary.totalIncome, { decimals: 2 })}
               icon={<TrendingUp className="h-4 w-4 text-[#10B981]" />}
             />
             <SummaryCard
@@ -168,7 +168,7 @@ export default function DashboardPage() {
                     </div>
                     <span className={`font-mono text-sm font-medium ${tx.type === "credit" ? "text-[#10B981]" : "text-foreground"}`}>
                       {tx.type === "credit" ? "+" : "-"}
-                      {Number(tx.amount).toLocaleString("en-SA", { style: "currency", currency: "SAR" })}
+                      {fmt(Number(tx.amount), { decimals: 3 })}
                     </span>
                   </Link>
                 ))}

@@ -5,14 +5,18 @@ import { ApiKeyDisplay } from "@/components/ui/api-key-display";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/lib/supabase";
 import { toast } from "sonner";
 import { RefreshCw, Terminal } from "lucide-react";
+import { CURRENCIES } from "@/lib/currency";
 
 export default function ApiKeyPage() {
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [currency, setCurrency] = useState("OMR");
+  const [savingCurrency, setSavingCurrency] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -20,11 +24,28 @@ export default function ApiKeyPage() {
     const supabase = createClient();
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) return;
-      const { data } = await supabase.from("users").select("api_key").eq("id", user.id).single();
+      const { data } = await supabase.from("users").select("api_key, currency").eq("id", user.id).single();
       setApiKey(data?.api_key ?? null);
+      if (data?.currency) setCurrency(data.currency);
       setLoading(false);
     });
   }, []);
+
+  async function saveCurrency(value: string) {
+    setSavingCurrency(true);
+    const res = await fetch("/api/settings/currency", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currency: value }),
+    });
+    if (res.ok) {
+      setCurrency(value);
+      toast.success("Currency updated.");
+    } else {
+      toast.error("Failed to update currency.");
+    }
+    setSavingCurrency(false);
+  }
 
   async function regenerate() {
     setRegenerating(true);
@@ -48,6 +69,32 @@ export default function ApiKeyPage() {
           Used by your iPhone Shortcut to post transactions automatically
         </p>
       </div>
+
+      {/* Currency */}
+      <Card className="bg-card border-border">
+        <CardHeader>
+          <CardTitle className="text-base">Currency</CardTitle>
+          <CardDescription>Used for all amounts across the dashboard</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <Skeleton className="h-10 rounded-lg bg-muted" />
+          ) : (
+            <Select value={currency} onValueChange={(v) => { if (v) saveCurrency(v); }} disabled={savingCurrency}>
+              <SelectTrigger className="w-64 bg-background border-border">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-card border-border">
+                {CURRENCIES.map((c) => (
+                  <SelectItem key={c.code} value={c.code}>
+                    {c.code} — {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </CardContent>
+      </Card>
 
       <Card className="bg-card border-border">
         <CardHeader>
