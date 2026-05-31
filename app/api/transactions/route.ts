@@ -45,6 +45,8 @@ export async function POST(request: NextRequest) {
   if (isNaN(parsedDate.getTime())) {
     return NextResponse.json({ error: "Invalid date" }, { status: 422 });
   }
+  // Truncate to the minute — duplicate detection works within the same minute
+  parsedDate.setSeconds(0, 0);
 
   // Duplicate check — same user, account, amount, merchant, type and exact timestamp
   const { data: existing } = await dbAdmin
