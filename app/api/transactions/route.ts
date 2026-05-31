@@ -24,11 +24,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid API key" }, { status: 401 });
   }
 
-  let body: unknown;
+  let outer: unknown;
   try {
-    body = await request.json();
+    outer = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  // Accept either the new wrapped format { postTransactionReq: "<json string>" }
+  // or the legacy flat format { account, amount, ... }
+  let body: unknown;
+  if (
+    outer !== null &&
+    typeof outer === "object" &&
+    "postTransactionReq" in (outer as object) &&
+    typeof (outer as Record<string, unknown>).postTransactionReq === "string"
+  ) {
+    try {
+      body = JSON.parse((outer as Record<string, string>).postTransactionReq);
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON in postTransactionReq" }, { status: 400 });
+    }
+  } else {
+    body = outer;
   }
 
   const parsed = transactionIntakeSchema.safeParse(body);
