@@ -1,14 +1,14 @@
 export const CURRENCIES = [
-  { code: "OMR", name: "Omani Rial", locale: "ar-OM" },
-  { code: "SAR", name: "Saudi Riyal", locale: "ar-SA" },
-  { code: "AED", name: "UAE Dirham", locale: "ar-AE" },
-  { code: "USD", name: "US Dollar", locale: "en-US" },
-  { code: "EUR", name: "Euro", locale: "en-IE" },
-  { code: "GBP", name: "British Pound", locale: "en-GB" },
-  { code: "KWD", name: "Kuwaiti Dinar", locale: "ar-KW" },
-  { code: "BHD", name: "Bahraini Dinar", locale: "ar-BH" },
-  { code: "QAR", name: "Qatari Riyal", locale: "ar-QA" },
-  { code: "JOD", name: "Jordanian Dinar", locale: "ar-JO" },
+  { code: "OMR", name: "Omani Rial" },
+  { code: "SAR", name: "Saudi Riyal" },
+  { code: "AED", name: "UAE Dirham" },
+  { code: "USD", name: "US Dollar" },
+  { code: "EUR", name: "Euro" },
+  { code: "GBP", name: "British Pound" },
+  { code: "KWD", name: "Kuwaiti Dinar" },
+  { code: "BHD", name: "Bahraini Dinar" },
+  { code: "QAR", name: "Qatari Riyal" },
+  { code: "JOD", name: "Jordanian Dinar" },
 ];
 
 export function formatCurrency(
@@ -16,12 +16,11 @@ export function formatCurrency(
   currency: string,
   opts?: { decimals?: number }
 ): string {
-  const entry = CURRENCIES.find((c) => c.code === currency);
-  const locale = entry?.locale ?? "en-US";
-  return amount.toLocaleString(locale, {
+  const decimals = opts?.decimals ?? 3;
+  return amount.toLocaleString("en-US", {
     style: "currency",
     currency,
-    maximumFractionDigits: opts?.decimals ?? 3,
-    minimumFractionDigits: opts?.decimals ?? 0,
+    maximumFractionDigits: decimals,
+    minimumFractionDigits: decimals,
   });
 }
