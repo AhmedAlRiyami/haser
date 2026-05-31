@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
 
   const { account, amount, date, merchant, type } = parsed.data;
 
-  const parsedDate = new Date(date);
+  const parsedDate = date ? new Date(date) : new Date();
   if (isNaN(parsedDate.getTime())) {
     return NextResponse.json({ error: "Invalid date" }, { status: 422 });
   }
