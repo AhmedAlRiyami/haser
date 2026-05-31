@@ -24,29 +24,49 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid API key" }, { status: 401 });
   }
 
-  let outer: unknown;
-  try {
-    outer = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
+  const contentType = request.headers.get("content-type") ?? "";
 
-  // Accept either the new wrapped format { postTransactionReq: "<json string>" }
-  // or the legacy flat format { account, amount, ... }
   let body: unknown;
-  if (
-    outer !== null &&
-    typeof outer === "object" &&
-    "postTransactionReq" in (outer as object) &&
-    typeof (outer as Record<string, unknown>).postTransactionReq === "string"
-  ) {
+
+  if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
+    // Form submission: postTransactionReq field contains a raw JSON string
+    let formData: FormData;
     try {
-      body = JSON.parse((outer as Record<string, string>).postTransactionReq);
+      formData = await request.formData();
+    } catch {
+      return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
+    }
+    const raw = formData.get("postTransactionReq");
+    if (typeof raw !== "string") {
+      return NextResponse.json({ error: "Missing postTransactionReq field" }, { status: 400 });
+    }
+    try {
+      body = JSON.parse(raw);
     } catch {
       return NextResponse.json({ error: "Invalid JSON in postTransactionReq" }, { status: 400 });
     }
   } else {
-    body = outer;
+    // JSON body: { postTransactionReq: "<json string>" } or flat { account, amount, ... }
+    let outer: unknown;
+    try {
+      outer = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    if (
+      outer !== null &&
+      typeof outer === "object" &&
+      "postTransactionReq" in (outer as object) &&
+      typeof (outer as Record<string, unknown>).postTransactionReq === "string"
+    ) {
+      try {
+        body = JSON.parse((outer as Record<string, string>).postTransactionReq);
+      } catch {
+        return NextResponse.json({ error: "Invalid JSON in postTransactionReq" }, { status: 400 });
+      }
+    } else {
+      body = outer;
+    }
   }
 
   const parsed = transactionIntakeSchema.safeParse(body);
