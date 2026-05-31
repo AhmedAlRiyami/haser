@@ -97,7 +97,8 @@ export default function TransactionsPage() {
 
         <Select value={type} onValueChange={(v) => { if (v) { setType(v); setPage(1); } }}>
           <SelectTrigger className="w-36 bg-card border-border">
-            <SelectValue placeholder="Type" />
+            <span className="text-sm text-muted-foreground mr-1">Type:</span>
+            <SelectValue>{type === "all" ? "All" : type === "debit" ? "Debit" : "Credit"}</SelectValue>
           </SelectTrigger>
           <SelectContent className="bg-card border-border">
             <SelectItem value="all">All types</SelectItem>
@@ -108,7 +109,8 @@ export default function TransactionsPage() {
 
         <Select value={categoryId} onValueChange={(v) => { if (v) { setCategoryId(v); setPage(1); } }}>
           <SelectTrigger className="w-44 bg-card border-border">
-            <SelectValue placeholder="Category" />
+            <span className="text-sm text-muted-foreground mr-1">Category:</span>
+            <SelectValue>{categoryId === "all" ? "All" : (categories.find((c) => c.id === categoryId)?.name ?? "—")}</SelectValue>
           </SelectTrigger>
           <SelectContent className="bg-card border-border">
             <SelectItem value="all">All categories</SelectItem>
@@ -119,8 +121,9 @@ export default function TransactionsPage() {
         </Select>
 
         <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
-          <SelectTrigger className="w-48 bg-card border-border">
-            <SelectValue placeholder="Account" />
+          <SelectTrigger className="w-52 bg-card border-border">
+            <span className="text-sm text-muted-foreground mr-1">Account:</span>
+            <SelectValue>{account === "all" ? "All" : <span className="font-mono text-xs">{account}</span>}</SelectValue>
           </SelectTrigger>
           <SelectContent className="bg-card border-border">
             <SelectItem value="all">All accounts</SelectItem>
