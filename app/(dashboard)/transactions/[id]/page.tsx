@@ -23,6 +23,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const { fmt } = useCurrency();
 
   useEffect(() => {
     const supabase = createClient();
@@ -81,8 +82,6 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   }
 
   if (!tx) return <div className="p-8 text-muted-foreground">Transaction not found.</div>;
-
-  const { fmt } = useCurrency();
   const amount = fmt(Number(tx.amount), { decimals: 3 });
   const isCredit = tx.type === "credit";
 
