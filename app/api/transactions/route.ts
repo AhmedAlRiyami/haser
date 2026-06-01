@@ -29,21 +29,32 @@ export async function POST(request: NextRequest) {
   let body: unknown;
 
   if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
-    // Form submission: postTransactionReq field contains a raw JSON string
     let formData: FormData;
     try {
       formData = await request.formData();
     } catch {
       return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
     }
+
     const raw = formData.get("postTransactionReq");
-    if (typeof raw !== "string") {
-      return NextResponse.json({ error: "Missing postTransactionReq field" }, { status: 400 });
-    }
-    try {
-      body = JSON.parse(raw);
-    } catch {
-      return NextResponse.json({ error: "Invalid JSON in postTransactionReq" }, { status: 400 });
+
+    if (typeof raw === "string" && raw.trim().startsWith("{")) {
+      // postTransactionReq contains a raw JSON string — parse it
+      try {
+        body = JSON.parse(raw);
+      } catch {
+        return NextResponse.json({ error: "Invalid JSON in postTransactionReq" }, { status: 400 });
+      }
+    } else {
+      // Individual form fields: account, amount, date, merchant, type
+      const amountRaw = formData.get("amount");
+      body = {
+        account:  formData.get("account"),
+        amount:   amountRaw !== null ? Number(amountRaw) : undefined,
+        date:     formData.get("date") || null,
+        merchant: formData.get("merchant"),
+        type:     formData.get("type"),
+      };
     }
   } else {
     // JSON body: { postTransactionReq: "<json string>" } or flat { account, amount, ... }
