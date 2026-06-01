@@ -155,10 +155,10 @@ export default function DashboardPage() {
                     href={`/transactions/${tx.id}`}
                     className="flex items-center justify-between px-4 py-3 hover:bg-[#161616] transition-colors"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="text-lg leading-none">{(tx.category as { icon?: string } | null)?.icon ?? "📦"}</span>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">{tx.merchant}</p>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="text-lg leading-none shrink-0">{(tx.category as { icon?: string } | null)?.icon ?? "📦"}</span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate max-w-[180px]">{tx.merchant}</p>
                         <p className="text-xs text-muted-foreground">
                           {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
                           {" · "}

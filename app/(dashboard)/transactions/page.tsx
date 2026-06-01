@@ -178,9 +178,9 @@ export default function TransactionsPage() {
                   className="border-b border-border last:border-0 hover:bg-[#161616] transition-colors cursor-pointer"
                   onClick={() => window.location.href = `/transactions/${tx.id}`}
                 >
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-foreground">{tx.merchant}</p>
-                    <p className="text-xs text-muted-foreground font-mono mt-0.5">{tx.account}</p>
+                  <td className="px-4 py-3 max-w-[160px] sm:max-w-xs">
+                    <p className="font-medium text-foreground truncate">{tx.merchant}</p>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{tx.account}</p>
                   </td>
                   <td className="px-4 py-3 hidden sm:table-cell">
                     <CategoryBadge category={tx.category} />
