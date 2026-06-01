@@ -162,13 +162,13 @@ export default function TransactionsPage() {
             )}
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm table-fixed">
             <thead>
               <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wide">
-                <th className="px-4 py-3 text-left font-medium">Merchant</th>
-                <th className="px-4 py-3 text-left font-medium hidden sm:table-cell">Category</th>
-                <th className="px-4 py-3 text-right font-medium">Amount</th>
-                <th className="px-4 py-3 text-right font-medium hidden md:table-cell">Date</th>
+                <th className="px-4 py-3 text-left font-medium w-full">Merchant</th>
+                <th className="px-4 py-3 text-left font-medium hidden sm:table-cell w-32">Category</th>
+                <th className="px-4 py-3 text-right font-medium w-28 sm:w-32">Amount</th>
+                <th className="px-4 py-3 text-right font-medium hidden md:table-cell w-24">Date</th>
               </tr>
             </thead>
             <tbody>
@@ -178,15 +178,15 @@ export default function TransactionsPage() {
                   className="border-b border-border last:border-0 hover:bg-[#161616] transition-colors cursor-pointer"
                   onClick={() => window.location.href = `/transactions/${tx.id}`}
                 >
-                  <td className="px-4 py-3 max-w-[160px] sm:max-w-xs">
+                  <td className="px-4 py-3 overflow-hidden">
                     <p className="font-medium text-foreground truncate">{tx.merchant}</p>
                     <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{tx.account}</p>
                   </td>
                   <td className="px-4 py-3 hidden sm:table-cell">
                     <CategoryBadge category={tx.category} />
                   </td>
-                  <td className="px-4 py-3 text-right">{formatAmount(tx)}</td>
-                  <td className="px-4 py-3 text-right text-muted-foreground hidden md:table-cell">
+                  <td className="px-4 py-3 text-right whitespace-nowrap">{formatAmount(tx)}</td>
+                  <td className="px-4 py-3 text-right text-muted-foreground hidden md:table-cell whitespace-nowrap">
                     {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
                   </td>
                 </tr>
