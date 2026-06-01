@@ -20,7 +20,7 @@ export function SpendingBarChart({ data }: { data: DayData[] }) {
           cursor={{ fill: "#1F1F1F" }}
           contentStyle={{ background: "#111111", border: "1px solid #1F1F1F", borderRadius: 6, fontSize: 12 }}
           labelStyle={{ color: "#888888" }}
-          formatter={(v) => [Number(v).toLocaleString("en-SA", { style: "currency", currency: "SAR" }), "Spent"]}
+          formatter={(v) => [Number(v).toLocaleString("en-GB", { style: "currency", currency: "SAR" }), "Spent"]}
           labelFormatter={(l) => `Day ${l}`}
         />
         <Bar dataKey="amount" radius={[3, 3, 0, 0]}>

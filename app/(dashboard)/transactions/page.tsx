@@ -187,7 +187,7 @@ export default function TransactionsPage() {
                   </td>
                   <td className="px-4 py-3 text-right">{formatAmount(tx)}</td>
                   <td className="px-4 py-3 text-right text-muted-foreground hidden md:table-cell">
-                    {new Date(tx.transaction_date).toLocaleDateString("en-SA", { month: "short", day: "numeric" })}
+                    {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
                   </td>
                 </tr>
               ))}

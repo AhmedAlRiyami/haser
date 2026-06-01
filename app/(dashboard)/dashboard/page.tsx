@@ -160,7 +160,7 @@ export default function DashboardPage() {
                       <div>
                         <p className="text-sm font-medium text-foreground">{tx.merchant}</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(tx.transaction_date).toLocaleDateString("en-SA", { month: "short", day: "numeric" })}
+                          {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
                           {" · "}
                           <CategoryBadge category={tx.category} />
                         </p>

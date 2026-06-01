@@ -13,8 +13,8 @@ export function BudgetProgress({ spent, limit, currency = "SAR" }: Props) {
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>
-          {spent.toLocaleString("en-SA", { style: "currency", currency })}
-          {" "}<span className="text-muted-foreground/60">of {limit.toLocaleString("en-SA", { style: "currency", currency })}</span>
+          {spent.toLocaleString("en-GB", { style: "currency", currency })}
+          {" "}<span className="text-muted-foreground/60">of {limit.toLocaleString("en-GB", { style: "currency", currency })}</span>
         </span>
         <span className={pct >= 80 ? "text-[#F59E0B]" : ""}>{Math.round(pct)}%</span>
       </div>

@@ -97,7 +97,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
           <div>
             <p className="text-lg font-semibold text-foreground">{tx.merchant}</p>
             <p className="text-sm text-muted-foreground">
-              {new Date(tx.transaction_date).toLocaleDateString("en-SA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
+              {new Date(tx.transaction_date).toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
             </p>
           </div>
           <p className={`text-xl font-mono font-semibold ${isCredit ? "text-[#10B981]" : "text-foreground"}`}>

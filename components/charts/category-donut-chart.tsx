@@ -33,7 +33,7 @@ export function CategoryDonutChart({ data }: { data: CategoryData[] }) {
           contentStyle={{ background: "#111111", border: "1px solid #1F1F1F", borderRadius: 6, fontSize: 12 }}
           formatter={(v, _, props) => {
             const p = (props as { payload?: CategoryData }).payload;
-            return [Number(v).toLocaleString("en-SA", { style: "currency", currency: "SAR" }), `${p?.icon ?? ""} ${p?.name ?? ""}`];
+            return [Number(v).toLocaleString("en-GB", { style: "currency", currency: "SAR" }), `${p?.icon ?? ""} ${p?.name ?? ""}`];
           }}
         />
         <Legend
