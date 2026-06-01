@@ -24,60 +24,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid API key" }, { status: 401 });
   }
 
-  const contentType = request.headers.get("content-type") ?? "";
-
   let body: unknown;
-
-  if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
-    let formData: FormData;
-    try {
-      formData = await request.formData();
-    } catch {
-      return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
-    }
-
-    const raw = formData.get("postTransactionReq");
-
-    if (typeof raw === "string" && raw.trim().startsWith("{")) {
-      // postTransactionReq contains a raw JSON string — parse it
-      try {
-        body = JSON.parse(raw);
-      } catch {
-        return NextResponse.json({ error: "Invalid JSON in postTransactionReq" }, { status: 400 });
-      }
-    } else {
-      // Individual form fields: account, amount, date, merchant, type
-      const amountRaw = formData.get("amount");
-      body = {
-        account:  formData.get("account"),
-        amount:   amountRaw !== null ? Number(amountRaw) : undefined,
-        date:     formData.get("date") || null,
-        merchant: formData.get("merchant"),
-        type:     formData.get("type"),
-      };
-    }
-  } else {
-    // JSON body: { postTransactionReq: "<json string>" } or flat { account, amount, ... }
-    let outer: unknown;
-    try {
-      outer = await request.json();
-    } catch {
-      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-    }
-    if (
-      outer !== null &&
-      typeof outer === "object" &&
-      "postTransactionReq" in (outer as object) &&
-      typeof (outer as Record<string, unknown>).postTransactionReq === "string"
-    ) {
-      try {
-        body = JSON.parse((outer as Record<string, string>).postTransactionReq);
-      } catch {
-        return NextResponse.json({ error: "Invalid JSON in postTransactionReq" }, { status: 400 });
-      }
-    } else {
-      body = outer;
-    }
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const parsed = transactionIntakeSchema.safeParse(body);
