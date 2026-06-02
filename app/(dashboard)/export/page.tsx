@@ -83,7 +83,7 @@ export default function ExportPage() {
         <button
           onClick={() => handleExport("csv")}
           disabled={loading !== null}
-          className="rounded-lg border border-border bg-card p-5 text-left space-y-3 hover:border-primary/50 hover:bg-card/80 transition-all disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-primary"
+          className="rounded-2xl border border-border bg-card shadow-soft p-5 text-left space-y-3 hover:border-primary/50 hover:bg-card/80 transition-all disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-primary"
         >
           <FileSpreadsheet className="h-8 w-8 text-success" />
           <div>
@@ -104,7 +104,7 @@ export default function ExportPage() {
         <button
           onClick={() => handleExport("pdf")}
           disabled={loading !== null}
-          className="rounded-lg border border-border bg-card p-5 text-left space-y-3 hover:border-primary/50 hover:bg-card/80 transition-all disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-primary"
+          className="rounded-2xl border border-border bg-card shadow-soft p-5 text-left space-y-3 hover:border-primary/50 hover:bg-card/80 transition-all disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-primary"
         >
           <FileText className="h-8 w-8 text-primary" />
           <div>

@@ -60,7 +60,7 @@ export default function DashboardPage() {
   }
 
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
-  const { fmt } = useCurrency();
+  const { fmt, currency } = useCurrency();
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
@@ -111,19 +111,19 @@ export default function DashboardPage() {
 
           {/* Charts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-lg border border-border bg-card p-4">
+            <div className="rounded-2xl border border-border bg-card shadow-soft p-4">
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Daily spending</p>
-              <SpendingBarChart data={summary.dailyArray} />
+              <SpendingBarChart data={summary.dailyArray} currency={currency} />
             </div>
-            <div className="rounded-lg border border-border bg-card p-4">
+            <div className="rounded-2xl border border-border bg-card shadow-soft p-4">
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">By category</p>
-              <CategoryDonutChart data={summary.categories} />
+              <CategoryDonutChart data={summary.categories} currency={currency} />
             </div>
           </div>
 
           {/* Budget progress */}
           {summary.budgetProgress.length > 0 && (
-            <div className="rounded-lg border border-border bg-card p-4 space-y-4">
+            <div className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-4">
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Budget progress</p>
               <div className="space-y-4">
                 {summary.budgetProgress.map((b) => (
@@ -140,7 +140,7 @@ export default function DashboardPage() {
           )}
 
           {/* Recent transactions */}
-          <div className="rounded-lg border border-border bg-card">
+          <div className="rounded-2xl border border-border bg-card shadow-soft">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Recent transactions</p>
               <Link href="/transactions" className="text-xs text-primary hover:underline">View all</Link>
@@ -183,12 +183,12 @@ export default function DashboardPage() {
 
 function SummaryCard({ label, value, icon, sub }: { label: string; value: string; icon: React.ReactNode; sub?: string }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4 space-y-1">
+    <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-2 hover:shadow-card transition-shadow">
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
-        {icon}
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary">{icon}</span>
       </div>
-      <p className="text-2xl font-mono font-semibold text-foreground">{value}</p>
+      <p className="text-2xl font-mono font-semibold text-foreground tracking-tight">{value}</p>
       {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
     </div>
   );
@@ -196,7 +196,7 @@ function SummaryCard({ label, value, icon, sub }: { label: string; value: string
 
 function EmptyState() {
   return (
-    <div className="rounded-lg border border-border bg-card p-12 text-center space-y-3">
+    <div className="rounded-2xl border border-border bg-card shadow-soft p-12 text-center space-y-3">
       <p className="text-foreground font-medium">No transactions yet</p>
       <p className="text-sm text-muted-foreground max-w-sm mx-auto">
         Set up your iPhone Shortcut to start sending transactions automatically, or add one manually.

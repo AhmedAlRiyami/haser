@@ -48,9 +48,11 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className="w-full max-w-md border-border bg-card">
+    <Card className="w-full max-w-md border-border bg-card shadow-elevated">
       <CardHeader className="space-y-1 text-center">
-        <div className="text-2xl font-semibold text-foreground mb-1">Haser</div>
+        <div className="flex justify-center mb-2">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl gradient-brand text-white text-lg font-bold shadow-glow">ح</span>
+        </div>
         <CardTitle className="text-xl">Welcome back</CardTitle>
         <CardDescription>Sign in to your account</CardDescription>
       </CardHeader>

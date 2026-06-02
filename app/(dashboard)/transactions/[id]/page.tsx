@@ -92,7 +92,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
       </button>
 
       {/* Transaction summary card */}
-      <div className="rounded-lg border border-border bg-card p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-3">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-lg font-semibold text-foreground">{tx.merchant}</p>

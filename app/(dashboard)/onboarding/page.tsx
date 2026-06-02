@@ -100,7 +100,7 @@ export default function OnboardingPage() {
               <p className="text-sm text-muted-foreground text-center">Loading your key…</p>
             )}
 
-            <div className="rounded-lg border border-border bg-card p-4 space-y-2 text-xs text-muted-foreground">
+            <div className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-2 text-xs text-muted-foreground">
               <p className="font-medium text-foreground text-sm">How to use it</p>
               <ol className="space-y-1.5 list-decimal list-inside">
                 <li>Open <strong className="text-foreground">Shortcuts</strong> on your iPhone</li>
@@ -129,7 +129,7 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-            <div className="rounded-lg border border-border bg-card p-5 space-y-4">
+            <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-4">
               <div className="space-y-2">
                 <Label>Category</Label>
                 <Select value={budgetCategoryId} onValueChange={(v) => v && setBudgetCategoryId(v)}>

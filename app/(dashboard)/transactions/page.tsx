@@ -137,7 +137,7 @@ export default function TransactionsPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border border-border overflow-hidden">
+      <div className="rounded-2xl border border-border overflow-hidden shadow-soft">
         {loading ? (
           <div className="space-y-px">
             {Array.from({ length: 8 }).map((_, i) => (
