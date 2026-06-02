@@ -4,7 +4,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recha
 
 type CategoryData = { name: string; icon: string; color: string; amount: number };
 
-export function CategoryDonutChart({ data }: { data: CategoryData[] }) {
+export function CategoryDonutChart({ data, currency = "OMR" }: { data: CategoryData[]; currency?: string }) {
   if (!data.length) {
     return (
       <div className="flex items-center justify-center h-[200px] text-muted-foreground text-sm">
@@ -22,24 +22,27 @@ export function CategoryDonutChart({ data }: { data: CategoryData[] }) {
           cy="50%"
           innerRadius={55}
           outerRadius={80}
-          paddingAngle={2}
+          paddingAngle={3}
+          cornerRadius={6}
           dataKey="amount"
+          stroke="var(--card)"
+          strokeWidth={2}
         >
           {data.map((entry, i) => (
-            <Cell key={i} fill={entry.color ?? "#6366F1"} />
+            <Cell key={i} fill={entry.color ?? "var(--chart-1)"} />
           ))}
         </Pie>
         <Tooltip
-          contentStyle={{ background: "#111111", border: "1px solid #1F1F1F", borderRadius: 6, fontSize: 12 }}
+          contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 12, fontSize: 12, color: "var(--popover-foreground)", boxShadow: "var(--shadow-lg)" }}
           formatter={(v, _, props) => {
             const p = (props as { payload?: CategoryData }).payload;
-            return [Number(v).toLocaleString("en-GB", { style: "currency", currency: "SAR" }), `${p?.icon ?? ""} ${p?.name ?? ""}`];
+            return [Number(v).toLocaleString("en-GB", { style: "currency", currency }), `${p?.icon ?? ""} ${p?.name ?? ""}`];
           }}
         />
         <Legend
           iconType="circle"
           iconSize={8}
-          wrapperStyle={{ fontSize: 12, color: "#888888" }}
+          wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }}
           formatter={(value, entry) => {
             const payload = entry.payload as unknown as CategoryData;
             return `${payload?.icon ?? ""} ${value}`;

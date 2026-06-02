@@ -48,64 +48,97 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Haser — dark-mode first. Colors from UI/UX brief. */
-:root {
-  /* use dark theme as the only theme in v1 */
-  --background: #0A0A0A;
-  --foreground: #EDEDED;
-  --card: #111111;
-  --card-foreground: #EDEDED;
-  --popover: #111111;
-  --popover-foreground: #EDEDED;
-  --primary: #6366F1;
-  --primary-foreground: #EDEDED;
-  --secondary: #1F1F1F;
-  --secondary-foreground: #EDEDED;
-  --muted: #1F1F1F;
-  --muted-foreground: #888888;
-  --accent: #6366F1;
-  --accent-foreground: #EDEDED;
-  --destructive: #EF4444;
-  --border: #1F1F1F;
-  --input: #1F1F1F;
-  --ring: #6366F1;
-  --success: #10B981;
-  --warning: #F59E0B;
-  --chart-1: #6366F1;
-  --chart-2: #10B981;
-  --chart-3: #F59E0B;
-  --chart-4: #EF4444;
-  --chart-5: #888888;
-  --radius: 0.5rem;
+@theme inline {
+  /* Premium fintech extras */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
 }
 
-/* Keep .dark identical so any toggled dark class still works */
+/* ============================================================
+   Haser — Premium fintech design system
+   Light + dark themes. Deep indigo accent, cool neutrals.
+   ============================================================ */
+
+/* LIGHT (default) */
+:root {
+  --background: #F5F6F8;
+  --foreground: #0B0F19;
+  --card: #FFFFFF;
+  --card-foreground: #0B0F19;
+  --popover: #FFFFFF;
+  --popover-foreground: #0B0F19;
+  --primary: #4F46E5;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EEF0F4;
+  --secondary-foreground: #0B0F19;
+  --muted: #F1F3F6;
+  --muted-foreground: #647084;
+  --accent: #EEF0FF;
+  --accent-foreground: #4338CA;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #E6E8EE;
+  --input: #E6E8EE;
+  --ring: #4F46E5;
+  --success: #059669;
+  --success-foreground: #FFFFFF;
+  --warning: #D97706;
+
+  --chart-1: #4F46E5;
+  --chart-2: #059669;
+  --chart-3: #D97706;
+  --chart-4: #DC2626;
+  --chart-5: #94A3B8;
+
+  --radius: 0.75rem;
+
+  /* Premium gradients + elevation */
+  --gradient-brand: linear-gradient(135deg, #6366F1 0%, #4F46E5 50%, #7C3AED 100%);
+  --gradient-surface: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(248,249,251,0.6) 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+  --shadow-lg: 0 12px 32px -8px rgb(15 23 42 / 0.12), 0 4px 12px -4px rgb(15 23 42 / 0.06);
+  --shadow-glow: 0 8px 28px -6px rgb(79 70 229 / 0.35);
+}
+
+/* DARK — deep slate, not pure black */
 .dark {
-  --background: #0A0A0A;
-  --foreground: #EDEDED;
-  --card: #111111;
-  --card-foreground: #EDEDED;
-  --popover: #111111;
-  --popover-foreground: #EDEDED;
+  --background: #0A0C12;
+  --foreground: #F3F4F7;
+  --card: #14161D;
+  --card-foreground: #F3F4F7;
+  --popover: #14161D;
+  --popover-foreground: #F3F4F7;
   --primary: #6366F1;
-  --primary-foreground: #EDEDED;
-  --secondary: #1F1F1F;
-  --secondary-foreground: #EDEDED;
-  --muted: #1F1F1F;
-  --muted-foreground: #888888;
-  --accent: #6366F1;
-  --accent-foreground: #EDEDED;
-  --destructive: #EF4444;
-  --border: #1F1F1F;
-  --input: #1F1F1F;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1C1F28;
+  --secondary-foreground: #F3F4F7;
+  --muted: #1C1F28;
+  --muted-foreground: #939AAB;
+  --accent: #20242F;
+  --accent-foreground: #C7D2FE;
+  --destructive: #F87171;
+  --destructive-foreground: #1A0B0B;
+  --border: #242833;
+  --input: #242833;
   --ring: #6366F1;
-  --success: #10B981;
-  --warning: #F59E0B;
-  --chart-1: #6366F1;
-  --chart-2: #10B981;
-  --chart-3: #F59E0B;
-  --chart-4: #EF4444;
-  --chart-5: #888888;
+  --success: #34D399;
+  --success-foreground: #052E1B;
+  --warning: #FBBF24;
+
+  --chart-1: #818CF8;
+  --chart-2: #34D399;
+  --chart-3: #FBBF24;
+  --chart-4: #F87171;
+  --chart-5: #64748B;
+
+  --gradient-brand: linear-gradient(135deg, #818CF8 0%, #6366F1 50%, #A78BFA 100%);
+  --gradient-surface: linear-gradient(180deg, rgba(28,31,40,0.6) 0%, rgba(20,22,29,0.3) 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 16px 40px -10px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 8px 30px -6px rgb(99 102 241 / 0.45);
 }
 
 @layer base {
@@ -114,8 +147,41 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: radial-gradient(1200px 600px at 100% -10%, color-mix(in oklch, var(--primary) 7%, transparent), transparent 70%);
+    background-attachment: fixed;
   }
   html {
     @apply font-sans;
+    color-scheme: light dark;
   }
+  /* Smooth theme transition */
+  body, .bg-card, .bg-background, [data-slot="card"] {
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+  /* Refined scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--muted-foreground) 50%, transparent);
+    background-clip: padding-box;
+  }
+}
+
+@layer utilities {
+  .gradient-brand { background-image: var(--gradient-brand); }
+  .text-gradient-brand {
+    background-image: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .shadow-card { box-shadow: var(--shadow-md); }
+  .shadow-soft { box-shadow: var(--shadow-sm); }
+  .shadow-elevated { box-shadow: var(--shadow-lg); }
+  .shadow-glow { box-shadow: var(--shadow-glow); }
 }

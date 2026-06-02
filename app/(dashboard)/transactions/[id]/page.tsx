@@ -100,7 +100,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
               {new Date(tx.transaction_date).toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
             </p>
           </div>
-          <p className={`text-xl font-mono font-semibold ${isCredit ? "text-[#10B981]" : "text-foreground"}`}>
+          <p className={`text-xl font-mono font-semibold ${isCredit ? "text-success" : "text-foreground"}`}>
             {isCredit ? "+" : "-"}{amount}
           </p>
         </div>

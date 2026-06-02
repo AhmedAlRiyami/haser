@@ -62,7 +62,7 @@ export default function TransactionsPage() {
 
   function formatAmount(tx: Transaction) {
     const sign = tx.type === "credit" ? "+" : "-";
-    const color = tx.type === "credit" ? "text-[#10B981]" : "text-foreground";
+    const color = tx.type === "credit" ? "text-success" : "text-foreground";
     return (
       <span className={`font-mono ${color}`}>
         {sign}{fmt(Number(tx.amount), { decimals: 3 })}
@@ -175,7 +175,7 @@ export default function TransactionsPage() {
               {transactions.map((tx) => (
                 <tr
                   key={tx.id}
-                  className="border-b border-border last:border-0 hover:bg-[#161616] transition-colors cursor-pointer"
+                  className="border-b border-border last:border-0 hover:bg-secondary/60 transition-colors cursor-pointer"
                   onClick={() => window.location.href = `/transactions/${tx.id}`}
                 >
                   <td className="px-4 py-3 overflow-hidden">

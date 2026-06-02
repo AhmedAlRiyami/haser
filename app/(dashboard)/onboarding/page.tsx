@@ -66,13 +66,13 @@ export default function OnboardingPage() {
         {[1, 2].map((s) => (
           <div key={s} className="flex items-center gap-2">
             <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors ${
-              step > s ? "bg-[#10B981] text-white" :
+              step > s ? "bg-success text-white" :
               step === s ? "bg-primary text-white" :
               "bg-secondary text-muted-foreground"
             }`}>
               {step > s ? <Check className="h-3.5 w-3.5" /> : s}
             </div>
-            {s < 2 && <div className={`w-8 h-px ${step > s ? "bg-[#10B981]" : "bg-border"}`} />}
+            {s < 2 && <div className={`w-8 h-px ${step > s ? "bg-success" : "bg-border"}`} />}
           </div>
         ))}
       </div>

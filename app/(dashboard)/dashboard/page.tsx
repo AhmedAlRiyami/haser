@@ -99,7 +99,7 @@ export default function DashboardPage() {
             <SummaryCard
               label="Total income"
               value={fmt(summary.totalIncome, { decimals: 2 })}
-              icon={<TrendingUp className="h-4 w-4 text-[#10B981]" />}
+              icon={<TrendingUp className="h-4 w-4 text-success" />}
             />
             <SummaryCard
               label="Transactions"
@@ -153,7 +153,7 @@ export default function DashboardPage() {
                   <Link
                     key={tx.id}
                     href={`/transactions/${tx.id}`}
-                    className="flex items-center justify-between px-4 py-3 hover:bg-[#161616] transition-colors"
+                    className="flex items-center justify-between px-4 py-3 hover:bg-secondary/60 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="text-lg leading-none shrink-0">{(tx.category as { icon?: string } | null)?.icon ?? "📦"}</span>
@@ -166,7 +166,7 @@ export default function DashboardPage() {
                         </p>
                       </div>
                     </div>
-                    <span className={`font-mono text-sm font-medium ${tx.type === "credit" ? "text-[#10B981]" : "text-foreground"}`}>
+                    <span className={`font-mono text-sm font-medium ${tx.type === "credit" ? "text-success" : "text-foreground"}`}>
                       {tx.type === "credit" ? "+" : "-"}
                       {fmt(Number(tx.amount), { decimals: 3 })}
                     </span>

@@ -85,7 +85,7 @@ export default function ExportPage() {
           disabled={loading !== null}
           className="rounded-lg border border-border bg-card p-5 text-left space-y-3 hover:border-primary/50 hover:bg-card/80 transition-all disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-primary"
         >
-          <FileSpreadsheet className="h-8 w-8 text-[#10B981]" />
+          <FileSpreadsheet className="h-8 w-8 text-success" />
           <div>
             <p className="font-medium text-foreground text-sm">CSV</p>
             <p className="text-xs text-muted-foreground mt-0.5">Spreadsheet-compatible, all fields</p>

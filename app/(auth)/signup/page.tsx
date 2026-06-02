@@ -58,7 +58,7 @@ export default function SignupPage() {
 
           <TabsContent value="email">
             {message ? (
-              <p className="text-sm text-center text-[#10B981] py-4">{message}</p>
+              <p className="text-sm text-center text-success py-4">{message}</p>
             ) : (
               <form onSubmit={handleEmailSignup} className="space-y-4">
                 <div className="space-y-2">
