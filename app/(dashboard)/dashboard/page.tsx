@@ -132,7 +132,7 @@ export default function DashboardPage() {
                       <span>{b.category?.icon}</span>
                       <span>{b.category?.name}</span>
                     </div>
-                    <BudgetProgress spent={b.spent} limit={b.limit} />
+                    <BudgetProgress spent={b.spent} limit={b.limit} currency={currency} />
                   </div>
                 ))}
               </div>

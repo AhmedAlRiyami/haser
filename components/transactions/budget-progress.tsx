@@ -4,7 +4,7 @@ type Props = {
   currency?: string;
 };
 
-export function BudgetProgress({ spent, limit, currency = "SAR" }: Props) {
+export function BudgetProgress({ spent, limit, currency = "OMR" }: Props) {
   const pct = Math.min((spent / limit) * 100, 100);
   const barColor =
     pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-warning" : "bg-primary";

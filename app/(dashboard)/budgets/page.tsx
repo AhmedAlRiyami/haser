@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Trash2 } from "lucide-react";
+import { useCurrency } from "@/lib/hooks/use-currency";
 
 type CategoryWithSpend = Category & {
   budget: Budget | null;
@@ -19,6 +20,7 @@ export default function BudgetsPage() {
   const [loading, setLoading] = useState(true);
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
+  const { currency } = useCurrency();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -137,7 +139,7 @@ export default function BudgetsPage() {
                   </button>
                 </div>
               </div>
-              <BudgetProgress spent={c.spent} limit={Number(c.budget!.amount)} />
+              <BudgetProgress spent={c.spent} limit={Number(c.budget!.amount)} currency={currency} />
             </div>
           ))}
         </section>
