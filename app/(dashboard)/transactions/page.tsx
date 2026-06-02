@@ -60,6 +60,22 @@ export default function TransactionsPage() {
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const { fmt } = useCurrency();
 
+  async function updateCategory(txId: string, newCatId: string | null) {
+    // Optimistic update
+    setTransactions((prev) =>
+      prev.map((t) =>
+        t.id === txId
+          ? { ...t, category_id: newCatId, category: newCatId ? (categories.find((c) => c.id === newCatId) ?? null) : null }
+          : t
+      )
+    );
+    await fetch(`/api/transactions/${txId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ category_id: newCatId }),
+    });
+  }
+
   function formatAmount(tx: Transaction) {
     const sign = tx.type === "credit" ? "+" : "-";
     const color = tx.type === "credit" ? "text-success" : "text-foreground";
@@ -182,8 +198,23 @@ export default function TransactionsPage() {
                     <p className="font-medium text-foreground truncate">{tx.merchant}</p>
                     <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{tx.account}</p>
                   </td>
-                  <td className="px-4 py-3 hidden sm:table-cell">
-                    <CategoryBadge category={tx.category} />
+                  <td className="px-4 py-3 hidden sm:table-cell" onClick={(e) => e.stopPropagation()}>
+                    <Select
+                      value={tx.category_id ?? "none"}
+                      onValueChange={(v) => { if (v) updateCategory(tx.id, v === "none" ? null : v); }}
+                    >
+                      <SelectTrigger className="h-auto w-auto gap-1 border-0 bg-transparent p-0 shadow-none hover:opacity-80 focus:ring-0 [&>svg]:opacity-50">
+                        <SelectValue>
+                          <CategoryBadge category={tx.category_id ? tx.category : null} />
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-border">
+                        <SelectItem value="none">📦 Uncategorized</SelectItem>
+                        {categories.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">{formatAmount(tx)}</td>
                   <td className="px-4 py-3 text-right text-muted-foreground hidden md:table-cell whitespace-nowrap">
