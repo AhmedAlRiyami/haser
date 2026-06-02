@@ -30,7 +30,7 @@ export default function BudgetsPage() {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-    const [{ data: cats }, { data: budgets }, { data: txns }] = await Promise.all([
+    const [{ data: cats }, budgets, { data: txns }] = await Promise.all([
       supabase.from("categories").select("*").order("name"),
       fetch("/api/budgets").then((r) => r.json()),
       supabase
