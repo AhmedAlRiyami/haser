@@ -45,14 +45,27 @@ export default function BudgetsPage() {
       if (t.category_id) spendMap[t.category_id] = (spendMap[t.category_id] ?? 0) + Number(t.amount);
     });
 
-    const budgetMap: Record<string, Budget> = {};
-    (budgets as Budget[] ?? []).forEach((b) => { budgetMap[b.category_id] = b; });
+    type BudgetWithCategory = Budget & { category?: Category | null };
+    const budgetsArr = (Array.isArray(budgets) ? budgets : []) as BudgetWithCategory[];
+    const budgetedIds = new Set(budgetsArr.map((b) => b.category_id));
 
-    const result: CategoryWithSpend[] = (cats ?? []).map((c) => ({
-      ...c,
-      budget: budgetMap[c.id] ?? null,
-      spent: spendMap[c.id] ?? 0,
-    }));
+    // Active budgets — built from the API response (includes joined category),
+    // so a budget always shows even if its category isn't in the categories list.
+    const active: CategoryWithSpend[] = budgetsArr.map((b) => {
+      const cat = b.category ?? (cats ?? []).find((c) => c.id === b.category_id);
+      return {
+        ...(cat ?? ({ id: b.category_id, name: "Category", icon: "📦", color: "#888888" } as Category)),
+        budget: b,
+        spent: spendMap[b.category_id] ?? 0,
+      };
+    });
+
+    // Categories that don't yet have a budget
+    const without: CategoryWithSpend[] = (cats ?? [])
+      .filter((c) => !budgetedIds.has(c.id))
+      .map((c) => ({ ...c, budget: null, spent: spendMap[c.id] ?? 0 }));
+
+    const result = [...active, ...without];
 
     setCategories(result);
     const initInputs: Record<string, string> = {};
