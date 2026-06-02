@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { useCurrency } from "@/lib/hooks/use-currency";
+import { useRef } from "react";
 
 const PAGE_SIZE = 20;
 
@@ -74,6 +75,13 @@ export default function TransactionsPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ category_id: newCatId }),
     });
+  }
+
+  async function deleteTransaction(txId: string) {
+    // Optimistic removal
+    setTransactions((prev) => prev.filter((t) => t.id !== txId));
+    setTotal((t) => Math.max(0, t - 1));
+    await fetch(`/api/transactions/${txId}`, { method: "DELETE" });
   }
 
   function formatAmount(tx: Transaction) {
@@ -178,52 +186,77 @@ export default function TransactionsPage() {
             )}
           </div>
         ) : (
-          <table className="w-full text-sm table-fixed">
-            <thead>
-              <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wide">
-                <th className="px-4 py-3 text-left font-medium w-full">Merchant</th>
-                <th className="px-4 py-3 text-left font-medium hidden sm:table-cell w-32">Category</th>
-                <th className="px-4 py-3 text-right font-medium w-28 sm:w-32">Amount</th>
-                <th className="px-4 py-3 text-right font-medium hidden md:table-cell w-24">Date</th>
-              </tr>
-            </thead>
-            <tbody>
+          <>
+            {/* Mobile: swipeable cards */}
+            <div className="sm:hidden divide-y divide-border">
               {transactions.map((tx) => (
-                <tr
+                <SwipeableTxCard
                   key={tx.id}
-                  className="border-b border-border last:border-0 hover:bg-secondary/60 transition-colors cursor-pointer"
-                  onClick={() => window.location.href = `/transactions/${tx.id}`}
-                >
-                  <td className="px-4 py-3 overflow-hidden">
-                    <p className="font-medium text-foreground truncate">{tx.merchant}</p>
-                    <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{tx.account}</p>
-                  </td>
-                  <td className="px-4 py-3 hidden sm:table-cell" onClick={(e) => e.stopPropagation()}>
-                    <Select
-                      value={tx.category_id ?? "none"}
-                      onValueChange={(v) => { if (v) updateCategory(tx.id, v === "none" ? null : v); }}
-                    >
-                      <SelectTrigger className="h-auto w-auto gap-1 border-0 bg-transparent p-0 shadow-none hover:opacity-80 focus:ring-0 [&>svg]:opacity-50">
-                        <SelectValue>
-                          <CategoryBadge category={tx.category_id ? tx.category : null} />
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent className="bg-card border-border">
-                        <SelectItem value="none">📦 Uncategorized</SelectItem>
-                        {categories.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">{formatAmount(tx)}</td>
-                  <td className="px-4 py-3 text-right text-muted-foreground hidden md:table-cell whitespace-nowrap">
-                    {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
-                  </td>
-                </tr>
+                  tx={tx}
+                  amount={formatAmount(tx)}
+                  onDelete={() => deleteTransaction(tx.id)}
+                />
               ))}
-            </tbody>
-          </table>
+            </div>
+
+            {/* Desktop: table */}
+            <table className="hidden sm:table w-full text-sm table-fixed">
+              <thead>
+                <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wide">
+                  <th className="px-4 py-3 text-left font-medium w-full">Merchant</th>
+                  <th className="px-4 py-3 text-left font-medium w-32">Category</th>
+                  <th className="px-4 py-3 text-right font-medium w-32">Amount</th>
+                  <th className="px-4 py-3 text-right font-medium hidden md:table-cell w-24">Date</th>
+                  <th className="w-12" />
+                </tr>
+              </thead>
+              <tbody>
+                {transactions.map((tx) => (
+                  <tr
+                    key={tx.id}
+                    className="group border-b border-border last:border-0 hover:bg-secondary/60 transition-colors cursor-pointer"
+                    onClick={() => window.location.href = `/transactions/${tx.id}`}
+                  >
+                    <td className="px-4 py-3 overflow-hidden">
+                      <p className="font-medium text-foreground truncate">{tx.merchant}</p>
+                      <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{tx.account}</p>
+                    </td>
+                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                      <Select
+                        value={tx.category_id ?? "none"}
+                        onValueChange={(v) => { if (v) updateCategory(tx.id, v === "none" ? null : v); }}
+                      >
+                        <SelectTrigger className="h-auto w-auto gap-1 border-0 bg-transparent p-0 shadow-none hover:opacity-80 focus:ring-0 [&>svg]:opacity-50">
+                          <SelectValue>
+                            <CategoryBadge category={tx.category_id ? tx.category : null} />
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent className="bg-card border-border">
+                          <SelectItem value="none">📦 Uncategorized</SelectItem>
+                          {categories.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">{formatAmount(tx)}</td>
+                    <td className="px-4 py-3 text-right text-muted-foreground hidden md:table-cell whitespace-nowrap">
+                      {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
+                    </td>
+                    <td className="px-2 py-3 text-right" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        aria-label="Delete transaction"
+                        onClick={() => deleteTransaction(tx.id)}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive transition-all"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
       </div>
 
@@ -242,6 +275,93 @@ export default function TransactionsPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+const SWIPE_THRESHOLD = 70;
+const DELETE_WIDTH = 88;
+
+function SwipeableTxCard({
+  tx,
+  amount,
+  onDelete,
+}: {
+  tx: Transaction;
+  amount: React.ReactNode;
+  onDelete: () => void;
+}) {
+  const [offset, setOffset] = useState(0);
+  const startX = useRef(0);
+  const dragging = useRef(false);
+  const moved = useRef(false);
+
+  function onTouchStart(e: React.TouchEvent) {
+    startX.current = e.touches[0].clientX;
+    dragging.current = true;
+    moved.current = false;
+  }
+
+  function onTouchMove(e: React.TouchEvent) {
+    if (!dragging.current) return;
+    const delta = e.touches[0].clientX - startX.current;
+    if (Math.abs(delta) > 5) moved.current = true;
+    // Allow swiping left (negative). Start from current open state.
+    const base = offset <= -DELETE_WIDTH ? -DELETE_WIDTH : 0;
+    const next = Math.min(0, Math.max(-DELETE_WIDTH, base + delta));
+    setOffset(next);
+  }
+
+  function onTouchEnd() {
+    dragging.current = false;
+    setOffset((o) => (o <= -SWIPE_THRESHOLD ? -DELETE_WIDTH : 0));
+  }
+
+  function handleTap() {
+    if (moved.current || offset !== 0) {
+      // If open, a tap closes it instead of navigating
+      if (offset !== 0) setOffset(0);
+      return;
+    }
+    window.location.href = `/transactions/${tx.id}`;
+  }
+
+  return (
+    <div className="relative overflow-hidden bg-card">
+      {/* Delete action behind the card */}
+      <button
+        aria-label="Delete transaction"
+        onClick={onDelete}
+        className="absolute inset-y-0 right-0 flex items-center justify-center bg-destructive text-destructive-foreground"
+        style={{ width: DELETE_WIDTH }}
+      >
+        <Trash2 className="h-5 w-5" />
+      </button>
+
+      {/* Foreground swipeable card */}
+      <div
+        className="relative bg-card px-4 py-3 flex items-center justify-between gap-3"
+        style={{
+          transform: `translateX(${offset}px)`,
+          transition: dragging.current ? "none" : "transform 0.2s ease",
+        }}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onClick={handleTap}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="font-medium text-foreground truncate">{tx.merchant}</p>
+          <div className="flex items-center gap-2 mt-1">
+            <CategoryBadge category={tx.category_id ? tx.category : null} />
+            <span className="text-xs text-muted-foreground">
+              {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground font-mono mt-1 truncate">{tx.account}</p>
+        </div>
+        <div className="text-right whitespace-nowrap shrink-0">{amount}</div>
+      </div>
     </div>
   );
 }
