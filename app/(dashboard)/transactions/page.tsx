@@ -127,57 +127,63 @@ export default function TransactionsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            className="pl-9 bg-card border-border"
-            placeholder="Search merchant…"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { setSearch(searchInput); setPage(1); } }}
-          />
+      <div className="space-y-3">
+        {/* Row 1: Search + Type */}
+        <div className="flex gap-3">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              className="pl-9 bg-card border-border"
+              placeholder="Search merchant…"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { setSearch(searchInput); setPage(1); } }}
+            />
+          </div>
+
+          <Select value={type} onValueChange={(v) => { if (v) { setType(v); setPage(1); } }}>
+            <SelectTrigger className="w-36 shrink-0 bg-card border-border">
+              <span className="text-sm text-muted-foreground mr-1">Type:</span>
+              <SelectValue>{type === "all" ? "All" : type === "debit" ? "Debit" : "Credit"}</SelectValue>
+            </SelectTrigger>
+            <SelectContent className="bg-card border-border">
+              <SelectItem value="all">All types</SelectItem>
+              <SelectItem value="debit">Debit</SelectItem>
+              <SelectItem value="credit">Credit</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
-        <Select value={type} onValueChange={(v) => { if (v) { setType(v); setPage(1); } }}>
-          <SelectTrigger className="w-36 bg-card border-border">
-            <span className="text-sm text-muted-foreground mr-1">Type:</span>
-            <SelectValue>{type === "all" ? "All" : type === "debit" ? "Debit" : "Credit"}</SelectValue>
-          </SelectTrigger>
-          <SelectContent className="bg-card border-border">
-            <SelectItem value="all">All types</SelectItem>
-            <SelectItem value="debit">Debit</SelectItem>
-            <SelectItem value="credit">Credit</SelectItem>
-          </SelectContent>
-        </Select>
+        {/* Row 2: Category + Account side by side */}
+        <div className="flex gap-3">
+          <Select value={categoryId} onValueChange={(v) => { if (v) { setCategoryId(v); setPage(1); } }}>
+            <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
+              <span className="text-sm text-muted-foreground mr-1">Category:</span>
+              <SelectValue>{categoryId === "all" ? "All" : (categories.find((c) => c.id === categoryId)?.name ?? "—")}</SelectValue>
+            </SelectTrigger>
+            <SelectContent className="bg-card border-border">
+              <SelectItem value="all">All categories</SelectItem>
+              {categories.map((c) => (
+                <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <Select value={categoryId} onValueChange={(v) => { if (v) { setCategoryId(v); setPage(1); } }}>
-          <SelectTrigger className="w-44 bg-card border-border">
-            <span className="text-sm text-muted-foreground mr-1">Category:</span>
-            <SelectValue>{categoryId === "all" ? "All" : (categories.find((c) => c.id === categoryId)?.name ?? "—")}</SelectValue>
-          </SelectTrigger>
-          <SelectContent className="bg-card border-border">
-            <SelectItem value="all">All categories</SelectItem>
-            {categories.map((c) => (
-              <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
-          <SelectTrigger className="w-52 bg-card border-border">
-            <span className="text-sm text-muted-foreground mr-1">Account:</span>
-            <SelectValue>{account === "all" ? "All" : <span className="font-mono text-xs">{account}</span>}</SelectValue>
-          </SelectTrigger>
-          <SelectContent className="bg-card border-border">
-            <SelectItem value="all">All accounts</SelectItem>
-            {accounts.map((a) => (
-              <SelectItem key={a} value={a}>
-                <span className="font-mono text-xs">{a}</span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
+            <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
+              <span className="text-sm text-muted-foreground mr-1">Account:</span>
+              <SelectValue>{account === "all" ? "All" : <span className="font-mono text-xs truncate">{account}</span>}</SelectValue>
+            </SelectTrigger>
+            <SelectContent className="bg-card border-border">
+              <SelectItem value="all">All accounts</SelectItem>
+              {accounts.map((a) => (
+                <SelectItem key={a} value={a}>
+                  <span className="font-mono text-xs">{a}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Table */}
