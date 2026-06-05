@@ -6,6 +6,9 @@ import { z } from "zod";
 const patchSchema = z.object({
   category_id: z.string().uuid().nullable().optional(),
   note: z.string().nullable().optional(),
+  // When true, save a permanent merchant→category rule and retag all
+  // existing transactions from the same merchant.
+  apply_to_merchant: z.boolean().optional(),
 });
 
 async function getAuthUser(request: NextRequest) {
@@ -32,15 +35,46 @@ export async function PATCH(
     return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
   }
 
+  const { apply_to_merchant, ...updateFields } = parsed.data;
+
   const { data, error } = await dbAdmin
     .from("transactions")
-    .update(parsed.data)
+    .update(updateFields)
     .eq("id", id)
     .eq("user_id", user.id)
     .select("*, category:categories(*)")
     .single();
 
   if (error) return NextResponse.json({ error: "Not found or update failed" }, { status: 404 });
+
+  // "Always for this merchant": persist a rule and retag existing transactions.
+  if (apply_to_merchant && "category_id" in updateFields) {
+    const merchant = data.merchant as string;
+    const categoryId = updateFields.category_id ?? null;
+
+    if (categoryId) {
+      await dbAdmin
+        .from("merchant_rules")
+        .upsert(
+          { user_id: user.id, merchant, category_id: categoryId },
+          { onConflict: "user_id,merchant" }
+        );
+    } else {
+      // Clearing the category removes any existing rule.
+      await dbAdmin
+        .from("merchant_rules")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("merchant", merchant);
+    }
+
+    await dbAdmin
+      .from("transactions")
+      .update({ category_id: categoryId })
+      .eq("user_id", user.id)
+      .eq("merchant", merchant);
+  }
+
   return NextResponse.json(data);
 }
 

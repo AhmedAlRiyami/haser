@@ -8,6 +8,7 @@ import { CategoryBadge } from "@/components/transactions/category-badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Search, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { useCurrency } from "@/lib/hooks/use-currency";
@@ -27,6 +28,12 @@ export default function TransactionsPage() {
   const [accounts, setAccounts] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  // Pending category change awaiting the "this one vs. always" choice
+  const [pendingChange, setPendingChange] = useState<{
+    txId: string;
+    merchant: string;
+    newCatId: string | null;
+  } | null>(null);
 
   // Load categories + distinct accounts once
   useEffect(() => {
@@ -61,19 +68,32 @@ export default function TransactionsPage() {
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const { fmt } = useCurrency();
 
-  async function updateCategory(txId: string, newCatId: string | null) {
-    // Optimistic update
+  // Called when the user picks a category in the list — opens the dialog
+  // asking whether to apply just to this transaction or always for the merchant.
+  function requestCategoryChange(tx: Transaction, newCatId: string | null) {
+    if ((tx.category_id ?? null) === newCatId) return;
+    setPendingChange({ txId: tx.id, merchant: tx.merchant, newCatId });
+  }
+
+  async function applyCategoryChange(applyToMerchant: boolean) {
+    if (!pendingChange) return;
+    const { txId, merchant, newCatId } = pendingChange;
+    setPendingChange(null);
+
+    const newCat = newCatId ? (categories.find((c) => c.id === newCatId) ?? null) : null;
+
+    // Optimistic update — the changed row, plus every same-merchant row if "always"
     setTransactions((prev) =>
-      prev.map((t) =>
-        t.id === txId
-          ? { ...t, category_id: newCatId, category: newCatId ? (categories.find((c) => c.id === newCatId) ?? null) : null }
-          : t
-      )
+      prev.map((t) => {
+        const shouldUpdate = applyToMerchant ? t.merchant === merchant : t.id === txId;
+        return shouldUpdate ? { ...t, category_id: newCatId, category: newCat } : t;
+      })
     );
+
     await fetch(`/api/transactions/${txId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category_id: newCatId }),
+      body: JSON.stringify({ category_id: newCatId, apply_to_merchant: applyToMerchant }),
     });
   }
 
@@ -224,7 +244,7 @@ export default function TransactionsPage() {
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <Select
                         value={tx.category_id ?? "none"}
-                        onValueChange={(v) => { if (v) updateCategory(tx.id, v === "none" ? null : v); }}
+                        onValueChange={(v) => { if (v) requestCategoryChange(tx, v === "none" ? null : v); }}
                       >
                         <SelectTrigger className="h-auto w-auto gap-1 border-0 bg-transparent p-0 shadow-none hover:opacity-80 focus:ring-0 [&>svg]:opacity-50">
                           <SelectValue>
@@ -275,6 +295,44 @@ export default function TransactionsPage() {
           </div>
         </div>
       )}
+
+      {/* Category change scope dialog */}
+      <Dialog open={!!pendingChange} onOpenChange={(o) => { if (!o) setPendingChange(null); }}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>Apply category</DialogTitle>
+            <DialogDescription>
+              {pendingChange && (
+                <>
+                  Change to{" "}
+                  <span className="font-medium text-foreground">
+                    {pendingChange.newCatId
+                      ? (categories.find((c) => c.id === pendingChange.newCatId)?.name ?? "category")
+                      : "Uncategorized"}
+                  </span>
+                  {" "}for <span className="font-mono text-foreground">{pendingChange.merchant}</span>.
+                  How should this apply?
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2">
+            <Button
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={() => applyCategoryChange(true)}
+            >
+              Always for this merchant
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full border-border"
+              onClick={() => applyCategoryChange(false)}
+            >
+              Just this transaction
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

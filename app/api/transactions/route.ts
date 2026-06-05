@@ -67,15 +67,30 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Auto-categorize: find matching category for this user (custom or default)
-  const categoryName = categorize(merchant);
-  const { data: category } = await dbAdmin
-    .from("categories")
-    .select("id")
-    .eq("name", categoryName)
-    .or(`user_id.eq.${user.id},is_default.eq.true`)
-    .limit(1)
-    .single();
+  // Categorize: a user-saved merchant rule ("always") takes priority,
+  // otherwise fall back to keyword auto-categorization.
+  let category: { id: string } | null = null;
+
+  const { data: rule } = await dbAdmin
+    .from("merchant_rules")
+    .select("category_id")
+    .eq("user_id", user.id)
+    .eq("merchant", merchant)
+    .maybeSingle();
+
+  if (rule?.category_id) {
+    category = { id: rule.category_id };
+  } else {
+    const categoryName = categorize(merchant);
+    const { data: matched } = await dbAdmin
+      .from("categories")
+      .select("id")
+      .eq("name", categoryName)
+      .or(`user_id.eq.${user.id},is_default.eq.true`)
+      .limit(1)
+      .single();
+    category = matched ?? null;
+  }
 
   const { data: transaction, error: insertError } = await dbAdmin
     .from("transactions")
