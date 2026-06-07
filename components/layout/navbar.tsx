@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
-import { LayoutDashboard, List, PieChart, Download, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, List, PieChart, Download, Settings, LogOut, Tag } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", mobileLabel: "Home", icon: LayoutDashboard },
   { href: "/transactions", label: "Transactions", mobileLabel: "Txns", icon: List },
   { href: "/budgets", label: "Budgets", mobileLabel: "Budgets", icon: PieChart },
+  { href: "/categories", label: "Categories", mobileLabel: "Tags", icon: Tag },
   { href: "/export", label: "Export", mobileLabel: "Export", icon: Download },
   { href: "/settings", label: "Settings", mobileLabel: "Settings", icon: Settings },
 ];
