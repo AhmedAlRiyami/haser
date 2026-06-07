@@ -14,7 +14,7 @@ import { Plus, Search, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { useCurrency } from "@/lib/hooks/use-currency";
 import { useRef } from "react";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -28,6 +28,7 @@ export default function TransactionsPage() {
   const [accounts, setAccounts] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pageSize, setPageSize] = useState(20);
   // Pending category change awaiting the "this one vs. always" choice
   const [pendingChange, setPendingChange] = useState<{
     txId: string;
@@ -50,7 +51,7 @@ export default function TransactionsPage() {
 
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
-    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+    const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
     if (search) params.set("search", search);
     if (type !== "all") params.set("type", type);
     if (categoryId !== "all") params.set("category_id", categoryId);
@@ -61,11 +62,11 @@ export default function TransactionsPage() {
     setTransactions(json.data ?? []);
     setTotal(json.total ?? 0);
     setLoading(false);
-  }, [page, search, type, categoryId, account]);
+  }, [page, pageSize, search, type, categoryId, account]);
 
   useEffect(() => { fetchTransactions(); }, [fetchTransactions]);
 
-  const totalPages = Math.ceil(total / PAGE_SIZE);
+  const totalPages = Math.ceil(total / pageSize);
   const { fmt } = useCurrency();
 
   // Called when the user picks a category in the list — opens the dialog
@@ -291,20 +292,39 @@ export default function TransactionsPage() {
       </div>
 
       {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>{total} transactions</span>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span>Page {page} of {totalPages}</span>
-            <Button variant="ghost" size="icon" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <span>{total} transactions</span>
+        <div className="flex items-center gap-3">
+          {/* Page size selector */}
+          <div className="flex items-center gap-1.5">
+            <span className="hidden sm:inline text-xs">Show</span>
+            <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
+              <SelectTrigger className="h-7 w-16 text-xs bg-card border-border">
+                <SelectValue>{pageSize}</SelectValue>
+              </SelectTrigger>
+              <SelectContent className="bg-card border-border">
+                {PAGE_SIZE_OPTIONS.map((n) => (
+                  <SelectItem key={n} value={String(n)}>{n}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span className="hidden sm:inline text-xs">per page</span>
           </div>
+
+          {/* Page navigation */}
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-xs min-w-[4rem] text-center">{page} / {totalPages}</span>
+              <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Category change scope dialog */}
       <Dialog open={!!pendingChange} onOpenChange={(o) => { if (!o) setPendingChange(null); }}>
