@@ -4,9 +4,11 @@ import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase";
 import type { Category, Budget } from "@/lib/db";
 import { BudgetProgress } from "@/components/transactions/budget-progress";
+import { InstallmentsSection } from "@/components/installments/installments-section";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trash2 } from "lucide-react";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
@@ -111,11 +113,19 @@ export default function BudgetsPage() {
   const categoriesWithout = categories.filter((c) => !c.budget);
 
   return (
-    <div className="p-4 md:p-8 max-w-2xl mx-auto space-y-8">
+    <div className="p-4 md:p-8 max-w-2xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-foreground">Budgets</h1>
-        <p className="text-sm text-muted-foreground mt-1">Monthly spending limits per category</p>
+        <p className="text-sm text-muted-foreground mt-1">Monthly limits & long-term installments</p>
       </div>
+
+      <Tabs defaultValue="monthly">
+        <TabsList className="grid grid-cols-2 w-full bg-secondary">
+          <TabsTrigger value="monthly">Monthly</TabsTrigger>
+          <TabsTrigger value="installments">Installments</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="monthly" className="space-y-8 pt-4">
 
       {/* Active budgets */}
       {categoriesWithBudget.length > 0 && (
@@ -195,6 +205,12 @@ export default function BudgetsPage() {
           ))}
         </section>
       )}
+        </TabsContent>
+
+        <TabsContent value="installments" className="pt-4">
+          <InstallmentsSection />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
