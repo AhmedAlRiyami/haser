@@ -70,9 +70,13 @@ export default function TransactionsPage() {
 
   // Called when the user picks a category in the list — opens the dialog
   // asking whether to apply just to this transaction or always for the merchant.
+  // Deferred with setTimeout so the Select dropdown fully closes before the
+  // Dialog opens (avoids focus-trap conflicts with base-ui).
   function requestCategoryChange(tx: Transaction, newCatId: string | null) {
     if ((tx.category_id ?? null) === newCatId) return;
-    setPendingChange({ txId: tx.id, merchant: tx.merchant, newCatId });
+    setTimeout(() => {
+      setPendingChange({ txId: tx.id, merchant: tx.merchant, newCatId });
+    }, 150);
   }
 
   async function applyCategoryChange(applyToMerchant: boolean) {

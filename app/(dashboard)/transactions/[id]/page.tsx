@@ -23,6 +23,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showScopeDialog, setShowScopeDialog] = useState(false);
   const { fmt } = useCurrency();
 
   useEffect(() => {
@@ -31,11 +32,6 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   }, []);
 
   useEffect(() => {
-    fetch(`/api/transactions?page=1&limit=1`)
-      .then(() => {})
-      .catch(() => {});
-
-    // Fetch this specific transaction
     const supabase = createClient();
     supabase
       .from("transactions")
@@ -52,7 +48,21 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
       });
   }, [id]);
 
-  async function handleSave() {
+  // Check if category actually changed
+  const categoryChanged = tx && (categoryId ?? null) !== (tx.category_id ?? null);
+
+  function handleSaveClick() {
+    if (categoryChanged) {
+      // Ask: just this one or always for this merchant?
+      setShowScopeDialog(true);
+    } else {
+      // Only note changed — save directly
+      doSave(false);
+    }
+  }
+
+  async function doSave(applyToMerchant: boolean) {
+    setShowScopeDialog(false);
     setSaving(true);
     await fetch(`/api/transactions/${id}`, {
       method: "PATCH",
@@ -60,6 +70,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
       body: JSON.stringify({
         category_id: categoryId ?? null,
         note: note || null,
+        apply_to_merchant: applyToMerchant,
       }),
     });
     setSaving(false);
@@ -146,7 +157,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="flex gap-3 pt-2">
-          <Button className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleSave} disabled={saving}>
+          <Button className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleSaveClick} disabled={saving}>
             {saving ? "Saving…" : "Save changes"}
           </Button>
 
@@ -173,6 +184,38 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
           </Dialog>
         </div>
       </div>
+
+      {/* Scope dialog: just this one or always for this merchant? */}
+      <Dialog open={showScopeDialog} onOpenChange={(open) => { if (!open) setShowScopeDialog(false); }}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>Apply category</DialogTitle>
+            <DialogDescription>
+              Change to{" "}
+              <span className="font-medium text-foreground">
+                {categoryId ? (categories.find((c) => c.id === categoryId)?.name ?? "category") : "Uncategorized"}
+              </span>
+              {" "}for <span className="font-mono text-foreground">{tx.merchant}</span>.
+              How should this apply?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2">
+            <Button
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={() => doSave(true)}
+            >
+              Always for this merchant
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full border-border"
+              onClick={() => doSave(false)}
+            >
+              Just this transaction
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
