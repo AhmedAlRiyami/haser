@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
-import { LayoutDashboard, List, PieChart, Settings, LogOut, Tag, Inbox } from "lucide-react";
+import { LayoutDashboard, List, PieChart, Settings, LogOut, Inbox } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const NAV = [
@@ -12,7 +12,6 @@ const NAV = [
   { href: "/transactions", label: "Transactions", mobileLabel: "Txns", icon: List },
   { href: "/inbox", label: "Review", mobileLabel: "Review", icon: Inbox },
   { href: "/budgets", label: "Budgets", mobileLabel: "Budgets", icon: PieChart },
-  { href: "/categories", label: "Categories", mobileLabel: "Tags", icon: Tag },
   { href: "/settings", label: "Settings", mobileLabel: "Settings", icon: Settings },
 ];
 
