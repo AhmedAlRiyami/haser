@@ -1,0 +1,117 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { dbAdmin } from "@/lib/db";
+import { resolveCategoryId } from "@/lib/resolve-category";
+import { z } from "zod";
+
+// Approve payload — the (possibly user-corrected) fields from the review screen.
+const approveSchema = z.object({
+  account: z.string().min(1),
+  amount: z.number().positive(),
+  merchant: z.string().min(1),
+  type: z.enum(["debit", "credit"]),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$/),
+  category_id: z.string().uuid().nullable().optional(),
+});
+
+async function getAuthUser(request: NextRequest) {
+  const supabase = await createServerSupabaseClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  return user;
+}
+
+/** PATCH /api/inbox/[id] — approve a queued SMS, creating a real transaction. */
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const user = await getAuthUser(request);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id } = await params;
+  let body: unknown;
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = approveSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
+  }
+
+  // The item must exist, belong to the user, and still be pending.
+  const { data: item } = await dbAdmin
+    .from("sms_inbox")
+    .select("id, status")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (item.status !== "pending") {
+    return NextResponse.json({ error: "Already processed" }, { status: 409 });
+  }
+
+  const { account, amount, merchant, type, date, category_id } = parsed.data;
+
+  // If the reviewer didn't override the category, resolve it from the merchant.
+  const categoryId = category_id !== undefined
+    ? category_id
+    : await resolveCategoryId(user.id, merchant);
+
+  const txDate = new Date(date);
+  txDate.setSeconds(0, 0);
+
+  const { data: transaction, error: insertError } = await dbAdmin
+    .from("transactions")
+    .insert({
+      user_id: user.id,
+      account,
+      amount,
+      merchant,
+      type,
+      category_id: categoryId ?? null,
+      source: "sms",
+      transaction_date: txDate.toISOString(),
+    })
+    .select("*, category:categories(*)")
+    .single();
+
+  if (insertError) {
+    console.error("Approve insert error:", insertError);
+    return NextResponse.json({ error: "Failed to create transaction" }, { status: 500 });
+  }
+
+  // Purge the raw SMS now that it's been used — the transaction holds
+  // everything we need from here on.
+  await dbAdmin
+    .from("sms_inbox")
+    .update({ status: "approved", transaction_id: transaction.id, raw_message: null })
+    .eq("id", id);
+
+  return NextResponse.json(transaction, { status: 201 });
+}
+
+/** DELETE /api/inbox/[id] — discard a queued SMS without creating anything. */
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const user = await getAuthUser(request);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id } = await params;
+  const { error } = await dbAdmin
+    .from("sms_inbox")
+    .update({ status: "discarded", raw_message: null })
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .eq("status", "pending");
+
+  if (error) {
+    console.error("Discard error:", error);
+    return NextResponse.json({ error: "Failed to discard" }, { status: 500 });
+  }
+
+  return NextResponse.json({ ok: true });
+}

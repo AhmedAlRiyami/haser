@@ -1,0 +1,224 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { createClient } from "@/lib/supabase";
+import type { SmsInbox, Category } from "@/lib/db";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Check, Trash2, Inbox as InboxIcon, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
+
+// Local editable copy of a queued item's fields.
+type Draft = {
+  merchant: string;
+  amount: string;
+  type: "debit" | "credit";
+  account: string;
+  date: string; // YYYY-MM-DD
+  category_id: string; // "none" or a uuid
+};
+
+function toDraft(item: SmsInbox): Draft {
+  return {
+    merchant: item.merchant ?? "",
+    amount: item.amount != null ? String(item.amount) : "",
+    type: item.type ?? "debit",
+    account: item.account ?? "",
+    date: (item.transaction_date ?? new Date().toISOString()).slice(0, 10),
+    category_id: item.category_id ?? "none",
+  };
+}
+
+export default function InboxPage() {
+  const [items, setItems] = useState<SmsInbox[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const res = await fetch("/api/inbox");
+    const json = await res.json();
+    const list: SmsInbox[] = json.data ?? [];
+    setItems(list);
+    setDrafts(Object.fromEntries(list.map((i) => [i.id, toDraft(i)])));
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.from("categories").select("*").order("name").then(({ data }) => {
+      setCategories(data ?? []);
+    });
+    load();
+  }, [load]);
+
+  function patchDraft(id: string, patch: Partial<Draft>) {
+    setDrafts((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+  }
+
+  function removeItem(id: string) {
+    setItems((prev) => prev.filter((i) => i.id !== id));
+  }
+
+  async function approve(item: SmsInbox) {
+    const d = drafts[item.id];
+    if (!d.merchant.trim()) return toast.error("Merchant is required");
+    const amount = Number(d.amount);
+    if (!amount || amount <= 0) return toast.error("Enter a valid amount");
+    if (!d.account.trim()) return toast.error("Account is required");
+
+    setBusy(item.id);
+    const res = await fetch(`/api/inbox/${item.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        merchant: d.merchant.trim(),
+        amount,
+        type: d.type,
+        account: d.account.trim(),
+        date: d.date,
+        category_id: d.category_id === "none" ? null : d.category_id,
+      }),
+    });
+    setBusy(null);
+    if (!res.ok) return toast.error("Couldn't approve — check the fields");
+    removeItem(item.id);
+    toast.success("Transaction added");
+  }
+
+  async function discard(id: string) {
+    setBusy(id);
+    const res = await fetch(`/api/inbox/${id}`, { method: "DELETE" });
+    setBusy(null);
+    if (!res.ok) return toast.error("Couldn't discard");
+    removeItem(id);
+  }
+
+  return (
+    <div className="p-4 md:p-8 max-w-3xl mx-auto space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold text-foreground">Review</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Bank messages waiting to be confirmed. Nothing is added to your transactions until you approve it.
+        </p>
+      </div>
+
+      {loading ? (
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-48 w-full rounded-2xl bg-muted" />
+          ))}
+        </div>
+      ) : items.length === 0 ? (
+        <div className="text-center py-20 text-muted-foreground rounded-2xl border border-border bg-card">
+          <InboxIcon className="h-10 w-10 mx-auto mb-3 opacity-40" />
+          <p className="text-sm">You&apos;re all caught up — no messages to review.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {items.map((item) => {
+            const d = drafts[item.id];
+            if (!d) return null;
+            return (
+              <div key={item.id} className="rounded-2xl border border-border bg-card shadow-soft overflow-hidden">
+                {/* Raw SMS */}
+                <div className="px-4 py-3 bg-secondary/50 border-b border-border">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {item.sender || "Unknown sender"}
+                    </span>
+                    {item.missing_fields.length > 0 && (
+                      <span className="inline-flex items-center gap-1 text-xs text-warning">
+                        <AlertCircle className="h-3.5 w-3.5" />
+                        Check: {item.missing_fields.join(", ")}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-foreground whitespace-pre-wrap break-words">{item.raw_message}</p>
+                </div>
+
+                {/* Editable draft */}
+                <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label>Merchant</Label>
+                    <Input value={d.merchant} onChange={(e) => patchDraft(item.id, { merchant: e.target.value })} placeholder="Merchant name" />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label>Amount</Label>
+                    <Input inputMode="decimal" value={d.amount} onChange={(e) => patchDraft(item.id, { amount: e.target.value })} placeholder="0.000" />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label>Type</Label>
+                    <Select value={d.type} onValueChange={(v) => { if (v) patchDraft(item.id, { type: v as "debit" | "credit" }); }}>
+                      <SelectTrigger><SelectValue>{d.type === "debit" ? "Debit" : "Credit"}</SelectValue></SelectTrigger>
+                      <SelectContent className="bg-card border-border">
+                        <SelectItem value="debit">Debit</SelectItem>
+                        <SelectItem value="credit">Credit</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label>Account</Label>
+                    <Input value={d.account} onChange={(e) => patchDraft(item.id, { account: e.target.value })} placeholder="****1234" />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label>Date</Label>
+                    <Input type="date" value={d.date} onChange={(e) => patchDraft(item.id, { date: e.target.value })} />
+                  </div>
+
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label>Category</Label>
+                    <Select value={d.category_id} onValueChange={(v) => { if (v) patchDraft(item.id, { category_id: v }); }}>
+                      <SelectTrigger>
+                        <SelectValue>
+                          {d.category_id === "none" ? "📦 Uncategorized" : (() => {
+                            const c = categories.find((c) => c.id === d.category_id);
+                            return c ? `${c.icon} ${c.name}` : "Select…";
+                          })()}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-border">
+                        <SelectItem value="none">📦 Uncategorized</SelectItem>
+                        {categories.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="px-4 pb-4 flex gap-2">
+                  <Button
+                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+                    disabled={busy === item.id}
+                    onClick={() => approve(item)}
+                  >
+                    <Check className="h-4 w-4 mr-1" /> Approve
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="border-border"
+                    disabled={busy === item.id}
+                    onClick={() => discard(item.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
