@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Search, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Download } from "lucide-react";
 import { useCurrency } from "@/lib/hooks/use-currency";
 import { useRef } from "react";
 
@@ -124,11 +124,18 @@ export default function TransactionsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-foreground">Transactions</h1>
-        <Link href="/transactions/new">
-          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-            <Plus className="h-4 w-4 mr-1" /> Add
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/export">
+            <Button size="sm" variant="outline" className="border-border">
+              <Download className="h-4 w-4 mr-1" /> Export
+            </Button>
+          </Link>
+          <Link href="/transactions/new">
+            <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+              <Plus className="h-4 w-4 mr-1" /> Add
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
