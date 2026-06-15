@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase";
 import type { Category, Budget } from "@/lib/db";
 import { BudgetProgress } from "@/components/transactions/budget-progress";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trash2 } from "lucide-react";
+import { Trash2, Tag } from "lucide-react";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 type CategoryWithSpend = Category & {
@@ -114,9 +115,16 @@ export default function BudgetsPage() {
 
   return (
     <div className="p-4 md:p-8 max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground">Budgets</h1>
-        <p className="text-sm text-muted-foreground mt-1">Monthly limits & long-term installments</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground">Budgets</h1>
+          <p className="text-sm text-muted-foreground mt-1">Monthly limits & long-term installments</p>
+        </div>
+        <Link href="/categories">
+          <Button size="sm" variant="outline" className="border-border">
+            <Tag className="h-4 w-4 mr-1" /> Categories
+          </Button>
+        </Link>
       </div>
 
       <Tabs defaultValue="monthly">
