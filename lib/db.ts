@@ -68,9 +68,30 @@ export type Transaction = {
   merchant: string;
   category_id: string | null;
   type: "debit" | "credit";
-  source: "api" | "manual";
+  source: "api" | "manual" | "sms";
   note: string | null;
   transaction_date: string;
+  created_at: string;
+  category?: Category | null;
+};
+
+export type SmsInbox = {
+  id: string;
+  user_id: string;
+  raw_message: string;
+  sender: string | null;
+  received_at: string | null;
+  account: string | null;
+  amount: number | null;
+  merchant: string | null;
+  type: "debit" | "credit" | null;
+  transaction_date: string | null;
+  category_id: string | null;
+  confidence: "high" | "low";
+  missing_fields: string[];
+  status: "pending" | "approved" | "discarded";
+  dedup_hash: string | null;
+  transaction_id: string | null;
   created_at: string;
   category?: Category | null;
 };

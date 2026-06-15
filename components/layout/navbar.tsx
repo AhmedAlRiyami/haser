@@ -1,14 +1,16 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
-import { LayoutDashboard, List, PieChart, Download, Settings, LogOut, Tag } from "lucide-react";
+import { LayoutDashboard, List, PieChart, Download, Settings, LogOut, Tag, Inbox } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", mobileLabel: "Home", icon: LayoutDashboard },
   { href: "/transactions", label: "Transactions", mobileLabel: "Txns", icon: List },
+  { href: "/inbox", label: "Review", mobileLabel: "Review", icon: Inbox },
   { href: "/budgets", label: "Budgets", mobileLabel: "Budgets", icon: PieChart },
   { href: "/categories", label: "Categories", mobileLabel: "Tags", icon: Tag },
   { href: "/export", label: "Export", mobileLabel: "Export", icon: Download },
@@ -29,6 +31,18 @@ function Logo() {
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const [reviewCount, setReviewCount] = useState(0);
+
+  // Pending SMS review count for the navbar badge. Refreshes on navigation
+  // so approving/discarding items updates it.
+  useEffect(() => {
+    let active = true;
+    fetch("/api/inbox")
+      .then((r) => (r.ok ? r.json() : { count: 0 }))
+      .then((json) => { if (active) setReviewCount(json.count ?? 0); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [pathname]);
 
   async function logout() {
     const supabase = createClient();
@@ -57,6 +71,11 @@ export function Navbar() {
                 >
                   <Icon className="h-4 w-4" />
                   {label}
+                  {href === "/inbox" && reviewCount > 0 && (
+                    <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                      {reviewCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -100,8 +119,13 @@ export function Navbar() {
                 active ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              <span className={`flex items-center justify-center rounded-lg px-3 py-0.5 transition-colors ${active ? "bg-accent" : ""}`}>
+              <span className={`relative flex items-center justify-center rounded-lg px-3 py-0.5 transition-colors ${active ? "bg-accent" : ""}`}>
                 <Icon className="h-5 w-5" />
+                {href === "/inbox" && reviewCount > 0 && (
+                  <span className="absolute -top-1 right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-semibold text-primary-foreground">
+                    {reviewCount}
+                  </span>
+                )}
               </span>
               <span className="text-[10px] font-medium">{mobileLabel}</span>
             </Link>
