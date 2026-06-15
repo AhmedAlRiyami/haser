@@ -82,9 +82,11 @@ export async function PATCH(
     return NextResponse.json({ error: "Failed to create transaction" }, { status: 500 });
   }
 
+  // Purge the raw SMS now that it's been used — the transaction holds
+  // everything we need from here on.
   await dbAdmin
     .from("sms_inbox")
-    .update({ status: "approved", transaction_id: transaction.id })
+    .update({ status: "approved", transaction_id: transaction.id, raw_message: null })
     .eq("id", id);
 
   return NextResponse.json(transaction, { status: 201 });
@@ -101,7 +103,7 @@ export async function DELETE(
   const { id } = await params;
   const { error } = await dbAdmin
     .from("sms_inbox")
-    .update({ status: "discarded" })
+    .update({ status: "discarded", raw_message: null })
     .eq("id", id)
     .eq("user_id", user.id)
     .eq("status", "pending");

@@ -78,7 +78,7 @@ export type Transaction = {
 export type SmsInbox = {
   id: string;
   user_id: string;
-  raw_message: string;
+  raw_message: string | null; // null once purged (after approve/discard)
   sender: string | null;
   received_at: string | null;
   account: string | null;
