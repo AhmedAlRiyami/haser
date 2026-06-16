@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { dbAdmin } from "@/lib/db";
 import { resolveCategoryId } from "@/lib/resolve-category";
+import { deriveTemplate } from "@/lib/sms-template";
 import { z } from "zod";
 
 // Approve payload — the (possibly user-corrected) fields from the review screen.
@@ -42,7 +43,7 @@ export async function PATCH(
   // The item must exist, belong to the user, and still be pending.
   const { data: item } = await dbAdmin
     .from("sms_inbox")
-    .select("id, status")
+    .select("id, status, raw_message, sender")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -80,6 +81,25 @@ export async function PATCH(
   if (insertError) {
     console.error("Approve insert error:", insertError);
     return NextResponse.json({ error: "Failed to create transaction" }, { status: 500 });
+  }
+
+  // Learn a template from this approval (before purging the text) so future
+  // messages of the same format from this sender auto-confirm. Keyed by sender
+  // and a signature of the pattern, so each distinct format is saved once.
+  if (item.sender && item.raw_message) {
+    const tmpl = deriveTemplate(item.raw_message, { amount, merchant, account, type });
+    if (tmpl) {
+      await dbAdmin.from("sms_templates").upsert(
+        {
+          user_id: user.id,
+          sender: item.sender,
+          signature: tmpl.signature,
+          pattern: tmpl.pattern,
+          default_type: tmpl.default_type,
+        },
+        { onConflict: "user_id,sender,signature" }
+      );
+    }
   }
 
   // Purge the raw SMS now that it's been used — the transaction holds

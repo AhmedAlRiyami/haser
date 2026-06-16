@@ -1,0 +1,178 @@
+/**
+ * SMS templates (v2) — learn a per-sender, per-format parsing rule from an
+ * approved message, then reuse it to auto-confirm future messages of the same
+ * shape.
+ *
+ * A template is a regex with named groups, derived from one sample: the static
+ * bank wording is kept literal, while the variable parts (amount, account,
+ * merchant, date) become capture groups and any *other* numbers (balances, ref
+ * numbers) are wildcarded. This survives value changes within the same format.
+ *
+ * Privacy: the stored pattern contains only the bank's boilerplate text — never
+ * the user's amounts, merchants, or account numbers.
+ */
+import { createHash } from "crypto";
+import { classifyType, type TxType } from "@/lib/classify-type";
+
+type Group = "amount" | "account" | "merchant" | "date";
+type Span = { start: number; len: number; group: Group };
+
+const GROUP_PATTERN: Record<Group, string> = {
+  amount: "(?<amount>[\\d.,]+)",
+  account: "(?<account>\\d{3,4})",
+  merchant: "(?<merchant>.+?)",
+  date: "(?<date>\\d{1,4}[\\d/.\\-]{2,8})",
+};
+
+const NUMBER = /\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?/g;
+
+function num(s: string): number {
+  return Number(s.replace(/,/g, ""));
+}
+
+/** Escape a literal chunk into a tolerant regex: numbers and whitespace flex. */
+function escapeLiteral(text: string): string {
+  const NUM = "\uE000"; // private-use sentinel; survives escaping, not a regex special
+  let t = text.replace(/\d[\d.,]*/g, NUM);          // mark number runs
+  t = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");      // escape regex specials
+  t = t.replace(/\s+/g, "\\s+");                      // tolerant whitespace
+  t = t.split(NUM).join("[\\d.,]+");                 // numbers → tolerant class
+  return t;
+}
+
+/** Find the substring whose numeric value equals `amount`. */
+function findAmountSpan(msg: string, amount: number): Span | null {
+  NUMBER.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = NUMBER.exec(msg))) {
+    if (num(m[0]) === amount) return { start: m.index, len: m[0].length, group: "amount" };
+  }
+  return null;
+}
+
+function findLast4Span(msg: string, account: string): Span | null {
+  const last4 = account.replace(/\D/g, "").slice(-4);
+  if (last4.length < 3) return null;
+  const idx = msg.indexOf(last4);
+  if (idx === -1) return null;
+  return { start: idx, len: last4.length, group: "account" };
+}
+
+function findTextSpan(msg: string, value: string, group: Group): Span | null {
+  const idx = msg.toLowerCase().indexOf(value.toLowerCase());
+  if (idx === -1) return null;
+  return { start: idx, len: value.length, group };
+}
+
+function findDateSpan(msg: string): Span | null {
+  const m = msg.match(/(\d{4}-\d{2}-\d{2})|(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4})/);
+  if (!m || m.index == null) return null;
+  return { start: m.index, len: m[0].length, group: "date" };
+}
+
+function parseDateToken(token: string): string | null {
+  const iso = token.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    const d = new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12));
+    if (!isNaN(d.getTime())) return d.toISOString();
+  }
+  const dmy = token.match(/(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})/);
+  if (dmy) {
+    const year = dmy[3].length === 2 ? 2000 + Number(dmy[3]) : Number(dmy[3]);
+    const d = new Date(Date.UTC(year, Number(dmy[2]) - 1, Number(dmy[1]), 12));
+    if (!isNaN(d.getTime())) return d.toISOString();
+  }
+  return null;
+}
+
+export type DerivedTemplate = { pattern: string; signature: string; default_type: TxType };
+
+/**
+ * Build a template from an approved message + its (corrected) fields. Returns
+ * null when amount/merchant/account can't all be located in the raw text — in
+ * that case we don't save a template and the next message of this shape is
+ * simply reviewed again.
+ */
+export function deriveTemplate(
+  msg: string,
+  fields: { amount: number; merchant: string; account: string; type: TxType }
+): DerivedTemplate | null {
+  const spans = [
+    findAmountSpan(msg, fields.amount),
+    findTextSpan(msg, fields.merchant, "merchant"),
+    findLast4Span(msg, fields.account),
+    findDateSpan(msg),
+  ].filter((s): s is Span => s !== null);
+
+  const hasAll = ["amount", "merchant", "account"].every((g) => spans.some((s) => s.group === g));
+  if (!hasAll) return null;
+
+  // Sort by position and drop any overlaps (keep the earlier span).
+  spans.sort((a, b) => a.start - b.start);
+  const clean: Span[] = [];
+  let lastEnd = -1;
+  for (const s of spans) {
+    if (s.start >= lastEnd) { clean.push(s); lastEnd = s.start + s.len; }
+  }
+
+  let pattern = "";
+  let cursor = 0;
+  for (const s of clean) {
+    pattern += escapeLiteral(msg.slice(cursor, s.start));
+    pattern += GROUP_PATTERN[s.group];
+    cursor = s.start + s.len;
+  }
+  pattern += escapeLiteral(msg.slice(cursor));
+
+  if (pattern.length > 2000) return null; // guard against pathological patterns
+
+  const signature = createHash("sha256").update(pattern).digest("hex").slice(0, 32);
+  return { pattern, signature, default_type: fields.type };
+}
+
+export type AppliedTemplate = {
+  amount: number;
+  merchant: string;
+  account: string;
+  type: TxType;
+  date: string;
+} | null;
+
+/** Apply a saved template to a new message. Returns null if it doesn't match. */
+export function applyTemplate(
+  msg: string,
+  pattern: string,
+  defaultType: TxType,
+  receivedAt?: string | null
+): AppliedTemplate {
+  let groups: Record<string, string> | undefined;
+  try {
+    groups = msg.match(new RegExp(pattern))?.groups;
+  } catch {
+    return null;
+  }
+  if (!groups) return null;
+
+  const amountMatch = (groups.amount ?? "").match(/\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?/);
+  if (!amountMatch) return null;
+  const amount = num(amountMatch[0]);
+  if (!amount || amount <= 0) return null;
+
+  const merchant = (groups.merchant ?? "").trim();
+  if (merchant.length < 2) return null;
+
+  const acDigits = (groups.account ?? "").replace(/\D/g, "").slice(-4);
+  if (acDigits.length < 3) return null;
+  const account = "****" + acDigits;
+
+  const type = classifyType(msg) ?? defaultType;
+
+  let date = groups.date ? parseDateToken(groups.date) : null;
+  if (!date) {
+    date = receivedAt && !isNaN(new Date(receivedAt).getTime())
+      ? new Date(receivedAt).toISOString()
+      : new Date().toISOString();
+  }
+
+  return { amount, merchant: merchant.slice(0, 60), account, type, date };
+}
