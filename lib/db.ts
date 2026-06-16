@@ -96,6 +96,17 @@ export type SmsInbox = {
   category?: Category | null;
 };
 
+export type SmsTemplate = {
+  id: string;
+  user_id: string;
+  sender: string;
+  signature: string;
+  pattern: string;
+  default_type: "debit" | "credit" | null;
+  use_count: number;
+  created_at: string;
+};
+
 export type Budget = {
   id: string;
   user_id: string;
