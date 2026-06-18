@@ -86,13 +86,13 @@ export async function PATCH(
   // Learn a template from this approval (before purging the text) so future
   // messages of the same format from this sender auto-confirm. Keyed by sender
   // and a signature of the pattern, so each distinct format is saved once.
-  if (item.sender && item.raw_message) {
+  if (item.raw_message) {
     const tmpl = deriveTemplate(item.raw_message, { amount, merchant, account, type });
     if (tmpl) {
       await dbAdmin.from("sms_templates").upsert(
         {
           user_id: user.id,
-          sender: item.sender,
+          sender: item.sender ?? "",
           signature: tmpl.signature,
           pattern: tmpl.pattern,
           default_type: tmpl.default_type,

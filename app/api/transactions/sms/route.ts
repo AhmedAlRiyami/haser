@@ -42,18 +42,19 @@ export async function POST(request: NextRequest) {
   if (!message) {
     return NextResponse.json({ error: "Missing 'message'" }, { status: 422 });
   }
-  const sender = typeof body.sender === "string" ? body.sender.trim() : null;
+  const sender = typeof body.sender === "string" ? body.sender.trim() : "";
   const receivedAt = typeof body.receivedAt === "string" ? body.receivedAt : null;
 
   // ── 1. Auto-confirm via a saved template ──────────────────────────────────
-  // Only with a sender (templates are keyed by it) and a known account.
-  if (sender) {
-    const { data: templates } = await dbAdmin
+  // Scope to the sender when one is supplied (precise); otherwise try all of
+  // the user's templates. Auto-confirm still requires a known account.
+  {
+    let templatesQuery = dbAdmin
       .from("sms_templates")
       .select("id, pattern, default_type, use_count")
-      .eq("user_id", user.id)
-      .eq("sender", sender)
-      .order("use_count", { ascending: false });
+      .eq("user_id", user.id);
+    if (sender) templatesQuery = templatesQuery.eq("sender", sender);
+    const { data: templates } = await templatesQuery.order("use_count", { ascending: false });
 
     if (templates && templates.length) {
       const { data: accs } = await dbAdmin
@@ -141,7 +142,7 @@ export async function POST(request: NextRequest) {
     .insert({
       user_id: user.id,
       raw_message: message,
-      sender,
+      sender: sender || null,
       received_at: receivedAt ? new Date(receivedAt).toISOString() : null,
       account: parsed.account,
       amount: parsed.amount,
