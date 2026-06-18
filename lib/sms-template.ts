@@ -19,7 +19,7 @@ type Span = { start: number; len: number; group: Group };
 
 const GROUP_PATTERN: Record<Group, string> = {
   amount: "(?<amount>[\\d.,]+)",
-  account: "(?<account>\\d{3,4})",
+  account: "(?<account>\\d{0,8}[*xX×•·]{2,}\\d{2,6}|\\d{3,6})",
   merchant: "(?<merchant>.+?)",
   date: "(?<date>\\d{1,4}[\\d/.\\-]{2,8})",
 };
@@ -50,12 +50,20 @@ function findAmountSpan(msg: string, amount: number): Span | null {
   return null;
 }
 
-function findLast4Span(msg: string, account: string): Span | null {
-  const last4 = account.replace(/\D/g, "").slice(-4);
-  if (last4.length < 3) return null;
-  const idx = msg.indexOf(last4);
-  if (idx === -1) return null;
-  return { start: idx, len: last4.length, group: "account" };
+function findAccountSpan(msg: string, account: string): Span | null {
+  // Prefer locating the full masked token (e.g. 304XXXXXXXX0018) so the
+  // template captures the whole account as the bank formats it.
+  if (/[*x×•·]/i.test(account)) {
+    const idx = msg.toUpperCase().indexOf(account.toUpperCase());
+    if (idx !== -1) return { start: idx, len: account.length, group: "account" };
+  }
+  // Fallback: anchor on the trailing digit run (bare/labelled accounts).
+  const digits = account.replace(/\D/g, "");
+  if (digits.length >= 3) {
+    const idx = msg.indexOf(digits);
+    if (idx !== -1) return { start: idx, len: digits.length, group: "account" };
+  }
+  return null;
 }
 
 function findTextSpan(msg: string, value: string, group: Group): Span | null {
@@ -100,7 +108,7 @@ export function deriveTemplate(
   const spans = [
     findAmountSpan(msg, fields.amount),
     findTextSpan(msg, fields.merchant, "merchant"),
-    findLast4Span(msg, fields.account),
+    findAccountSpan(msg, fields.account),
     findDateSpan(msg),
   ].filter((s): s is Span => s !== null);
 
@@ -161,9 +169,10 @@ export function applyTemplate(
   const merchant = (groups.merchant ?? "").trim();
   if (merchant.length < 2) return null;
 
-  const acDigits = (groups.account ?? "").replace(/\D/g, "").slice(-4);
-  if (acDigits.length < 3) return null;
-  const account = "****" + acDigits;
+  const accountRaw = (groups.account ?? "").trim();
+  if (accountRaw.replace(/\D/g, "").length < 3) return null;
+  // Preserve the masked token; only synthesize a mask for bare digits.
+  const account = /[*x×•·]/i.test(accountRaw) ? accountRaw.toUpperCase() : "****" + accountRaw.replace(/\D/g, "");
 
   const type = classifyType(msg) ?? defaultType;
 
