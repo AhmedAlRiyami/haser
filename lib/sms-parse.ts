@@ -31,16 +31,24 @@ function toNumber(raw: string): number {
   return Number(raw.replace(/,/g, ""));
 }
 
-/** Last 4 digits of a masked account/card, formatted as ****1234. */
+/**
+ * Account / card as the bank shows it. Preserve the masked token verbatim
+ * (e.g. `304XXXXXXXX0018`, `402211******1234`, `****0018`) rather than reducing
+ * it to the last four digits. Falls back to a generic mask only when the SMS
+ * gives bare labelled digits with no mask of its own.
+ */
 function parseAccount(msg: string): string | null {
-  const patterns = [
-    /(?:\*{2,}|x{2,}|×{2,}|\bending\b\D{0,4}|\bacct\.?\b\D{0,4}|\baccount\b\D{0,4}|\bcard\b\D{0,4})(\d{4})/i,
-    /(?:حساب|بطاقة)\D{0,6}(\d{3,4})/,
-  ];
-  for (const re of patterns) {
-    const m = msg.match(re);
-    if (m) return "****" + m[1].slice(-4);
-  }
+  // 1. A masked account/card token: optional leading digits, a run of mask
+  //    characters (* x × • ·), then trailing digits.
+  const masked = msg.match(/\d{0,8}[*x×•·]{2,}\d{2,6}/i);
+  if (masked) return masked[0].toUpperCase();
+
+  // 2. Labelled bare digits (no mask in the text) → generic mask + the digits.
+  const labelled = msg.match(/(?:ending|acct\.?|account|card)\D{0,4}(\d{3,6})/i);
+  if (labelled) return "****" + labelled[1];
+  const arabic = msg.match(/(?:حساب|بطاقة)\D{0,6}(\d{3,6})/);
+  if (arabic) return "****" + arabic[1];
+
   return null;
 }
 
