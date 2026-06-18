@@ -10,6 +10,7 @@ const DEBIT_KEYWORDS = [
   "purchase", "pos", "withdrawal", "withdrawn", "debited", "debit",
   "payment", "paid", "spent", "deducted", "charge", "charged",
   "used for", "used at", "used on", "card used", "used",
+  "sent", "transferred", "transfer to",
   "شراء", "سحب", "خصم", "دفعة", "دفع", "مشتريات", "تم خصم", "استخدمت", "استخدام",
 ];
 
