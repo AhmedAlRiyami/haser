@@ -21,6 +21,16 @@ type Draft = {
   category_id: string; // "none" or a uuid
 };
 
+// Card label: the sender if the message carried one, otherwise the time it
+// was received (always available) — avoids a meaningless "Unknown sender".
+function cardLabel(item: SmsInbox): string {
+  if (item.sender) return item.sender;
+  const ts = item.received_at ?? item.created_at;
+  return new Date(ts).toLocaleString("en-GB", {
+    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+  });
+}
+
 function toDraft(item: SmsInbox): Draft {
   return {
     merchant: item.merchant ?? "",
@@ -130,7 +140,7 @@ export default function InboxPage() {
                 <div className="px-4 py-3 bg-secondary/50 border-b border-border">
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-muted-foreground">
-                      {item.sender || "Unknown sender"}
+                      {cardLabel(item)}
                     </span>
                     {item.missing_fields.length > 0 && (
                       <span className="inline-flex items-center gap-1 text-xs text-warning">
