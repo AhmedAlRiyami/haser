@@ -77,29 +77,41 @@ function parseAmount(msg: string): number | null {
   return null;
 }
 
-/** Merchant is whatever follows a location preposition, up to a delimiter. */
+/** Trim a raw capture down to a plausible merchant/payee, or null. */
+function cleanMerchant(raw: string): string | null {
+  let m = raw.trim().replace(/\s{2,}/g, " ");
+  m = m.split(/[.\n;،]/)[0];                           // sentence boundary
+  // Stop at the next clause (incl. "from your a/c ..." in transfers).
+  m = m.split(/\s+(?:on|from|card|a\/c|acct|avl|bal|balance|ref|txn|using|dated|account)\b/i)[0];
+  m = m.split(/(?:من|بطاقة|بتاريخ|رصيد|حساب)/)[0];
+  m = m.split(/\s*\*{2,}/)[0];                          // masked card number
+  m = m.replace(/\s+\d[\d/.\-]*$/, "");                 // trailing number / date
+  m = m.replace(/[.،,;:\s]+$/, "").trim();
+  // Reject non-merchants: leading digit, account/balance text, lone stopwords.
+  if (m.length < 2) return null;
+  if (/^\d/.test(m)) return null;
+  if (/\ba\/c\b|account|balance|رصيد/i.test(m)) return null;
+  if (/^(your|the|a|an)$/i.test(m)) return null;
+  return m;
+}
+
+/**
+ * Merchant / payee. Purchases say "at MERCHANT"; outgoing transfers say
+ * "sent ... to PAYEE from your a/c ..."; credits say "from PAYER". Tried in
+ * that order — "to" is safe now because cleanMerchant rejects "to account ...".
+ */
 function parseMerchant(msg: string): string | null {
-  // "at"/"from"/لدى/في mark a merchant. "to" is excluded on purpose — "to
-  // account ..." in a credit SMS is the user's own account, not a merchant.
   const patterns = [
-    /(?:\bat\b|\bfrom\b)\s+(.{2,40})/i,
-    /(?:لدى|في)\s+(.{2,40})/,
+    /\bat\s+(.{2,40})/i,
+    /\bto\s+(.{2,40})/i,
+    /\bfrom\s+(.{2,40})/i,
+    /(?:لدى|في|إلى)\s+(.{2,40})/,
   ];
   for (const re of patterns) {
     const m = msg.match(re);
     if (!m) continue;
-    let merchant = m[1].trim().replace(/\s{2,}/g, " ");
-    // Trim trailing clauses the greedy capture swept up.
-    merchant = merchant.split(/[.\n;،]/)[0];            // sentence boundary
-    merchant = merchant.split(/\s+(?:on|card|avl|bal|balance|ref|txn|using|dated|account)\b/i)[0];
-    merchant = merchant.split(/(?:من|بطاقة|بتاريخ|رصيد|حساب)/)[0];
-    merchant = merchant.split(/\s*\*{2,}/)[0];          // masked card number
-    merchant = merchant.replace(/\s+\d[\d/.\-]*$/, ""); // trailing number / date
-    merchant = merchant.replace(/[.،,;:\s]+$/, "").trim();
-    // Reject matches that are clearly not a merchant (dates, balances, etc.)
-    if (merchant.length >= 2 && !/^\d/.test(merchant) && !/balance|رصيد/i.test(merchant)) {
-      return merchant;
-    }
+    const merchant = cleanMerchant(m[1]);
+    if (merchant) return merchant;
   }
   return null;
 }
