@@ -63,24 +63,42 @@ export async function PATCH(
   const txDate = new Date(date);
   txDate.setSeconds(0, 0);
 
-  const { data: transaction, error: insertError } = await dbAdmin
+  // Don't create a duplicate: if a matching transaction already exists (same
+  // account, amount, merchant, type within the minute), reuse it instead of
+  // inserting a second one. Same dedup key as the auto-confirm path.
+  const { data: existingTx } = await dbAdmin
     .from("transactions")
-    .insert({
-      user_id: user.id,
-      account,
-      amount,
-      merchant,
-      type,
-      category_id: categoryId ?? null,
-      source: "sms",
-      transaction_date: txDate.toISOString(),
-    })
     .select("*, category:categories(*)")
-    .single();
+    .eq("user_id", user.id)
+    .eq("account", account)
+    .eq("amount", amount)
+    .eq("merchant", merchant)
+    .eq("type", type)
+    .eq("transaction_date", txDate.toISOString())
+    .maybeSingle();
 
-  if (insertError) {
-    console.error("Approve insert error:", insertError);
-    return NextResponse.json({ error: "Failed to create transaction" }, { status: 500 });
+  let transaction = existingTx;
+  if (!transaction) {
+    const { data: inserted, error: insertError } = await dbAdmin
+      .from("transactions")
+      .insert({
+        user_id: user.id,
+        account,
+        amount,
+        merchant,
+        type,
+        category_id: categoryId ?? null,
+        source: "sms",
+        transaction_date: txDate.toISOString(),
+      })
+      .select("*, category:categories(*)")
+      .single();
+
+    if (insertError || !inserted) {
+      console.error("Approve insert error:", insertError);
+      return NextResponse.json({ error: "Failed to create transaction" }, { status: 500 });
+    }
+    transaction = inserted;
   }
 
   // Learn a template from this approval (before purging the text) so future
@@ -121,7 +139,10 @@ export async function PATCH(
     .update({ status: "approved", transaction_id: transaction.id, raw_message: null })
     .eq("id", id);
 
-  return NextResponse.json(transaction, { status: 201 });
+  return NextResponse.json(
+    { ...transaction, duplicate: !!existingTx },
+    { status: existingTx ? 200 : 201 }
+  );
 }
 
 /** DELETE /api/inbox/[id] — discard a queued SMS without creating anything. */

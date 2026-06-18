@@ -97,8 +97,9 @@ export default function InboxPage() {
     });
     setBusy(null);
     if (!res.ok) return toast.error("Couldn't approve — check the fields");
+    const json = await res.json().catch(() => ({}));
     removeItem(item.id);
-    toast.success("Transaction added");
+    toast.success(json.duplicate ? "Already in your transactions" : "Transaction added");
   }
 
   async function discard(id: string) {
