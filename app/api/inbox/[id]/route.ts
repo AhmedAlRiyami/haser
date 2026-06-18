@@ -89,16 +89,28 @@ export async function PATCH(
   if (item.raw_message) {
     const tmpl = deriveTemplate(item.raw_message, { amount, merchant, account, type });
     if (tmpl) {
-      await dbAdmin.from("sms_templates").upsert(
-        {
+      // Explicit check-then-insert (errors are logged, not swallowed). Each
+      // distinct format is stored once per (user, sender, signature).
+      const senderKey = item.sender ?? "";
+      const { data: existing } = await dbAdmin
+        .from("sms_templates")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("sender", senderKey)
+        .eq("signature", tmpl.signature)
+        .maybeSingle();
+      if (!existing) {
+        const { error: tmplError } = await dbAdmin.from("sms_templates").insert({
           user_id: user.id,
-          sender: item.sender ?? "",
+          sender: senderKey,
           signature: tmpl.signature,
           pattern: tmpl.pattern,
           default_type: tmpl.default_type,
-        },
-        { onConflict: "user_id,sender,signature" }
-      );
+        });
+        if (tmplError) console.error("SMS template save error:", tmplError);
+      }
+    } else {
+      console.warn("SMS template not derived for inbox item", id);
     }
   }
 
