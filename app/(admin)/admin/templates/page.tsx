@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Trash2, Zap, TestTube } from "lucide-react";
 import { toast } from "sonner";
 import { applyTemplate } from "@/lib/sms-template";
+import { DEBIT_KEYWORDS, CREDIT_KEYWORDS } from "@/lib/classify-type";
 
 type Template = {
   id: string;
@@ -201,6 +202,40 @@ export default function TemplatesPage() {
           ))}
         </div>
       )}
+
+      {/* ── Classification keywords (read-only) ── */}
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="px-4 py-3 border-b border-border">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Type classification keywords
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            These keywords are scanned in every incoming SMS to determine if it&apos;s a debit or credit.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="p-4 space-y-2">
+            <p className="text-xs font-semibold text-red-500 uppercase tracking-wider mb-3">Debit keywords</p>
+            <div className="flex flex-wrap gap-1.5">
+              {DEBIT_KEYWORDS.map((kw) => (
+                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400">
+                  {kw}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="p-4 space-y-2">
+            <p className="text-xs font-semibold text-green-500 uppercase tracking-wider mb-3">Credit keywords</p>
+            <div className="flex flex-wrap gap-1.5">
+              {CREDIT_KEYWORDS.map((kw) => (
+                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 dark:text-green-400">
+                  {kw}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
 
       <Dialog open={showAdd} onOpenChange={(o) => !o && setShowAdd(false)}>
         <DialogContent className="max-w-lg">
