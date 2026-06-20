@@ -34,6 +34,9 @@ export async function proxy(request: NextRequest) {
     "/settings",
     "/export",
     "/onboarding",
+    "/installments",
+    "/billing",
+    "/admin",
   ];
 
   const isProtected = protectedPaths.some((p) => pathname.startsWith(p));

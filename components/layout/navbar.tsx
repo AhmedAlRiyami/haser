@@ -3,17 +3,11 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase";
-import { LayoutDashboard, List, PieChart, Settings, LogOut, Inbox } from "lucide-react";
+import { LayoutDashboard, List, PieChart, Settings, LogOut, Inbox, CreditCard } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-
-const NAV = [
-  { href: "/dashboard", label: "Dashboard", mobileLabel: "Home", icon: LayoutDashboard },
-  { href: "/transactions", label: "Transactions", mobileLabel: "Txns", icon: List },
-  { href: "/inbox", label: "Review", mobileLabel: "Review", icon: Inbox },
-  { href: "/budgets", label: "Budgets", mobileLabel: "Budgets", icon: PieChart },
-  { href: "/settings", label: "Settings", mobileLabel: "Settings", icon: Settings },
-];
+import { LanguageToggle } from "@/components/ui/language-toggle";
 
 function Logo() {
   return (
@@ -29,10 +23,18 @@ function Logo() {
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const t = useTranslations("nav");
   const [reviewCount, setReviewCount] = useState(0);
 
-  // Pending SMS review count for the navbar badge. Refreshes on navigation
-  // so approving/discarding items updates it.
+  const NAV = [
+    { href: "/dashboard", label: t("dashboard"), mobileLabel: t("dashboard"), icon: LayoutDashboard },
+    { href: "/transactions", label: t("transactions"), mobileLabel: t("transactions"), icon: List },
+    { href: "/inbox", label: t("review"), mobileLabel: t("review"), icon: Inbox },
+    { href: "/budgets", label: t("budgets"), mobileLabel: t("budgets"), icon: PieChart },
+    { href: "/installments", label: t("installments"), mobileLabel: t("installments"), icon: CreditCard },
+    { href: "/settings", label: t("settings"), mobileLabel: t("settings"), icon: Settings },
+  ];
+
   useEffect(() => {
     let active = true;
     fetch("/api/inbox")
@@ -79,13 +81,14 @@ export function Navbar() {
             })}
           </nav>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <LanguageToggle />
           <ThemeToggle />
           <button
             onClick={logout}
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            <LogOut className="h-4 w-4" /> Sign out
+            <LogOut className="h-4 w-4" /> {t("signOut")}
           </button>
         </div>
       </header>
@@ -94,10 +97,11 @@ export function Navbar() {
       <header className="md:hidden flex items-center justify-between px-4 h-14 border-b border-border bg-card/70 backdrop-blur-xl sticky top-0 z-40">
         <Logo />
         <div className="flex items-center gap-2">
+          <LanguageToggle />
           <ThemeToggle />
           <button
             onClick={logout}
-            aria-label="Sign out"
+            aria-label={t("signOut")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
           >
             <LogOut className="h-4 w-4" />
@@ -106,7 +110,10 @@ export function Navbar() {
       </header>
 
       {/* Mobile bottom tab bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around h-16 border-t border-border bg-card/85 backdrop-blur-xl" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around h-16 border-t border-border bg-card/85 backdrop-blur-xl"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
         {NAV.map(({ href, mobileLabel, icon: Icon }) => {
           const active = pathname.startsWith(href);
           return (

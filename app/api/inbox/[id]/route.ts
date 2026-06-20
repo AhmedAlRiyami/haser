@@ -3,6 +3,9 @@ import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { dbAdmin } from "@/lib/db";
 import { resolveCategoryId } from "@/lib/resolve-category";
 import { deriveTemplate } from "@/lib/sms-template";
+import { detectRecurring } from "@/lib/recurring";
+import { checkBudgetAlert } from "@/lib/budget-alert";
+import { sendBudgetAlertEmail } from "@/lib/email";
 import { z } from "zod";
 
 // Approve payload — the (possibly user-corrected) fields from the review screen.
@@ -99,6 +102,28 @@ export async function PATCH(
       return NextResponse.json({ error: "Failed to create transaction" }, { status: 500 });
     }
     transaction = inserted;
+  }
+
+  // Fire-and-forget post-insert side effects for newly created transactions
+  if (!existingTx && type === "debit") {
+    detectRecurring(user.id, merchant, account, amount, transaction.id).catch(console.error);
+    const effectiveCategoryId = category_id !== undefined ? category_id : categoryId;
+    if (effectiveCategoryId) {
+      checkBudgetAlert(user.id, effectiveCategoryId, txDate.toISOString())
+        .then((alert) => {
+          if (alert?.email) {
+            sendBudgetAlertEmail({
+              to: alert.email,
+              category: alert.category,
+              pct: alert.pct,
+              spent: alert.spent,
+              limit: alert.limit,
+              currency: alert.currency,
+            }).catch(console.error);
+          }
+        })
+        .catch(console.error);
+    }
   }
 
   // Learn a template from this approval (before purging the text) so future

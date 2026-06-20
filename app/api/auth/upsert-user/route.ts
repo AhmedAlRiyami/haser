@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { dbAdmin } from "@/lib/db";
-import { generateApiKey } from "@/lib/api-key";
+import { generateApiKey, hashApiKey } from "@/lib/api-key";
 
 export async function POST() {
   const supabase = await createServerSupabaseClient();
@@ -15,16 +15,27 @@ export async function POST() {
     .eq("id", user.id)
     .single();
 
+  const response = NextResponse.json({ ok: true });
+
   if (!existing) {
+    const plainKey = generateApiKey();
     await dbAdmin.from("users").insert({
       id: user.id,
       email: user.email ?? null,
       phone: user.phone ?? null,
       name: (user.user_metadata?.full_name as string) ?? (user.user_metadata?.name as string) ?? null,
       avatar_url: (user.user_metadata?.avatar_url as string) ?? null,
-      api_key: generateApiKey(),
+      api_key_hash: hashApiKey(plainKey),
+    });
+    await dbAdmin.from("notification_preferences").insert({ user_id: user.id });
+    response.cookies.set("__haser_init_key", plainKey, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60,
+      path: "/",
     });
   }
 
-  return NextResponse.json({ ok: true });
+  return response;
 }

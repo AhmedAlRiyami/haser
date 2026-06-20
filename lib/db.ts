@@ -1,6 +1,6 @@
 /**
  * Data access layer using Supabase JS client.
- * Mirrors the Prisma schema types. Use this for all DB reads/writes.
+ * Authoritative type registry for all DB tables. See SCHEMA.md for the full schema.
  */
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
@@ -45,7 +45,17 @@ export type User = {
   name: string | null;
   avatar_url: string | null;
   currency: string;
-  api_key: string;
+  api_key_hash: string;
+  onboarding_completed: boolean;
+  is_admin: boolean;
+  created_at: string;
+};
+
+export type MerchantRule = {
+  id: string;
+  user_id: string;
+  merchant: string;
+  category_id: string;
   created_at: string;
 };
 
@@ -70,9 +80,19 @@ export type Transaction = {
   type: "debit" | "credit";
   source: "api" | "manual" | "sms";
   note: string | null;
+  is_recurring: boolean;
+  recurring_group_key: string | null;
   transaction_date: string;
   created_at: string;
   category?: Category | null;
+};
+
+export type NotificationPreference = {
+  id: string;
+  user_id: string;
+  budget_alert_pct: number;
+  weekly_summary: boolean;
+  created_at: string;
 };
 
 export type SmsInbox = {
@@ -98,7 +118,7 @@ export type SmsInbox = {
 
 export type SmsTemplate = {
   id: string;
-  user_id: string;
+  user_id: string | null; // null = global/admin-owned template
   sender: string;
   signature: string;
   pattern: string;

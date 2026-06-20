@@ -1,17 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { dbAdmin } from "@/lib/db";
+import { hashApiKey } from "@/lib/api-key";
 import { parseSms } from "@/lib/sms-parse";
 import { applyTemplate } from "@/lib/sms-template";
 import { resolveCategoryId } from "@/lib/resolve-category";
+import { detectRecurring } from "@/lib/recurring";
+import { checkBudgetAlert } from "@/lib/budget-alert";
+import { sendBudgetAlertEmail } from "@/lib/email";
 
 /**
  * POST /api/transactions/sms — authenticated via API key (iPhone Shortcut).
  *
- * 1. If a saved template for this sender matches the message cleanly AND the
- *    extracted account is one the user already has, auto-confirm: create the
- *    transaction directly and skip review.
- * 2. Otherwise parse heuristically and queue it for review (sms_inbox).
+ * 1. Try user-specific templates first, then admin global templates.
+ *    Auto-confirm when a match is found AND the account is already known.
+ * 2. Otherwise parse heuristically and queue for review (sms_inbox).
  *
  * Always responds quickly so the Shortcut never hangs.
  */
@@ -25,7 +28,7 @@ export async function POST(request: NextRequest) {
   const { data: user, error: userError } = await dbAdmin
     .from("users")
     .select("id")
-    .eq("api_key", apiKey)
+    .eq("api_key_hash", hashApiKey(apiKey))
     .single();
   if (userError || !user) {
     return NextResponse.json({ error: "Invalid API key" }, { status: 401 });
@@ -45,76 +48,109 @@ export async function POST(request: NextRequest) {
   const sender = typeof body.sender === "string" ? body.sender.trim() : "";
   const receivedAt = typeof body.receivedAt === "string" ? body.receivedAt : null;
 
-  // ── 1. Auto-confirm via a saved template ──────────────────────────────────
-  // Scope to the sender when one is supplied (precise); otherwise try all of
-  // the user's templates. Auto-confirm still requires a known account.
+  // ── 1. Auto-confirm via saved templates (user-specific first, then global) ─
   {
-    let templatesQuery = dbAdmin
-      .from("sms_templates")
-      .select("id, pattern, default_type, use_count")
-      .eq("user_id", user.id);
-    if (sender) templatesQuery = templatesQuery.eq("sender", sender);
-    const { data: templates } = await templatesQuery.order("use_count", { ascending: false });
-
-    if (templates && templates.length) {
-      const { data: accs } = await dbAdmin
-        .from("transactions")
-        .select("account")
-        .eq("user_id", user.id);
-      const knownAccounts = new Set((accs ?? []).map((a) => a.account));
-
-      for (const t of templates) {
-        const applied = applyTemplate(message, t.pattern, (t.default_type as "debit" | "credit") ?? "debit", receivedAt);
-        if (!applied) continue;
-        // A new/unrecognized account goes to review once, not silently in.
-        if (!knownAccounts.has(applied.account)) continue;
-
-        const txDate = new Date(applied.date);
-        txDate.setSeconds(0, 0);
-
-        // Same dedup window as the manual API: same fields within the minute.
-        const { data: existing } = await dbAdmin
-          .from("transactions")
-          .select("id")
-          .eq("user_id", user.id)
-          .eq("account", applied.account)
-          .eq("amount", applied.amount)
-          .eq("merchant", applied.merchant)
-          .eq("type", applied.type)
-          .eq("transaction_date", txDate.toISOString())
-          .maybeSingle();
-        if (existing) {
-          return NextResponse.json({ status: "duplicate", id: existing.id }, { status: 200 });
-        }
-
-        const categoryId = await resolveCategoryId(user.id, applied.merchant);
-        const { data: tx, error: txError } = await dbAdmin
-          .from("transactions")
-          .insert({
-            user_id: user.id,
-            account: applied.account,
-            amount: applied.amount,
-            merchant: applied.merchant,
-            type: applied.type,
-            category_id: categoryId ?? null,
-            source: "sms",
-            transaction_date: txDate.toISOString(),
-          })
-          .select("id")
-          .single();
-
-        if (txError) {
-          console.error("SMS auto-confirm insert error:", txError);
-          break; // fall through to review rather than dropping the message
-        }
-
-        await dbAdmin
+    // Fetch accounts, user templates, and global templates in parallel.
+    const [{ data: accs }, { data: userTemplates }, { data: globalTemplates }] = await Promise.all([
+      dbAdmin.from("transactions").select("account").eq("user_id", user.id),
+      (() => {
+        let q = dbAdmin
           .from("sms_templates")
-          .update({ use_count: (t.use_count ?? 0) + 1 })
-          .eq("id", t.id);
+          .select("id, pattern, default_type, use_count")
+          .eq("user_id", user.id);
+        if (sender) q = q.eq("sender", sender);
+        return q.order("use_count", { ascending: false });
+      })(),
+      (() => {
+        let q = dbAdmin
+          .from("sms_templates")
+          .select("id, pattern, default_type, use_count")
+          .is("user_id", null);
+        if (sender) q = q.eq("sender", sender);
+        return q.order("use_count", { ascending: false });
+      })(),
+    ]);
 
-        return NextResponse.json({ status: "created", id: tx.id }, { status: 201 });
+    const knownAccounts = new Set((accs ?? []).map((a) => a.account));
+    // User templates have priority; global templates are the fallback.
+    const templates = [...(userTemplates ?? []), ...(globalTemplates ?? [])];
+
+    for (const t of templates) {
+      const applied = applyTemplate(
+        message,
+        t.pattern,
+        (t.default_type as "debit" | "credit") ?? "debit",
+        receivedAt,
+      );
+      if (!applied) continue;
+      // A new/unrecognized account goes to review once, not silently in.
+      if (!knownAccounts.has(applied.account)) continue;
+
+      const txDate = new Date(applied.date);
+      txDate.setSeconds(0, 0);
+
+      const { data: existing } = await dbAdmin
+        .from("transactions")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("account", applied.account)
+        .eq("amount", applied.amount)
+        .eq("merchant", applied.merchant)
+        .eq("type", applied.type)
+        .eq("transaction_date", txDate.toISOString())
+        .maybeSingle();
+      if (existing) {
+        return NextResponse.json({ status: "duplicate", id: existing.id }, { status: 200 });
       }
+
+      const categoryId = await resolveCategoryId(user.id, applied.merchant);
+      const { data: tx, error: txError } = await dbAdmin
+        .from("transactions")
+        .insert({
+          user_id: user.id,
+          account: applied.account,
+          amount: applied.amount,
+          merchant: applied.merchant,
+          type: applied.type,
+          category_id: categoryId ?? null,
+          source: "sms",
+          transaction_date: txDate.toISOString(),
+        })
+        .select("id")
+        .single();
+
+      if (txError) {
+        console.error("SMS auto-confirm insert error:", txError);
+        break; // fall through to review rather than dropping the message
+      }
+
+      await dbAdmin
+        .from("sms_templates")
+        .update({ use_count: (t.use_count ?? 0) + 1 })
+        .eq("id", t.id);
+
+      // Fire-and-forget post-insert side effects
+      detectRecurring(user.id, applied.merchant, applied.account, applied.amount, tx.id).catch(
+        console.error,
+      );
+      if (applied.type === "debit" && categoryId) {
+        checkBudgetAlert(user.id, categoryId, txDate.toISOString())
+          .then((alert) => {
+            if (alert?.email) {
+              sendBudgetAlertEmail({
+                to: alert.email,
+                category: alert.category,
+                pct: alert.pct,
+                spent: alert.spent,
+                limit: alert.limit,
+                currency: alert.currency,
+              }).catch(console.error);
+            }
+          })
+          .catch(console.error);
+      }
+
+      return NextResponse.json({ status: "created", id: tx.id }, { status: 201 });
     }
   }
 
@@ -165,6 +201,6 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json(
     { status: "queued", id: item.id, missing_fields: parsed.missingFields },
-    { status: 201 }
+    { status: 201 },
   );
 }

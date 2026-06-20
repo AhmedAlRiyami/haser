@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbAdmin } from "@/lib/db";
+import { hashApiKey } from "@/lib/api-key";
 import { transactionIntakeSchema } from "@/lib/schemas";
 import { categorize } from "@/lib/categorize";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { detectRecurring } from "@/lib/recurring";
+import { checkBudgetAlert } from "@/lib/budget-alert";
+import { sendBudgetAlertEmail } from "@/lib/email";
 
 // POST /api/transactions — authenticated via API key (iPhone Shortcut)
 export async function POST(request: NextRequest) {
@@ -13,11 +17,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Missing API key" }, { status: 401 });
   }
 
-  // Look up user by api_key using service role (bypasses RLS)
   const { data: user, error: userError } = await dbAdmin
     .from("users")
     .select("id")
-    .eq("api_key", apiKey)
+    .eq("api_key_hash", hashApiKey(apiKey))
     .single();
 
   if (userError || !user) {
@@ -112,28 +115,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to save transaction" }, { status: 500 });
   }
 
-  // Check budget alerts after debit transactions
-  let budgetAlert: { category: string; pct: number } | null = null;
-  if (type === "debit" && category?.id) {
-    const now = new Date();
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  // Fire-and-forget post-insert side effects
+  if (type === "debit") {
+    detectRecurring(user.id, merchant, account, amount, transaction.id).catch(console.error);
 
-    const [{ data: budget }, { data: spentResult }] = await Promise.all([
-      dbAdmin.from("budgets").select("amount").eq("user_id", user.id).eq("category_id", category.id).single(),
-      dbAdmin.from("transactions").select("amount").eq("user_id", user.id).eq("category_id", category.id).eq("type", "debit").gte("transaction_date", monthStart),
-    ]);
-
-    if (budget && spentResult) {
-      const spent = spentResult.reduce((sum, t) => sum + Number(t.amount), 0);
-      const pct = (spent / Number(budget.amount)) * 100;
-      if (pct >= 80) {
-        const { data: cat } = await dbAdmin.from("categories").select("name").eq("id", category.id).single();
-        budgetAlert = { category: cat?.name ?? "Unknown", pct: Math.round(pct) };
-      }
+    if (category?.id) {
+      checkBudgetAlert(user.id, category.id, parsedDate.toISOString())
+        .then((alert) => {
+          if (alert?.email) {
+            sendBudgetAlertEmail({
+              to: alert.email,
+              category: alert.category,
+              pct: alert.pct,
+              spent: alert.spent,
+              limit: alert.limit,
+              currency: alert.currency,
+            }).catch(console.error);
+          }
+        })
+        .catch(console.error);
     }
   }
 
-  return NextResponse.json({ ...transaction, budgetAlert }, { status: 201 });
+  return NextResponse.json(transaction, { status: 201 });
 }
 
 // GET /api/transactions — authenticated via session cookie
@@ -155,6 +159,7 @@ export async function GET(request: NextRequest) {
   const to = searchParams.get("to");
   const search = searchParams.get("search");
   const account = searchParams.get("account");
+  const recurring = searchParams.get("recurring");
 
   const offset = (page - 1) * limit;
 
@@ -171,6 +176,7 @@ export async function GET(request: NextRequest) {
   if (to) query = query.lte("transaction_date", to);
   if (search) query = query.ilike("merchant", `%${search}%`);
   if (account) query = query.eq("account", account);
+  if (recurring === "true") query = query.eq("is_recurring", true);
 
   const { data, error, count } = await query;
 

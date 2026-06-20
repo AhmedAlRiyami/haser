@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Download } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Download, RefreshCw } from "lucide-react";
 import { useCurrency } from "@/lib/hooks/use-currency";
 import { useRef } from "react";
 
@@ -26,6 +26,7 @@ export default function TransactionsPage() {
   const [categoryId, setCategoryId] = useState("all");
   const [account, setAccount] = useState("all");
   const [accounts, setAccounts] = useState<string[]>([]);
+  const [recurringOnly, setRecurringOnly] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [pageSize, setPageSize] = useState(20);
@@ -56,13 +57,14 @@ export default function TransactionsPage() {
     if (type !== "all") params.set("type", type);
     if (categoryId !== "all") params.set("category_id", categoryId);
     if (account !== "all") params.set("account", account);
+    if (recurringOnly) params.set("recurring", "true");
 
     const res = await fetch(`/api/transactions?${params}`);
     const json = await res.json();
     setTransactions(json.data ?? []);
     setTotal(json.total ?? 0);
     setLoading(false);
-  }, [page, pageSize, search, type, categoryId, account]);
+  }, [page, pageSize, search, type, categoryId, account, recurringOnly]);
 
   useEffect(() => { fetchTransactions(); }, [fetchTransactions]);
 
@@ -166,7 +168,7 @@ export default function TransactionsPage() {
           </Select>
         </div>
 
-        {/* Row 2: Category + Account side by side */}
+        {/* Row 2: Category + Account + Recurring */}
         <div className="flex gap-3">
           <Select value={categoryId} onValueChange={(v) => { if (v) { setCategoryId(v); setPage(1); } }}>
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
@@ -195,6 +197,19 @@ export default function TransactionsPage() {
               ))}
             </SelectContent>
           </Select>
+
+          <button
+            onClick={() => { setRecurringOnly((v) => !v); setPage(1); }}
+            className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-10 rounded-md border text-sm transition-colors ${
+              recurringOnly
+                ? "bg-primary/10 border-primary text-primary"
+                : "bg-card border-border text-muted-foreground hover:text-foreground"
+            }`}
+            title="Show recurring only"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Recurring</span>
+          </button>
         </div>
       </div>
 

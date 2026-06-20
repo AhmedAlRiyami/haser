@@ -25,11 +25,13 @@ export async function resolveCategoryId(
   if (rule?.category_id) return rule.category_id;
 
   const categoryName = categorize(merchant);
+  // Match only global default categories by name. User categories use custom
+  // names and won't collide with the standard set seeded in the DB.
   const { data: matched } = await dbAdmin
     .from("categories")
     .select("id")
     .eq("name", categoryName)
-    .or(`user_id.eq.${userId},is_default.eq.true`)
+    .eq("is_default", true)
     .limit(1)
     .maybeSingle();
 

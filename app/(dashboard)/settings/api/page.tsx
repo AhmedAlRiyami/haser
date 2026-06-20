@@ -24,8 +24,7 @@ export default function ApiKeyPage() {
     const supabase = createClient();
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) return;
-      const { data } = await supabase.from("users").select("api_key, currency").eq("id", user.id).single();
-      setApiKey(data?.api_key ?? null);
+      const { data } = await supabase.from("users").select("currency").eq("id", user.id).single();
       if (data?.currency) setCurrency(data.currency);
       setLoading(false);
     });
@@ -107,7 +106,14 @@ export default function ApiKeyPage() {
           ) : apiKey ? (
             <ApiKeyDisplay apiKey={apiKey} />
           ) : (
-            <p className="text-sm text-muted-foreground">No API key found. Try signing out and back in.</p>
+            <div className="rounded-lg border border-border bg-background px-3 py-2.5">
+              <p className="text-sm font-mono text-muted-foreground tracking-wide">
+                hsr_{"•".repeat(48)}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1.5">
+                Key hidden for security — regenerate below to reveal a new key.
+              </p>
+            </div>
           )}
 
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

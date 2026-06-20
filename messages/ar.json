@@ -1,0 +1,87 @@
+{
+  "nav": {
+    "dashboard": "الرئيسية",
+    "transactions": "المعاملات",
+    "review": "المراجعة",
+    "budgets": "الميزانيات",
+    "installments": "الأقساط",
+    "settings": "الإعدادات",
+    "signOut": "تسجيل الخروج"
+  },
+  "dashboard": {
+    "title": "الرئيسية",
+    "totalSpent": "إجمالي الإنفاق",
+    "totalIncome": "إجمالي الدخل",
+    "transactions": "المعاملات",
+    "topCategory": "الأعلى: ",
+    "dailySpending": "الإنفاق اليومي",
+    "byCategory": "حسب الفئة",
+    "budgetProgress": "تقدم الميزانية",
+    "recurringCharges": "المصاريف المتكررة",
+    "recentTransactions": "المعاملات الأخيرة",
+    "viewAll": "عرض الكل",
+    "noTransactions": "لا توجد معاملات بعد",
+    "noTransactionsSub": "قم بإعداد اختصار iPhone لبدء التتبع التلقائي، أو أضف معاملة يدوياً.",
+    "getApiKey": "الحصول على مفتاح API",
+    "addManually": "إضافة يدوياً",
+    "perMonth": "/ شهر",
+    "timesDetected": "× مكتشفة · آخر "
+  },
+  "transactions": {
+    "title": "المعاملات",
+    "searchPlaceholder": "البحث عن التاجر…",
+    "type": "النوع",
+    "allTypes": "جميع الأنواع",
+    "debit": "مدين",
+    "credit": "دائن",
+    "category": "الفئة",
+    "allCategories": "جميع الفئات",
+    "account": "الحساب",
+    "allAccounts": "جميع الحسابات",
+    "recurring": "متكررة",
+    "export": "تصدير",
+    "add": "إضافة"
+  },
+  "budgets": {
+    "title": "الميزانيات"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "apiKey": "مفتاح API",
+    "language": "اللغة",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "add": "إضافة",
+    "loading": "جاري التحميل…",
+    "saving": "جاري الحفظ…",
+    "skip": "تخطي الآن",
+    "next": "التالي",
+    "done": "تم",
+    "per": "لكل"
+  },
+  "onboarding": {
+    "welcome": "مرحباً بك في حاسر",
+    "welcomeSub": "لنقم بإعداد حسابك في خطوات بسيطة.",
+    "nameLabel": "اسمك",
+    "nameOptional": "(اختياري)",
+    "currencyLabel": "العملة",
+    "continue": "متابعة",
+    "apiKeyTitle": "مفتاح API الخاص بك",
+    "apiKeyRevealed": "تم الكشف عن المفتاح بالفعل — ابحث عنه في الإعدادات ← مفتاح API.",
+    "apiKeySub": "يربط هذا المفتاح اختصار iPhone بحسابك. انسخه الآن — لن يظهر مرة أخرى.",
+    "shortcutTitle": "إعداد الاختصار",
+    "shortcutSub": "ثبّت اختصار حاسر على iPhone لإرسال رسائل البنك تلقائياً.",
+    "openShortcuts": "فتح الاختصارات ↗",
+    "budgetTitle": "ضع ميزانيتك الأولى",
+    "budgetSub": "اختياري — أضف حداً شهرياً لفئة واحدة، وستتلقى تنبيهاً عند الاقتراب.",
+    "monthlyLimit": "الحد الشهري",
+    "finishSetup": "إنهاء الإعداد",
+    "skipDashboard": "تخطي، انتقل للرئيسية"
+  }
+}

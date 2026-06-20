@@ -186,3 +186,12 @@
   .shadow-elevated { box-shadow: var(--shadow-lg); }
   .shadow-glow { box-shadow: var(--shadow-glow); }
 }
+
+/* Arabic / RTL */
+:root[lang="ar"] {
+  font-family: var(--font-arabic), var(--font-geist-sans), sans-serif;
+}
+:root[lang="ar"] .font-mono,
+:root[lang="ar"] code {
+  font-family: var(--font-geist-mono), monospace;
+}

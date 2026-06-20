@@ -1,0 +1,87 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "review": "Review",
+    "budgets": "Budgets",
+    "installments": "Installments",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "totalSpent": "Total spent",
+    "totalIncome": "Total income",
+    "transactions": "Transactions",
+    "topCategory": "Top: ",
+    "dailySpending": "Daily spending",
+    "byCategory": "By category",
+    "budgetProgress": "Budget progress",
+    "recurringCharges": "Recurring charges",
+    "recentTransactions": "Recent transactions",
+    "viewAll": "View all",
+    "noTransactions": "No transactions yet",
+    "noTransactionsSub": "Set up your iPhone Shortcut to start tracking automatically, or add one manually.",
+    "getApiKey": "Get API key",
+    "addManually": "Add manually",
+    "perMonth": "/ mo",
+    "timesDetected": "× detected · last "
+  },
+  "transactions": {
+    "title": "Transactions",
+    "searchPlaceholder": "Search merchant…",
+    "type": "Type",
+    "allTypes": "All types",
+    "debit": "Debit",
+    "credit": "Credit",
+    "category": "Category",
+    "allCategories": "All categories",
+    "account": "Account",
+    "allAccounts": "All accounts",
+    "recurring": "Recurring",
+    "export": "Export",
+    "add": "Add"
+  },
+  "budgets": {
+    "title": "Budgets"
+  },
+  "settings": {
+    "title": "Settings",
+    "apiKey": "API Key",
+    "language": "Language",
+    "english": "English",
+    "arabic": "العربية (Arabic)"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "skip": "Skip for now",
+    "next": "Next",
+    "done": "Done",
+    "per": "per"
+  },
+  "onboarding": {
+    "welcome": "Welcome to Haser",
+    "welcomeSub": "Let's get your account set up in a few quick steps.",
+    "nameLabel": "Your name",
+    "nameOptional": "(optional)",
+    "currencyLabel": "Currency",
+    "continue": "Continue",
+    "apiKeyTitle": "Your API key",
+    "apiKeyRevealed": "Key already revealed — find it under Settings → API Key.",
+    "apiKeySub": "This key connects your iPhone Shortcut to your account. Copy it now — it won't be shown again.",
+    "shortcutTitle": "Set up the Shortcut",
+    "shortcutSub": "Install the Haser Shortcut on your iPhone to automatically forward bank SMS.",
+    "openShortcuts": "Open Shortcuts ↗",
+    "budgetTitle": "Set your first budget",
+    "budgetSub": "Optional — add a monthly limit for one category. You'll get an alert when you're close.",
+    "monthlyLimit": "Monthly limit",
+    "finishSetup": "Finish setup",
+    "skipDashboard": "Skip, go to dashboard"
+  }
+}

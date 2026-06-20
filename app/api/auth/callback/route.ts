@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { dbAdmin } from "@/lib/db";
-import { generateApiKey } from "@/lib/api-key";
+import { generateApiKey, hashApiKey } from "@/lib/api-key";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -19,18 +19,30 @@ export async function GET(request: NextRequest) {
         .eq("id", data.user.id)
         .single();
 
+      const response = NextResponse.redirect(`${origin}${next}`);
+
       if (!existing) {
+        const plainKey = generateApiKey();
         await dbAdmin.from("users").insert({
           id: data.user.id,
           email: data.user.email ?? null,
           phone: data.user.phone ?? null,
           name: (data.user.user_metadata?.full_name as string) ?? null,
           avatar_url: (data.user.user_metadata?.avatar_url as string) ?? null,
-          api_key: generateApiKey(),
+          api_key_hash: hashApiKey(plainKey),
+        });
+        await dbAdmin.from("notification_preferences").insert({ user_id: data.user.id });
+        // Key shown once during onboarding — cleared after first read.
+        response.cookies.set("__haser_init_key", plainKey, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          maxAge: 60 * 60, // 1 hour
+          path: "/",
         });
       }
 
-      return NextResponse.redirect(`${origin}${next}`);
+      return response;
     }
   }
 

@@ -8,10 +8,19 @@ import { BudgetProgress } from "@/components/transactions/budget-progress";
 import { CategoryBadge } from "@/components/transactions/category-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Hash } from "lucide-react";
+import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Hash, RefreshCw } from "lucide-react";
 import type { Transaction } from "@/lib/db";
 import { createClient } from "@/lib/supabase";
 import { useCurrency } from "@/lib/hooks/use-currency";
+
+type Subscription = {
+  merchant: string;
+  account: string;
+  lastAmount: number;
+  lastDate: string;
+  count: number;
+  category: { name: string; icon: string; color: string } | null;
+};
 
 type Summary = {
   year: number;
@@ -33,16 +42,21 @@ export default function DashboardPage() {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [recentTx, setRecentTx] = useState<Transaction[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [totalMonthly, setTotalMonthly] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [summaryRes, txRes] = await Promise.all([
+    const [summaryRes, txRes, subRes] = await Promise.all([
       fetch(`/api/analytics/summary?year=${year}&month=${month}`).then((r) => r.json()),
       fetch("/api/transactions?page=1&limit=10").then((r) => r.json()),
+      fetch("/api/analytics/subscriptions").then((r) => r.json()),
     ]);
     setSummary(summaryRes);
     setRecentTx(txRes.data ?? []);
+    setSubscriptions(subRes.subscriptions ?? []);
+    setTotalMonthly(subRes.totalMonthly ?? 0);
     setLoading(false);
   }, [year, month]);
 
@@ -136,6 +150,43 @@ export default function DashboardPage() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Subscriptions / recurring */}
+          {subscriptions.length > 0 && (
+            <div className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Recurring charges</p>
+                <span className="text-xs text-muted-foreground font-mono">
+                  {fmt(totalMonthly, { decimals: 2 })} / mo
+                </span>
+              </div>
+              <div className="divide-y divide-border">
+                {subscriptions.slice(0, 5).map((s) => (
+                  <div key={`${s.merchant}|${s.account}`} className="flex items-center justify-between py-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-base leading-none shrink-0">{s.category?.icon ?? "🔄"}</span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate">{s.merchant}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {s.count}× detected · last {new Date(s.lastDate).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0 ml-3">
+                      <RefreshCw className="h-3 w-3 text-muted-foreground opacity-50" />
+                      <span className="font-mono text-sm text-foreground">{fmt(s.lastAmount, { decimals: 2 })}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {subscriptions.length > 5 && (
+                <p className="text-xs text-muted-foreground text-center pt-1">
+                  +{subscriptions.length - 5} more ·{" "}
+                  <a href="/transactions?recurring=true" className="text-primary hover:underline">View all</a>
+                </p>
+              )}
             </div>
           )}
 
