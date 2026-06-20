@@ -75,6 +75,23 @@ export default function TemplatesPage() {
   const [manualType, setManualType] = useState<"debit" | "credit">("debit");
   const [saving, setSaving] = useState(false);
 
+  function resetForm() {
+    setRawMessage("");
+    setSender("");
+    setAmount("");
+    setMerchant("");
+    setAccount("");
+    setTxType("debit");
+    setManualSender("");
+    setManualPattern("");
+    setManualType("debit");
+  }
+
+  function openAdd() {
+    resetForm();
+    setShowAdd(true);
+  }
+
   const load = useCallback(async () => {
     setLoading(true);
     const res = await fetch("/api/admin/templates");
@@ -98,7 +115,7 @@ export default function TemplatesPage() {
     });
     setSaving(false);
     const json = await res.json();
-    if (res.ok) { toast.success("Template derived and saved"); setShowAdd(false); load(); }
+    if (res.ok) { toast.success("Template derived and saved"); setShowAdd(false); resetForm(); load(); }
     else toast.error(json.error ?? "Failed");
   }
 
@@ -111,7 +128,7 @@ export default function TemplatesPage() {
       body: JSON.stringify({ mode: "manual", sender: manualSender, pattern: manualPattern, type: manualType }),
     });
     setSaving(false);
-    if (res.ok) { toast.success("Template saved"); setShowAdd(false); load(); }
+    if (res.ok) { toast.success("Template saved"); setShowAdd(false); resetForm(); load(); }
     else toast.error("Failed to save");
   }
 
@@ -131,7 +148,7 @@ export default function TemplatesPage() {
           <h1 className="text-2xl font-semibold text-foreground">SMS Templates</h1>
           <p className="text-sm text-muted-foreground mt-1">Global patterns used to auto-confirm SMS for all users</p>
         </div>
-        <Button className="bg-amber-500 hover:bg-amber-600 text-white" onClick={() => setShowAdd(true)}>
+        <Button className="bg-amber-500 hover:bg-amber-600 text-white" onClick={openAdd}>
           <Plus className="h-4 w-4 mr-1" /> New template
         </Button>
       </div>
