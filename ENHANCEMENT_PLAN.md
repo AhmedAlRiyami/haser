@@ -96,3 +96,27 @@ When the notification channel is decided and Resend is chosen:
 - **Family / shared accounts** — one Haser account, multiple members
 - **Tax year export** — accountant-friendly PDF with totals by category for the fiscal year
 - **Spending forecasts** — predict end-of-month spend based on current pace
+
+
+Honestly, **almost** — but a few things to sort first:
+
+**You're ready on:**
+- ✅ Core SMS parsing works (Bank Muscat format confirmed)
+- ✅ Auto-confirm via global templates (admin can add patterns for all users)
+- ✅ Budgets + alerts
+- ✅ Recurring detection
+- ✅ Admin portal (overview, users, templates, inbox monitor)
+- ✅ Arabic/RTL support
+- ✅ Onboarding flow
+- ✅ Deployed on Vercel + Supabase
+
+**Not ready yet:**
+- ❌ **No real users tested it** — only you. The SMS parsing works for Bank Muscat but other Omani banks (BankDhofar, NBO, HSBC Oman, etc.) will have different formats and will hit the review queue the first time
+- ❌ **Notifications are stubs** — budget alerts are detected and logged but never actually sent to the user (email is `console.log` only)
+- ❌ **No password reset tested in production**
+- ❌ **The iPhone Shortcut isn't publicly documented** — new users need clear setup instructions beyond what's in onboarding
+
+**My honest take:**
+You're ready for a **soft launch** — share with 5-10 people you know, watch the inbox monitor for SMS patterns that don't parse, add global templates for each bank format you see. Don't do a public launch until budget alerts actually notify users (otherwise the feature exists but silently does nothing).
+
+The foundation is solid. The gap is notification delivery and real-world SMS pattern coverage.
