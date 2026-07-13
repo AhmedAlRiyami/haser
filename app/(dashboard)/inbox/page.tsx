@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Check, Trash2, Inbox as InboxIcon, AlertCircle } from "lucide-react";
+import { Check, CheckCheck, Trash2, Inbox as InboxIcon, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
 // Local editable copy of a queued item's fields.
@@ -31,6 +31,11 @@ function cardLabel(item: SmsInbox): string {
   });
 }
 
+// A draft that can be approved as-is (same rules as the per-item approve).
+function draftReady(d: Draft): boolean {
+  return !!d.merchant.trim() && Number(d.amount) > 0 && !!d.account.trim();
+}
+
 function toDraft(item: SmsInbox): Draft {
   return {
     merchant: item.merchant ?? "",
@@ -48,6 +53,7 @@ export default function InboxPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [bulk, setBulk] = useState<"approve" | "discard" | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -75,6 +81,24 @@ export default function InboxPage() {
     setItems((prev) => prev.filter((i) => i.id !== id));
   }
 
+  // Shared with bulk approve — sends the PATCH, returns whether it succeeded.
+  async function approveRequest(itemId: string, d: Draft): Promise<boolean> {
+    const res = await fetch(`/api/inbox/${itemId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        merchant: d.merchant.trim(),
+        amount: Number(d.amount),
+        type: d.type,
+        account: d.account.trim(),
+        date: d.date,
+        category_id: d.category_id === "none" ? null : d.category_id,
+      }),
+    });
+    if (res.ok) removeItem(itemId);
+    return res.ok;
+  }
+
   async function approve(item: SmsInbox) {
     const d = drafts[item.id];
     if (!d.merchant.trim()) return toast.error("Merchant is required");
@@ -83,23 +107,10 @@ export default function InboxPage() {
     if (!d.account.trim()) return toast.error("Account is required");
 
     setBusy(item.id);
-    const res = await fetch(`/api/inbox/${item.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        merchant: d.merchant.trim(),
-        amount,
-        type: d.type,
-        account: d.account.trim(),
-        date: d.date,
-        category_id: d.category_id === "none" ? null : d.category_id,
-      }),
-    });
+    const ok = await approveRequest(item.id, d);
     setBusy(null);
-    if (!res.ok) return toast.error("Couldn't approve — check the fields");
-    const json = await res.json().catch(() => ({}));
-    removeItem(item.id);
-    toast.success(json.duplicate ? "Already in your transactions" : "Transaction added");
+    if (!ok) return toast.error("Couldn't approve — check the fields");
+    toast.success("Transaction added");
   }
 
   async function discard(id: string) {
@@ -109,6 +120,49 @@ export default function InboxPage() {
     if (!res.ok) return toast.error("Couldn't discard");
     removeItem(id);
   }
+
+  // Approve every item whose draft is complete; skip the rest. Sequential so
+  // each approval's template learning/dedup lands before the next one runs.
+  async function approveAllReady() {
+    const ready = items.filter((i) => drafts[i.id] && draftReady(drafts[i.id]));
+    const skipped = items.length - ready.length;
+    if (ready.length === 0) return;
+
+    setBulk("approve");
+    let ok = 0;
+    let failed = 0;
+    for (const item of ready) {
+      if (await approveRequest(item.id, drafts[item.id])) ok++;
+      else failed++;
+    }
+    setBulk(null);
+
+    if (failed > 0) toast.error(`${failed} couldn't be approved`);
+    if (ok > 0) {
+      toast.success(
+        skipped > 0
+          ? `${ok} added — ${skipped} left for review (missing fields)`
+          : `${ok} transaction${ok === 1 ? "" : "s"} added`,
+      );
+    }
+  }
+
+  async function discardAll() {
+    if (!window.confirm(`Discard all ${items.length} pending messages? This can't be undone.`)) return;
+
+    setBulk("discard");
+    let failed = 0;
+    for (const item of items) {
+      const res = await fetch(`/api/inbox/${item.id}`, { method: "DELETE" });
+      if (res.ok) removeItem(item.id);
+      else failed++;
+    }
+    setBulk(null);
+    if (failed > 0) toast.error(`${failed} couldn't be discarded`);
+    else toast.success("Inbox cleared");
+  }
+
+  const readyCount = items.filter((i) => drafts[i.id] && draftReady(drafts[i.id])).length;
 
   return (
     <div className="p-4 md:p-8 max-w-3xl mx-auto space-y-6">
@@ -132,6 +186,34 @@ export default function InboxPage() {
         </div>
       ) : (
         <div className="space-y-4">
+          {/* Bulk actions */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm text-muted-foreground">
+              {items.length} pending · {readyCount} ready to approve
+            </span>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                disabled={bulk !== null || busy !== null || readyCount === 0}
+                onClick={approveAllReady}
+              >
+                <CheckCheck className="h-4 w-4 mr-1" />
+                {bulk === "approve" ? "Approving…" : `Approve all ready (${readyCount})`}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="border-border"
+                disabled={bulk !== null || busy !== null}
+                onClick={discardAll}
+              >
+                <Trash2 className="h-4 w-4 mr-1" />
+                {bulk === "discard" ? "Discarding…" : "Discard all"}
+              </Button>
+            </div>
+          </div>
+
           {items.map((item) => {
             const d = drafts[item.id];
             if (!d) return null;
@@ -211,7 +293,7 @@ export default function InboxPage() {
                 <div className="px-4 pb-4 flex gap-2">
                   <Button
                     className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-                    disabled={busy === item.id}
+                    disabled={busy === item.id || bulk !== null}
                     onClick={() => approve(item)}
                   >
                     <Check className="h-4 w-4 mr-1" /> Approve
@@ -219,7 +301,7 @@ export default function InboxPage() {
                   <Button
                     variant="outline"
                     className="border-border"
-                    disabled={busy === item.id}
+                    disabled={busy === item.id || bulk !== null}
                     onClick={() => discard(item.id)}
                   >
                     <Trash2 className="h-4 w-4" />

@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { dbAdmin } from "@/lib/db";
 import { hashApiKey } from "@/lib/api-key";
 import { parseSms } from "@/lib/sms-parse";
+import { extractWithLocalModel } from "@/lib/ai-extract";
 import { applyTemplate } from "@/lib/sms-template";
 import { resolveCategoryId } from "@/lib/resolve-category";
 import { detectRecurring } from "@/lib/recurring";
@@ -14,9 +15,10 @@ import { sendBudgetAlertEmail } from "@/lib/email";
  *
  * 1. Try user-specific templates first, then admin global templates.
  *    Auto-confirm when a match is found AND the account is already known.
- * 2. Otherwise parse heuristically and queue for review (sms_inbox).
- *
- * Always responds quickly so the Shortcut never hangs.
+ * 2. Otherwise parse heuristically (regex) and queue for review (sms_inbox).
+ * 3. If the regex parse has gaps, a local AI model (lib/ai-extract.ts) fills
+ *    them before queueing. The Shortcut fires and forgets, so the extra model
+ *    latency on this path is acceptable.
  */
 export async function POST(request: NextRequest) {
   const authHeader = request.headers.get("authorization") ?? "";
@@ -171,6 +173,27 @@ export async function POST(request: NextRequest) {
   }
 
   const parsed = parseSms(message, receivedAt);
+
+  // ── 3. Regex left gaps → let the local AI model fill only the holes ────────
+  // Regex answers win on conflict (deterministic, tuned for Gulf bank formats);
+  // the model is best-effort and a null result leaves the regex parse as-is.
+  if (parsed.missingFields.length > 0) {
+    const ai = await extractWithLocalModel(message);
+    if (ai) {
+      if (parsed.amount == null && ai.amount != null) parsed.amount = ai.amount;
+      if (!parsed.merchant && ai.merchant) parsed.merchant = ai.merchant;
+      if (!parsed.account && ai.account) parsed.account = ai.account;
+      if (!parsed.type && ai.type) parsed.type = ai.type;
+
+      parsed.missingFields = [];
+      if (parsed.amount == null) parsed.missingFields.push("amount");
+      if (!parsed.merchant) parsed.missingFields.push("merchant");
+      if (!parsed.account) parsed.missingFields.push("account");
+      if (!parsed.type) parsed.missingFields.push("type");
+      parsed.confidence = parsed.missingFields.length === 0 ? "high" : "low";
+    }
+  }
+
   const categoryId = await resolveCategoryId(user.id, parsed.merchant);
 
   const { data: item, error: insertError } = await dbAdmin
