@@ -12,6 +12,18 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/transactions/sms": ["./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**"],
   },
+  // ...and drop what the Linux serverless runtime can never use, else the
+  // function blows past Vercel's 250MB uncompressed limit: other platforms'
+  // native binaries and onnxruntime-web (browser/WASM backend — Node always
+  // uses onnxruntime-node).
+  outputFileTracingExcludes: {
+    "/api/transactions/sms": [
+      "./node_modules/onnxruntime-node/bin/napi-v6/darwin/**",
+      "./node_modules/onnxruntime-node/bin/napi-v6/win32/**",
+      "./node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**",
+      "./node_modules/onnxruntime-web/**",
+    ],
+  },
 };
 
 export default withNextIntl(nextConfig);
