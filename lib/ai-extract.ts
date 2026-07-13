@@ -18,19 +18,24 @@
  *                   bank-specific quirks. The JSON output contract is fixed in
  *                   code and cannot be overridden, so parsing never breaks.
  */
-import { env, pipeline, type TextGenerationPipeline } from "@huggingface/transformers";
+import type { TextGenerationPipeline } from "@huggingface/transformers";
 import { classifyType, type TxType } from "@/lib/classify-type";
-
-env.cacheDir = "/tmp/.transformers-cache";
 
 const MODEL_ID = process.env.SMS_AI_MODEL ?? "onnx-community/Qwen2.5-0.5B-Instruct";
 
 let generatorPromise: Promise<TextGenerationPipeline> | null = null;
 function getGenerator(): Promise<TextGenerationPipeline> {
   if (!generatorPromise) {
-    generatorPromise = pipeline("text-generation", MODEL_ID, {
-      dtype: "q4",
-    }) as Promise<TextGenerationPipeline>;
+    // Dynamic import: the package binds native ONNX libraries at load time,
+    // and a broken/missing binary must degrade to "no AI" — it must never
+    // crash the route that imports this module.
+    generatorPromise = (async () => {
+      const { env, pipeline } = await import("@huggingface/transformers");
+      env.cacheDir = "/tmp/.transformers-cache";
+      return (await pipeline("text-generation", MODEL_ID, {
+        dtype: "q4",
+      })) as TextGenerationPipeline;
+    })();
     // A failed load (network down, bad model id) must not poison every
     // subsequent request on this instance.
     generatorPromise.catch(() => { generatorPromise = null; });
