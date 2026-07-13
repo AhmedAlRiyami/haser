@@ -6,7 +6,7 @@
  * (English + Arabic) to cover Gulf bank messages.
  */
 
-const DEBIT_KEYWORDS = [
+export const DEBIT_KEYWORDS = [
   "purchase", "pos", "withdrawal", "withdrawn", "debited", "debit",
   "payment", "paid", "spent", "deducted", "charge", "charged",
   "used for", "used at", "used on", "card used", "used",
@@ -14,7 +14,7 @@ const DEBIT_KEYWORDS = [
   "شراء", "سحب", "خصم", "دفعة", "دفع", "مشتريات", "تم خصم", "استخدمت", "استخدام",
 ];
 
-const CREDIT_KEYWORDS = [
+export const CREDIT_KEYWORDS = [
   "credited", "credit", "deposit", "deposited", "salary", "refund",
   "received", "transfer in", "added", "reversal",
   "إيداع", "راتب", "أضيف", "تم إضافة", "استرداد", "حوالة واردة", "اضافة",

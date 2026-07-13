@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Trash2, Zap, TestTube } from "lucide-react";
 import { toast } from "sonner";
 import { applyTemplate } from "@/lib/sms-template";
+import { DEBIT_KEYWORDS, CREDIT_KEYWORDS } from "@/lib/classify-type";
 
 type Template = {
   id: string;
@@ -75,6 +76,23 @@ export default function TemplatesPage() {
   const [manualType, setManualType] = useState<"debit" | "credit">("debit");
   const [saving, setSaving] = useState(false);
 
+  function resetForm() {
+    setRawMessage("");
+    setSender("");
+    setAmount("");
+    setMerchant("");
+    setAccount("");
+    setTxType("debit");
+    setManualSender("");
+    setManualPattern("");
+    setManualType("debit");
+  }
+
+  function openAdd() {
+    resetForm();
+    setShowAdd(true);
+  }
+
   const load = useCallback(async () => {
     setLoading(true);
     const res = await fetch("/api/admin/templates");
@@ -98,7 +116,7 @@ export default function TemplatesPage() {
     });
     setSaving(false);
     const json = await res.json();
-    if (res.ok) { toast.success("Template derived and saved"); setShowAdd(false); load(); }
+    if (res.ok) { toast.success("Template derived and saved"); setShowAdd(false); resetForm(); load(); }
     else toast.error(json.error ?? "Failed");
   }
 
@@ -111,7 +129,7 @@ export default function TemplatesPage() {
       body: JSON.stringify({ mode: "manual", sender: manualSender, pattern: manualPattern, type: manualType }),
     });
     setSaving(false);
-    if (res.ok) { toast.success("Template saved"); setShowAdd(false); load(); }
+    if (res.ok) { toast.success("Template saved"); setShowAdd(false); resetForm(); load(); }
     else toast.error("Failed to save");
   }
 
@@ -131,7 +149,7 @@ export default function TemplatesPage() {
           <h1 className="text-2xl font-semibold text-foreground">SMS Templates</h1>
           <p className="text-sm text-muted-foreground mt-1">Global patterns used to auto-confirm SMS for all users</p>
         </div>
-        <Button className="bg-amber-500 hover:bg-amber-600 text-white" onClick={() => setShowAdd(true)}>
+        <Button className="bg-amber-500 hover:bg-amber-600 text-white" onClick={openAdd}>
           <Plus className="h-4 w-4 mr-1" /> New template
         </Button>
       </div>
@@ -184,6 +202,40 @@ export default function TemplatesPage() {
           ))}
         </div>
       )}
+
+      {/* ── Classification keywords (read-only) ── */}
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="px-4 py-3 border-b border-border">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Type classification keywords
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            These keywords are scanned in every incoming SMS to determine if it&apos;s a debit or credit.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="p-4 space-y-2">
+            <p className="text-xs font-semibold text-red-500 uppercase tracking-wider mb-3">Debit keywords</p>
+            <div className="flex flex-wrap gap-1.5">
+              {DEBIT_KEYWORDS.map((kw) => (
+                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400">
+                  {kw}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="p-4 space-y-2">
+            <p className="text-xs font-semibold text-green-500 uppercase tracking-wider mb-3">Credit keywords</p>
+            <div className="flex flex-wrap gap-1.5">
+              {CREDIT_KEYWORDS.map((kw) => (
+                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 dark:text-green-400">
+                  {kw}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
 
       <Dialog open={showAdd} onOpenChange={(o) => !o && setShowAdd(false)}>
         <DialogContent className="max-w-lg">
