@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ApiKeyDisplay } from "@/components/ui/api-key-display";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +20,23 @@ export default function ApiKeyPage() {
   const [savingCurrency, setSavingCurrency] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Auto-play the setup video (muted) when it scrolls into view; pause when
+  // it scrolls back out.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -212,9 +229,12 @@ export default function ApiKeyPage() {
               captured without opening anything. This short video shows the whole setup:
             </p>
             <video
+              ref={videoRef}
               src="/shortcut-setup/set-automation.mp4"
               controls
               playsInline
+              muted
+              loop
               preload="metadata"
               className="rounded-xl border border-border w-full max-w-xs mx-auto"
             />
