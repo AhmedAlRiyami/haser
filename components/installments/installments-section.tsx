@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Trash2, CheckCircle2 } from "lucide-react";
+import { Plus, Trash2, CheckCircle2, Pencil } from "lucide-react";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 type Installment = {
@@ -45,7 +45,56 @@ export function InstallmentsSection() {
   const [error, setError] = useState<string | null>(null);
 
   const [deleteTarget, setDeleteTarget] = useState<Installment | null>(null);
+
+  const [editTarget, setEditTarget] = useState<Installment | null>(null);
+  const [editTotal, setEditTotal] = useState("");
+  const [editRemaining, setEditRemaining] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
   const { fmt } = useCurrency();
+
+  function openEdit(inst: Installment) {
+    setEditTarget(inst);
+    setEditTotal(String(inst.total_amount));
+    setEditRemaining(String(inst.remaining));
+    setEditError(null);
+  }
+
+  async function handleEditSave() {
+    if (!editTarget) return;
+    setEditError(null);
+    const totalNum = parseFloat(editTotal);
+    const remainingNum = parseFloat(editRemaining);
+
+    if (!totalNum || totalNum <= 0) return setEditError("Total amount must be greater than 0");
+    if (isNaN(remainingNum) || remainingNum < 0) return setEditError("Remaining cannot be negative");
+    if (remainingNum > totalNum) return setEditError("Remaining cannot exceed the total amount");
+
+    // Remaining = total − already_paid − tracked transactions, so editing
+    // Remaining means solving for already_paid with the tracked part fixed.
+    const alreadyPaid = totalNum - editTarget.tracked_from_tx - remainingNum;
+    if (alreadyPaid < 0) {
+      return setEditError(
+        `Remaining is too large — ${fmt(editTarget.tracked_from_tx, { decimals: 3 })} is already tracked from transactions.`,
+      );
+    }
+
+    setEditSaving(true);
+    const res = await fetch(`/api/installments/${editTarget.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ total_amount: totalNum, already_paid: alreadyPaid }),
+    });
+    setEditSaving(false);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => null);
+      setEditError(err?.error ?? "Failed to save");
+      return;
+    }
+    setEditTarget(null);
+    load();
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -157,13 +206,22 @@ export function InstallmentsSection() {
                   <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
                 )}
               </div>
-              <button
-                onClick={() => setDeleteTarget(inst)}
-                className="text-muted-foreground hover:text-destructive transition-colors p-1 opacity-0 group-hover:opacity-100"
-                aria-label="Delete installment"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <div className="flex items-center shrink-0">
+                <button
+                  onClick={() => openEdit(inst)}
+                  className="text-muted-foreground hover:text-foreground transition-colors p-1"
+                  aria-label="Edit installment"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => setDeleteTarget(inst)}
+                  className="text-muted-foreground hover:text-destructive transition-colors p-1"
+                  aria-label="Delete installment"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-1">
@@ -280,6 +338,66 @@ export function InstallmentsSection() {
               disabled={saving}
             >
               {saving ? "Creating…" : "Create installment"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit dialog */}
+      <Dialog open={!!editTarget} onOpenChange={(open) => { if (!open) setEditTarget(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit installment</DialogTitle>
+            <DialogDescription>
+              {editTarget && (
+                <>
+                  Adjust the totals for <span className="font-medium text-foreground">{editTarget.name}</span>.
+                  {editTarget.tracked_from_tx > 0 && (
+                    <> {fmt(editTarget.tracked_from_tx, { decimals: 3 })} is tracked from transactions and stays counted.</>
+                  )}
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 pt-1">
+            <div className="space-y-2">
+              <Label htmlFor="edit-total">Full amount</Label>
+              <Input
+                id="edit-total"
+                type="number"
+                min="0"
+                step="0.001"
+                value={editTotal}
+                onChange={(e) => setEditTotal(e.target.value)}
+                className="bg-card border-border font-mono"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-remaining">Remaining</Label>
+              <Input
+                id="edit-remaining"
+                type="number"
+                min="0"
+                step="0.001"
+                value={editRemaining}
+                onChange={(e) => setEditRemaining(e.target.value)}
+                className="bg-card border-border font-mono"
+              />
+              <p className="text-xs text-muted-foreground">
+                What&apos;s still left to pay — the paid-so-far figure is worked out from this.
+              </p>
+            </div>
+
+            {editError && <p className="text-sm text-destructive">{editError}</p>}
+
+            <Button
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={handleEditSave}
+              disabled={editSaving}
+            >
+              {editSaving ? "Saving…" : "Save changes"}
             </Button>
           </div>
         </DialogContent>
