@@ -81,8 +81,9 @@ function parseAmount(msg: string): number | null {
 function cleanMerchant(raw: string): string | null {
   let m = raw.trim().replace(/\s{2,}/g, " ");
   m = m.split(/[.\n;،]/)[0];                           // sentence boundary
-  // Stop at the next clause (incl. "from your a/c ..." in transfers).
-  m = m.split(/\s+(?:on|from|card|a\/c|acct|avl|bal|balance|ref|txn|using|dated|account)\b/i)[0];
+  // Stop at the next clause (incl. "from your a/c ..." in transfers and
+  // "in your a/c ..." in incoming credits).
+  m = m.split(/\s+(?:on|from|in\s+your|card|a\/c|acct|avl|bal|balance|ref|txn|using|dated|account)\b/i)[0];
   m = m.split(/(?:من|بطاقة|بتاريخ|رصيد|حساب)/)[0];
   m = m.split(/\s*\*{2,}/)[0];                          // masked card number
   m = m.replace(/\s+\d[\d/.\-]*$/, "");                 // trailing number / date
