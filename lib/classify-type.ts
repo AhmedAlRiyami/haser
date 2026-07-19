@@ -22,17 +22,29 @@ export const CREDIT_KEYWORDS = [
 
 export type TxType = "debit" | "credit";
 
+function earliestMatch(lower: string, keywords: string[]): number {
+  let min = Infinity;
+  for (const kw of keywords) {
+    const i = lower.indexOf(kw.toLowerCase());
+    if (i !== -1 && i < min) min = i;
+  }
+  return min;
+}
+
 /**
  * Returns the inferred type, or `null` when no keyword matches (the caller
  * decides the fallback — for the review queue we leave it for the user to set).
+ *
+ * When both lists match, the keyword appearing earliest wins: the action verb
+ * leads in bank SMS ("You have received ... using Mobile Payment services"),
+ * while later hits are usually channel/boilerplate ("Payment services").
+ * Exact ties fall back to debit — most ambiguous bank SMS are spends.
  */
 export function classifyType(message: string): TxType | null {
   const lower = message.toLowerCase();
-  const debitHit = DEBIT_KEYWORDS.some((kw) => lower.includes(kw.toLowerCase()));
-  const creditHit = CREDIT_KEYWORDS.some((kw) => lower.includes(kw.toLowerCase()));
+  const debitAt = earliestMatch(lower, DEBIT_KEYWORDS);
+  const creditAt = earliestMatch(lower, CREDIT_KEYWORDS);
 
-  // If both appear (rare), prefer debit — most ambiguous bank SMS are spends.
-  if (debitHit) return "debit";
-  if (creditHit) return "credit";
-  return null;
+  if (debitAt === Infinity && creditAt === Infinity) return null;
+  return creditAt < debitAt ? "credit" : "debit";
 }
