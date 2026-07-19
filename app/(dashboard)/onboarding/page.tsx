@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase";
 import { CURRENCIES } from "@/lib/currency";
 import type { Category } from "@/lib/db";
 import { ApiKeyDisplay } from "@/components/ui/api-key-display";
+import { ShortcutSetupGuide } from "@/components/shortcut-setup-guide";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -162,7 +163,8 @@ export default function OnboardingPage() {
               </div>
               <h1 className="text-2xl font-semibold text-foreground">Your API key</h1>
               <p className="text-sm text-muted-foreground">
-                This key connects your iPhone Shortcut to your Haser account. Copy it now — it won't be shown again.
+                This key connects your iPhone Shortcut to your Haser account.{" "}
+                <strong className="font-bold text-foreground">Copy it now</strong> — it won't be shown again.
               </p>
             </div>
 
@@ -199,42 +201,8 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-4 text-sm">
-              <div className="space-y-3">
-                <div className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">1</span>
-                  <div>
-                    <p className="font-medium text-foreground">Open Shortcuts on your iPhone</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Tap the button below to launch the app directly.</p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">2</span>
-                  <div>
-                    <p className="font-medium text-foreground">Create a new automation</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Trigger: <em>Message received</em> from your bank sender.</p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">3</span>
-                  <div>
-                    <p className="font-medium text-foreground">Add a "Get Contents of URL" action</p>
-                    <p className="text-xs text-muted-foreground mt-0.5 space-y-1">
-                      <span className="block">URL: <code className="bg-muted px-1 rounded text-primary">/api/transactions/sms</code></span>
-                      <span className="block">Method: <code className="bg-muted px-1 rounded">POST</code></span>
-                      <span className="block">Header: <code className="bg-muted px-1 rounded">Authorization: Bearer YOUR_KEY</code></span>
-                      <span className="block">Body (JSON): <code className="bg-muted px-1 rounded">{`{"message": "..."}`}</code></span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <a
-                href="shortcuts://"
-                className="block w-full text-center py-2.5 rounded-xl bg-secondary text-foreground text-sm font-medium hover:bg-secondary/80 transition-colors"
-              >
-                Open Shortcuts ↗
-              </a>
+            <div className="rounded-2xl border border-border bg-card shadow-soft p-5">
+              <ShortcutSetupGuide keyLocation="previous-step" />
             </div>
 
             <div className="space-y-2">
