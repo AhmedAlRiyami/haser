@@ -6,6 +6,8 @@ import { z } from "zod";
 const patchSchema = z.object({
   category_id: z.string().uuid().nullable().optional(),
   note: z.string().nullable().optional(),
+  amount: z.number().positive().optional(),
+  type: z.enum(["debit", "credit"]).optional(),
   // When true, save a permanent merchant→category rule and retag all
   // existing transactions from the same merchant.
   apply_to_merchant: z.boolean().optional(),

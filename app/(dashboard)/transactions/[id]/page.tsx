@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase";
 import type { Transaction, Category } from "@/lib/db";
 import { CategoryBadge } from "@/components/transactions/category-badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,6 +21,8 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [amountStr, setAmountStr] = useState("");
+  const [txType, setTxType] = useState<"debit" | "credit">("debit");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -43,6 +46,8 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
           setTx(data as Transaction);
           setCategoryId(data.category_id ?? null);
           setNote(data.note ?? "");
+          setAmountStr(String(data.amount));
+          setTxType(data.type === "credit" ? "credit" : "debit");
         }
         setLoading(false);
       });
@@ -50,6 +55,8 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
 
   // Check if category actually changed
   const categoryChanged = tx && (categoryId ?? null) !== (tx.category_id ?? null);
+  const parsedAmount = Number(amountStr);
+  const amountValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
 
   function handleSaveClick() {
     if (categoryChanged) {
@@ -70,6 +77,8 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
       body: JSON.stringify({
         category_id: categoryId ?? null,
         note: note || null,
+        amount: amountValid ? parsedAmount : undefined,
+        type: txType,
         apply_to_merchant: applyToMerchant,
       }),
     });
@@ -125,6 +134,37 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
 
       {/* Edit form */}
       <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-2">
+            <Label htmlFor="amount">Amount</Label>
+            <Input
+              id="amount"
+              type="number"
+              inputMode="decimal"
+              step="0.001"
+              min="0.001"
+              value={amountStr}
+              onChange={(e) => setAmountStr(e.target.value)}
+              className="bg-card border-border font-mono"
+            />
+            {!amountValid && (
+              <p className="text-xs text-destructive">Enter an amount above 0.</p>
+            )}
+          </div>
+          <div className="space-y-2">
+            <Label>Type</Label>
+            <Select value={txType} onValueChange={(v) => { if (v === "debit" || v === "credit") setTxType(v); }}>
+              <SelectTrigger className="bg-card border-border">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-card border-border">
+                <SelectItem value="debit">Debit (money out)</SelectItem>
+                <SelectItem value="credit">Credit (money in)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
         <div className="space-y-2">
           <Label>Category</Label>
           <Select value={categoryId ?? "none"} onValueChange={(v) => setCategoryId(v === "none" ? null : v)}>
@@ -157,7 +197,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="flex gap-3 pt-2">
-          <Button className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleSaveClick} disabled={saving}>
+          <Button className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleSaveClick} disabled={saving || !amountValid}>
             {saving ? "Saving…" : "Save changes"}
           </Button>
 
