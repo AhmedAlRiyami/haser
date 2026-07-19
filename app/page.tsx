@@ -205,7 +205,7 @@ export default function LandingPage() {
             <Link href="/login" className="hidden sm:inline-flex text-sm text-muted-foreground hover:text-foreground px-3 py-2 transition-colors">
               Sign in
             </Link>
-            <Link href="/signup">
+            <Link href="/login">
               <Button size="sm" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90">Get started</Button>
             </Link>
           </div>
@@ -259,7 +259,7 @@ export default function LandingPage() {
               transition={{ duration: 0.6, delay: 0.5 }}
               className="mt-9 flex items-center justify-center gap-5"
             >
-              <Link href="/signup">
+              <Link href="/login">
                 <Button size="lg" className="group rounded-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-7 text-base shadow-glow">
                   Start tracking free
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -514,7 +514,7 @@ export default function LandingPage() {
                   Start tracking every transaction automatically. Free to use, set up in two minutes, no bank login required.
                 </p>
                 <div className="pt-2">
-                  <Link href="/signup">
+                  <Link href="/login">
                     <Button size="lg" className="group rounded-full bg-white text-primary hover:bg-white/90 h-12 px-8 text-base">
                       Start tracking free
                       <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />

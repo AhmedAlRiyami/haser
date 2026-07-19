@@ -19,7 +19,10 @@ export async function GET(request: NextRequest) {
         .eq("id", data.user.id)
         .single();
 
-      const response = NextResponse.redirect(`${origin}${next}`);
+      // First sign-in ever (fresh Google account or just-confirmed email) goes
+      // through onboarding; explicit destinations like /auth/reset are kept.
+      const destination = !existing && next === "/dashboard" ? "/onboarding" : next;
+      const response = NextResponse.redirect(`${origin}${destination}`);
 
       if (!existing) {
         const plainKey = generateApiKey();

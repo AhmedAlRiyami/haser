@@ -4,6 +4,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      // Signup was merged into the unified /login flow.
+      { source: "/signup", destination: "/login", permanent: true },
+    ];
+  },
   // The SMS route lazily loads @huggingface/transformers, whose onnxruntime-node
   // dependency needs its native library at runtime. File tracing misses it
   // (dlopen'd, not require'd), so include the linux/x64 binaries explicitly —
