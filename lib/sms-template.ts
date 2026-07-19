@@ -30,13 +30,22 @@ function num(s: string): number {
   return Number(s.replace(/,/g, ""));
 }
 
-/** Escape a literal chunk into a tolerant regex: numbers and whitespace flex. */
+/**
+ * Escape a literal chunk into a tolerant regex: reference tokens (Txn Ids),
+ * numbers, and whitespace all flex. Without the Txn-Id wildcard a template
+ * only ever matches the exact message it was learned from.
+ */
 function escapeLiteral(text: string): string {
-  const NUM = "\uE000"; // private-use sentinel; survives escaping, not a regex special
-  let t = text.replace(/\d[\d.,]*/g, NUM);          // mark number runs
+  const NUM = "\uE000"; // private-use sentinels; survive escaping, not regex specials
+  const REF = "\uE001";
+  // Wildcard mixed letter+digit runs (Txn/reference ids) before the number
+  // pass eats their digits. Boilerplate words are letters-only, never matched.
+  let t = text.replace(/(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{6,}/g, REF);
+  t = t.replace(/\d[\d.,]*/g, NUM);                // mark number runs
   t = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");      // escape regex specials
   t = t.replace(/\s+/g, "\\s+");                      // tolerant whitespace
   t = t.split(NUM).join("[\\d.,]+");                 // numbers → tolerant class
+  t = t.split(REF).join("[A-Za-z\\d]+");             // reference ids → tolerant class
   return t;
 }
 
