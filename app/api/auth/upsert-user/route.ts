@@ -15,7 +15,7 @@ export async function POST() {
     .eq("id", user.id)
     .single();
 
-  const response = NextResponse.json({ ok: true });
+  const response = NextResponse.json({ ok: true, created: !existing });
 
   if (!existing) {
     const plainKey = generateApiKey();
