@@ -31,22 +31,24 @@ function num(s: string): number {
 }
 
 /**
- * Escape a literal chunk into a tolerant regex: reference tokens (Txn Ids),
- * numbers, and whitespace all flex. Without the Txn-Id wildcard a template
- * only ever matches the exact message it was learned from.
+ * Escape a literal chunk into a tolerant regex, token by token. Tokens that
+ * vary between messages of the same format — anything carrying a digit
+ * (amounts, dates, balances, Txn/terminal ids, phone refs) and short ALL-CAPS
+ * codes (country/currency: OM, FR, OMR — banks even swap "OMR 1.2" and
+ * "1.2 OMR") — become non-space wildcards. The remaining words are the stable
+ * boilerplate that identifies the format.
  */
 function escapeLiteral(text: string): string {
-  const NUM = "\uE000"; // private-use sentinels; survive escaping, not regex specials
-  const REF = "\uE001";
-  // Wildcard mixed letter+digit runs (Txn/reference ids) before the number
-  // pass eats their digits. Boilerplate words are letters-only, never matched.
-  let t = text.replace(/(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{6,}/g, REF);
-  t = t.replace(/\d[\d.,]*/g, NUM);                // mark number runs
-  t = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");      // escape regex specials
-  t = t.replace(/\s+/g, "\\s+");                      // tolerant whitespace
-  t = t.split(NUM).join("[\\d.,]+");                 // numbers → tolerant class
-  t = t.split(REF).join("[A-Za-z\\d]+");             // reference ids → tolerant class
-  return t;
+  return text
+    .split(/(\s+)/)
+    .map((tok) => {
+      if (tok === "") return "";
+      if (/^\s+$/.test(tok)) return "\\s+";
+      if (/\d/.test(tok)) return "\\S+";
+      if (/^[A-Z]{1,3}[.,\u060C]?$/.test(tok)) return "\\S+";
+      return tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    })
+    .join("");
 }
 
 /** Find the substring whose numeric value equals `amount`. */
