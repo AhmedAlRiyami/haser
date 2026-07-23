@@ -80,12 +80,17 @@ function findAccountSpan(msg: string, account: string): Span | null {
 function findTextSpan(msg: string, value: string, group: Group): Span | null {
   const idx = msg.toLowerCase().indexOf(value.toLowerCase());
   if (idx === -1) return null;
-  return { start: idx, len: value.length, group };
+  // Extend left to the token boundary: a cleaned merchant may drop a glued
+  // terminal code ("062233-OMAN OIL"), and a capture group that starts
+  // mid-token would truncate the next message's merchant.
+  let start = idx;
+  while (start > 0 && !/\s/.test(msg[start - 1])) start--;
+  return { start, len: value.length + (idx - start), group };
 }
 
 function findDateSpan(msg: string): Span | null {
   const m = msg.match(
-    /(\d{4}-\d{2}-\d{2})|(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4})|(?<!\d)(20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?!\d)/,
+    /(\d{4}-\d{2}-\d{2})|(?<!\d)(20\d{2}[/\-.]\d{1,2}[/\-.]\d{1,2})(?!\d)|(?<!\d)(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4})|(?<!\d)(20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?!\d)/,
   );
   if (!m || m.index == null) return null;
   return { start: m.index, len: m[0].length, group: "date" };
@@ -95,6 +100,11 @@ function parseDateToken(token: string): string | null {
   const iso = token.match(/(\d{4})-(\d{2})-(\d{2})/);
   if (iso) {
     const d = new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12));
+    if (!isNaN(d.getTime())) return d.toISOString();
+  }
+  const ymd = token.match(/(?<!\d)(20\d{2})[/\-.](\d{1,2})[/\-.](\d{1,2})(?!\d)/);
+  if (ymd) {
+    const d = new Date(Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]), 12));
     if (!isNaN(d.getTime())) return d.toISOString();
   }
   const dmy = token.match(/(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})/);
@@ -184,7 +194,8 @@ export function applyTemplate(
   const amount = num(amountMatch[0]);
   if (!amount || amount <= 0) return null;
 
-  const merchant = (groups.merchant ?? "").trim();
+  // Same cleanup the parser applies: drop a glued terminal/site code prefix.
+  const merchant = (groups.merchant ?? "").trim().replace(/^[\d\s-]+(?=[A-Za-z؀-ۿ])/, "");
   if (merchant.length < 2) return null;
 
   const accountRaw = (groups.account ?? "").trim();
