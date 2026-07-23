@@ -84,7 +84,9 @@ function findTextSpan(msg: string, value: string, group: Group): Span | null {
 }
 
 function findDateSpan(msg: string): Span | null {
-  const m = msg.match(/(\d{4}-\d{2}-\d{2})|(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4})/);
+  const m = msg.match(
+    /(\d{4}-\d{2}-\d{2})|(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4})|(?<!\d)(20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?!\d)/,
+  );
   if (!m || m.index == null) return null;
   return { start: m.index, len: m[0].length, group: "date" };
 }
@@ -99,6 +101,11 @@ function parseDateToken(token: string): string | null {
   if (dmy) {
     const year = dmy[3].length === 2 ? 2000 + Number(dmy[3]) : Number(dmy[3]);
     const d = new Date(Date.UTC(year, Number(dmy[2]) - 1, Number(dmy[1]), 12));
+    if (!isNaN(d.getTime())) return d.toISOString();
+  }
+  const compact = token.match(/(?<!\d)(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/);
+  if (compact) {
+    const d = new Date(Date.UTC(Number(compact[1]), Number(compact[2]) - 1, Number(compact[3]), 12));
     if (!isNaN(d.getTime())) return d.toISOString();
   }
   return null;

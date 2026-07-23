@@ -144,6 +144,13 @@ function parseDate(msg: string): string | null {
     const d = new Date(Date.UTC(year, month - 1, day, 12));
     if (!isNaN(d.getTime())) return d.toISOString();
   }
+  // Compact YYYYMMDD ("بتاريخ 20260722") — require a plausible month/day so
+  // reference numbers aren't misread as dates.
+  const compact = msg.match(/(?<!\d)(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/);
+  if (compact) {
+    const d = new Date(Date.UTC(Number(compact[1]), Number(compact[2]) - 1, Number(compact[3]), 12));
+    if (!isNaN(d.getTime())) return d.toISOString();
+  }
   return null;
 }
 
