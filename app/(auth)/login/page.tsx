@@ -78,9 +78,16 @@ function LoginForm() {
     if (error) {
       setError(error.message);
       setLoading(false);
-    } else {
-      router.push(next);
+      return;
     }
+    // Ensure the app profile row exists — a user whose confirmation link
+    // failed (opened in another browser) authenticates fine but was never
+    // provisioned by the auth callback. Freshly provisioned → onboarding.
+    const created = await fetch("/api/auth/upsert-user", { method: "POST" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => json?.created === true)
+      .catch(() => false);
+    router.push(created ? "/onboarding" : next);
   }
 
   async function handleSignUp(e: React.FormEvent) {
