@@ -56,14 +56,23 @@ function parseAccount(msg: string): string | null {
 function parseAmount(msg: string): number | null {
   const lower = msg.toLowerCase();
 
-  // 1. number immediately before/after a currency token
+  // 1. number immediately before/after a currency token. Take the EARLIEST
+  //    such pair in the message: the transaction amount leads, the closing
+  //    balance trails ("خصم 1.000 OMR ... رصيدك الحالي هو OMR 173.606").
+  let best: { index: number; value: number } | null = null;
   for (const tok of CURRENCY_TOKENS) {
     const t = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const after = lower.match(new RegExp(`${t}\\s*(${NUMBER})`));
-    if (after) return toNumber(after[1]);
-    const before = lower.match(new RegExp(`(${NUMBER})\\s*${t}`));
-    if (before) return toNumber(before[1]);
+    for (const re of [
+      new RegExp(`${t}\\s*(${NUMBER})`),
+      new RegExp(`(${NUMBER})\\s*${t}`),
+    ]) {
+      const m = lower.match(re);
+      if (m && m.index != null && (!best || m.index < best.index)) {
+        best = { index: m.index, value: toNumber(m[1]) };
+      }
+    }
   }
+  if (best) return best.value;
 
   // 2. an explicit "amount"/"بمبلغ" label
   const labelled = msg.match(new RegExp(`(?:amount|بمبلغ|مبلغ)\\D{0,4}(${NUMBER})`, "i"));
@@ -86,6 +95,7 @@ function cleanMerchant(raw: string): string | null {
   m = m.split(/\s+(?:on|from|in\s+your|card|a\/c|acct|avl|bal|balance|ref|txn|using|dated|account)\b/i)[0];
   m = m.split(/(?:من|بطاقة|بتاريخ|رصيد|حساب)/)[0];
   m = m.split(/\s*\*{2,}/)[0];                          // masked card number
+  m = m.replace(/\s+\+?\d[\d\s]*\s+[A-Z]{2}\s*$/, "");  // terminal ref + country ("24241438 OM")
   m = m.replace(/\s+\d[\d/.\-]*$/, "");                 // trailing number / date
   m = m.replace(/[.،,;:\s]+$/, "").trim();
   // Reject non-merchants: leading digit, account/balance text, lone stopwords.
