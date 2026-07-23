@@ -98,6 +98,9 @@ function cleanMerchant(raw: string): string | null {
   m = m.replace(/\s+\+?\d[\d\s]*\s+[A-Z]{2}\s*$/, "");  // terminal ref + country ("24241438 OM")
   m = m.replace(/\s+\d[\d/.\-]*$/, "");                 // trailing number / date
   m = m.replace(/[.،,;:\s]+$/, "").trim();
+  // POS merchants may lead with a terminal/site code ("062233-OMAN OIL-...");
+  // drop the numeric prefix when real words follow.
+  m = m.replace(/^[\d\s-]+(?=[A-Za-z؀-ۿ])/, "");
   // Reject non-merchants: leading digit, account/balance text, lone stopwords.
   if (m.length < 2) return null;
   if (/^\d/.test(m)) return null;
@@ -113,10 +116,10 @@ function cleanMerchant(raw: string): string | null {
  */
 function parseMerchant(msg: string): string | null {
   const patterns = [
-    /\bat\s+(.{2,40})/i,
-    /\bto\s+(.{2,40})/i,
-    /\bfrom\s+(.{2,40})/i,
-    /(?:لدى|في|إلى)\s+(.{2,40})/,
+    /\bat\s+(.{2,80})/i,
+    /\bto\s+(.{2,80})/i,
+    /\bfrom\s+(.{2,80})/i,
+    /(?:لدى|في|إلى)\s+(.{2,80})/,
   ];
   for (const re of patterns) {
     const m = msg.match(re);
@@ -136,7 +139,14 @@ function parseDate(msg: string): string | null {
     const d = new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12));
     if (!isNaN(d.getTime())) return d.toISOString();
   }
-  const dmy = msg.match(/(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})/);
+  // Year-first "2026/07/21" must be tried before day-first, which would
+  // otherwise misread it from its second digit as 26/07/(20)21.
+  const ymd = msg.match(/(?<!\d)(20\d{2})[/\-.](\d{1,2})[/\-.](\d{1,2})(?!\d)/);
+  if (ymd) {
+    const d = new Date(Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]), 12));
+    if (!isNaN(d.getTime())) return d.toISOString();
+  }
+  const dmy = msg.match(/(?<!\d)(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})/);
   if (dmy) {
     const day = Number(dmy[1]);
     const month = Number(dmy[2]);
