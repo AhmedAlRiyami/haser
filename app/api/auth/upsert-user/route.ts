@@ -21,8 +21,9 @@ export async function POST() {
     const plainKey = generateApiKey();
     await dbAdmin.from("users").insert({
       id: user.id,
-      email: user.email ?? null,
-      phone: user.phone ?? null,
+      // "" would collide on the unique email/phone indexes — coerce to null.
+      email: user.email || null,
+      phone: user.phone || null,
       name: (user.user_metadata?.full_name as string) ?? (user.user_metadata?.name as string) ?? null,
       avatar_url: (user.user_metadata?.avatar_url as string) ?? null,
       api_key_hash: hashApiKey(plainKey),
