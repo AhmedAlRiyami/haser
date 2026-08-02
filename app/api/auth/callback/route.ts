@@ -28,8 +28,9 @@ export async function GET(request: NextRequest) {
         const plainKey = generateApiKey();
         await dbAdmin.from("users").insert({
           id: data.user.id,
-          email: data.user.email ?? null,
-          phone: data.user.phone ?? null,
+          // "" would collide on the unique email/phone indexes — coerce to null.
+          email: data.user.email || null,
+          phone: data.user.phone || null,
           name: (data.user.user_metadata?.full_name as string) ?? null,
           avatar_url: (data.user.user_metadata?.avatar_url as string) ?? null,
           api_key_hash: hashApiKey(plainKey),
