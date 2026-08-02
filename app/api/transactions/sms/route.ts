@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     const { data: transferCat } = await dbAdmin
       .from("categories")
       .select("id")
-      .eq("name", "Transfer")
+      .eq("name", "Own Accounts")
       .or(`user_id.eq.${user.id},is_default.eq.true`)
       .limit(1)
       .maybeSingle();
