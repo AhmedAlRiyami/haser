@@ -15,10 +15,13 @@ import { sendBudgetAlertEmail } from "@/lib/email";
  *
  * 1. Try user-specific templates first, then admin global templates.
  *    Auto-confirm when a match is found AND the account is already known.
- * 2. Otherwise parse heuristically (regex) and queue for review (sms_inbox).
+ * 2. Otherwise parse heuristically (regex).
  * 3. If the regex parse has gaps, a local AI model (lib/ai-extract.ts) fills
- *    them before queueing. The Shortcut fires and forgets, so the extra model
- *    latency on this path is acceptable.
+ *    them. The Shortcut fires and forgets, so the extra model latency on this
+ *    path is acceptable.
+ * 4. If every field (account, date, type, amount, merchant) was extracted,
+ *    the transaction is confirmed automatically; anything still missing is
+ *    queued for review (sms_inbox).
  */
 export async function POST(request: NextRequest) {
   const authHeader = request.headers.get("authorization") ?? "";
@@ -195,6 +198,73 @@ export async function POST(request: NextRequest) {
   }
 
   const categoryId = await resolveCategoryId(user.id, parsed.merchant);
+
+  // ── 4. Every field extracted (account, date, type, amount, merchant) →
+  // confirm automatically, no review needed. Same dedup key as the template
+  // path; an insert failure falls through to the review queue.
+  if (
+    parsed.account &&
+    parsed.amount != null &&
+    parsed.merchant &&
+    parsed.type &&
+    parsed.transactionDate
+  ) {
+    const txDate = new Date(parsed.transactionDate);
+    txDate.setSeconds(0, 0);
+
+    const { data: existingTx } = await dbAdmin
+      .from("transactions")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("account", parsed.account)
+      .eq("amount", parsed.amount)
+      .eq("merchant", parsed.merchant)
+      .eq("type", parsed.type)
+      .eq("transaction_date", txDate.toISOString())
+      .maybeSingle();
+    if (existingTx) {
+      return NextResponse.json({ status: "duplicate", id: existingTx.id }, { status: 200 });
+    }
+
+    const { data: tx, error: txError } = await dbAdmin
+      .from("transactions")
+      .insert({
+        user_id: user.id,
+        account: parsed.account,
+        amount: parsed.amount,
+        merchant: parsed.merchant,
+        type: parsed.type,
+        category_id: categoryId ?? null,
+        source: "sms",
+        transaction_date: txDate.toISOString(),
+      })
+      .select("id")
+      .single();
+
+    if (!txError && tx) {
+      detectRecurring(user.id, parsed.merchant, parsed.account, parsed.amount, tx.id).catch(
+        console.error,
+      );
+      if (parsed.type === "debit" && categoryId) {
+        checkBudgetAlert(user.id, categoryId, txDate.toISOString())
+          .then((alert) => {
+            if (alert?.email) {
+              sendBudgetAlertEmail({
+                to: alert.email,
+                category: alert.category,
+                pct: alert.pct,
+                spent: alert.spent,
+                limit: alert.limit,
+                currency: alert.currency,
+              }).catch(console.error);
+            }
+          })
+          .catch(console.error);
+      }
+      return NextResponse.json({ status: "created", id: tx.id }, { status: 201 });
+    }
+    console.error("SMS auto-confirm (full parse) insert error:", txError);
+  }
 
   const { data: item, error: insertError } = await dbAdmin
     .from("sms_inbox")

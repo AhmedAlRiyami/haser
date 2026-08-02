@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { dbAdmin } from "@/lib/db";
 import { resolveCategoryId } from "@/lib/resolve-category";
+import { resolveIntakeDate } from "@/lib/transaction-date";
 import { deriveTemplate } from "@/lib/sms-template";
 import { detectRecurring } from "@/lib/recurring";
 import { checkBudgetAlert } from "@/lib/budget-alert";
@@ -63,7 +64,9 @@ export async function PATCH(
     ? category_id
     : await resolveCategoryId(user.id, merchant);
 
-  const txDate = new Date(date);
+  // A date-only value gets the current time-of-day, so same-day transactions
+  // sort by when they were added.
+  const txDate = resolveIntakeDate(date);
   txDate.setSeconds(0, 0);
 
   // Don't create a duplicate: if a matching transaction already exists (same

@@ -126,7 +126,7 @@ function FloatCard({
 const SPENDING_BARS = [38, 52, 70, 45, 85, 62, 48, 74, 56, 90, 65, 42];
 const CATEGORIES_MOCK = [
   { name: "Food", icon: "🍔", pct: 34, color: "#6366F1" },
-  { name: "Transport", icon: "🚗", pct: 22, color: "#34D399" },
+  { name: "Car Fuel", icon: "🚗", pct: 22, color: "#34D399" },
   { name: "Shopping", icon: "🛍️", pct: 18, color: "#FBBF24" },
 ];
 

@@ -118,10 +118,12 @@ export default function ApiKeyPage() {
           )}
 
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger>
-              <Button variant="outline" size="sm" className="border-border text-muted-foreground hover:text-foreground">
-                <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Regenerate key
-              </Button>
+            <DialogTrigger
+              render={
+                <Button variant="outline" size="sm" className="border-border text-muted-foreground hover:text-foreground" />
+              }
+            >
+              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Regenerate key
             </DialogTrigger>
             <DialogContent className="bg-card border-border">
               <DialogHeader>

@@ -1,0 +1,52 @@
+import { parseSms } from "../lib/sms-parse";
+
+const cases: Array<{ label: string; msg: string; expect: Partial<{ amount: number; merchant: string }> }> = [
+  {
+    label: "Thawani .800 (leading decimal)",
+    msg: "عزيزي المستخدم ، تم استخدام بطاقة موجب الخاصة بك رقم 4027XXXXXXXX7426 لدفع مبلغ .800 OMR  إلى Thawani APP             > بتاريخ 02/08/2026. الرصيد المتاح لديك هو 8.109 OMR ر.ع.",
+    expect: { amount: 0.8, merchant: "Thawani APP" },
+  },
+  {
+    label: "Thawani 1.000",
+    msg: "عزيزي المستخدم ، تم استخدام بطاقة موجب الخاصة بك رقم 4027XXXXXXXX7426 لدفع مبلغ 1.000 OMR  إلى Thawani APP             > بتاريخ 01/08/2026. الرصيد المتاح لديك هو 7.309 OMR ر.ع.",
+    expect: { amount: 1, merchant: "Thawani APP" },
+  },
+  {
+    label: "POS debit 4.800 (regression)",
+    msg: "تم خصم 4.800 OMR من حسابك رقم 0369XXXXXXXX0013 بإستخدام بطاقة الخصم المباشر في 615032-MAMA TEA PO BOX 146 PC MUSC بتاريخ 2026/07/28 21:27:38. رصيدك الحالي هو 5167.169 OMR.",
+    expect: { amount: 4.8, merchant: "MAMA TEA PO BOX 146 PC MUSC" },
+  },
+  {
+    label: "Wallet transfer 157.000 (regression)",
+    msg: "عزيزي الزبون، لقد قمت بإرسال OMR 157.000 إلى HAT********LAH من حسابك 0369XXXXXXXX0013 باستخدام خدمات الدفع عبر  االهاتف النقال/ المحفظة الإلكترونية. رقم المعاملةBMCT014863974315. رصيدك الحالي هو OMR 5023.169.",
+    expect: { amount: 157 },
+  },
+  {
+    label: "Deposit 297.765 (regression)",
+    msg: "تم إيداع 297.765 OMR في حسابك رقم 0369XXXXXXXX0013 بتاريخ  2026/07/27 15:42:36. رصيدك الحالي هو 5225.393 OMR.",
+    expect: { amount: 297.765 },
+  },
+  {
+    label: "Small amount 0.100 (regression)",
+    msg: "تم خصم 0.100 OMR من حسابك رقم 0369XXXXXXXX0013 بإستخدام بطاقة الخصم المباشر في 858822-AMGAD INTERNATIONAL BUSAL M بتاريخ 2026/07/28 15:59:37. رصيدك الحالي هو 5225.093 OMR.",
+    expect: { amount: 0.1 },
+  },
+];
+
+let failed = 0;
+for (const c of cases) {
+  const p = parseSms(c.msg, "2026-08-02T12:56:36Z");
+  const problems: string[] = [];
+  if (c.expect.amount !== undefined && p.amount !== c.expect.amount)
+    problems.push(`amount ${p.amount} != ${c.expect.amount}`);
+  if (c.expect.merchant !== undefined && p.merchant !== c.expect.merchant)
+    problems.push(`merchant "${p.merchant}" != "${c.expect.merchant}"`);
+  if (problems.length) {
+    failed++;
+    console.log(`FAIL ${c.label}: ${problems.join("; ")}`);
+    console.log("     full:", JSON.stringify({ ...p, missingFields: p.missingFields }));
+  } else {
+    console.log(`PASS ${c.label} → amount=${p.amount} merchant="${p.merchant}" account=${p.account} type=${p.type} missing=[${p.missingFields}]`);
+  }
+}
+process.exit(failed ? 1 : 0);

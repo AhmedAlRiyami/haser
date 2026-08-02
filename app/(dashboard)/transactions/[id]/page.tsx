@@ -202,10 +202,12 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
           </Button>
 
           <Dialog>
-            <DialogTrigger>
-              <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10">
-                <Trash2 className="h-4 w-4" />
-              </Button>
+            <DialogTrigger
+              render={
+                <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" />
+              }
+            >
+              <Trash2 className="h-4 w-4" />
             </DialogTrigger>
             <DialogContent className="bg-card border-border">
               <DialogHeader>

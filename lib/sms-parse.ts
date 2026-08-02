@@ -7,6 +7,7 @@
  * field null (→ review) than to guess wrong.
  */
 import { classifyType, type TxType } from "@/lib/classify-type";
+import { dayAtCurrentTime } from "@/lib/transaction-date";
 
 export type ParsedSms = {
   account: string | null;
@@ -24,8 +25,9 @@ const CURRENCY_TOKENS = [
   "ر.ع", "ر.س", "د.إ", "ريال", "درهم", "دينار",
 ];
 
-// A money number: 1,234.567 / 1234.56 / 50 ...
-const NUMBER = "\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,3})?|\\d+(?:\\.\\d{1,3})?";
+// A money number: 1,234.567 / 1234.56 / 50 / .800 (sub-unit amounts may drop
+// the leading zero: "مبلغ .800 OMR" means 0.800).
+const NUMBER = "\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,3})?|\\d+(?:\\.\\d{1,3})?|\\.\\d{1,3}";
 
 function toNumber(raw: string): number {
   return Number(raw.replace(/,/g, ""));
@@ -80,7 +82,7 @@ function parseAmount(msg: string): number | null {
 
   // 3. fall back to the first decimal number that isn't a masked account
   const stripped = msg.replace(/(?:\*{2,}|x{2,}|×{2,})\s?\d{3,4}/gi, " ");
-  const decimal = stripped.match(new RegExp(`(?<![\\d/.-])(\\d{1,3}(?:,\\d{3})*\\.\\d{1,3})(?![\\d/-])`));
+  const decimal = stripped.match(new RegExp(`(?<![\\d/.-])(\\d{1,3}(?:,\\d{3})*\\.\\d{1,3}|\\.\\d{1,3})(?![\\d/-])`));
   if (decimal) return toNumber(decimal[1]);
 
   return null;
@@ -97,7 +99,7 @@ function cleanMerchant(raw: string): string | null {
   m = m.split(/\s*\*{2,}/)[0];                          // masked card number
   m = m.replace(/\s+\+?\d[\d\s]*\s+[A-Z]{2}\s*$/, "");  // terminal ref + country ("24241438 OM")
   m = m.replace(/\s+\d[\d/.\-]*$/, "");                 // trailing number / date
-  m = m.replace(/[.،,;:\s]+$/, "").trim();
+  m = m.replace(/[.،,;:<>«»\s]+$/, "").trim();          // incl. RTL-artifact angle brackets
   // POS merchants may lead with a terminal/site code ("062233-OMAN OIL-...");
   // drop the numeric prefix when real words follow.
   m = m.replace(/^[\d\s-]+(?=[A-Za-z؀-ۿ])/, "");
@@ -132,34 +134,34 @@ function parseMerchant(msg: string): string | null {
 
 /** Date from the body (Gulf dd/mm/yyyy convention) or ISO; else null. */
 function parseDate(msg: string): string | null {
-  // Build at 12:00 UTC so the calendar date never rolls back when displayed
-  // in a timezone behind/ahead of UTC.
+  // The body only states a day; the time-of-day is stamped at intake so
+  // same-day transactions sort by arrival (see lib/transaction-date.ts).
   const iso = msg.match(/(\d{4})-(\d{2})-(\d{2})/);
   if (iso) {
-    const d = new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12));
-    if (!isNaN(d.getTime())) return d.toISOString();
+    const d = dayAtCurrentTime(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+    if (d) return d;
   }
   // Year-first "2026/07/21" must be tried before day-first, which would
   // otherwise misread it from its second digit as 26/07/(20)21.
   const ymd = msg.match(/(?<!\d)(20\d{2})[/\-.](\d{1,2})[/\-.](\d{1,2})(?!\d)/);
   if (ymd) {
-    const d = new Date(Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]), 12));
-    if (!isNaN(d.getTime())) return d.toISOString();
+    const d = dayAtCurrentTime(Number(ymd[1]), Number(ymd[2]), Number(ymd[3]));
+    if (d) return d;
   }
   const dmy = msg.match(/(?<!\d)(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})/);
   if (dmy) {
     const day = Number(dmy[1]);
     const month = Number(dmy[2]);
     const year = Number(dmy[3].length === 2 ? "20" + dmy[3] : dmy[3]);
-    const d = new Date(Date.UTC(year, month - 1, day, 12));
-    if (!isNaN(d.getTime())) return d.toISOString();
+    const d = dayAtCurrentTime(year, month, day);
+    if (d) return d;
   }
   // Compact YYYYMMDD ("بتاريخ 20260722") — require a plausible month/day so
   // reference numbers aren't misread as dates.
   const compact = msg.match(/(?<!\d)(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/);
   if (compact) {
-    const d = new Date(Date.UTC(Number(compact[1]), Number(compact[2]) - 1, Number(compact[3]), 12));
-    if (!isNaN(d.getTime())) return d.toISOString();
+    const d = dayAtCurrentTime(Number(compact[1]), Number(compact[2]), Number(compact[3]));
+    if (d) return d;
   }
   return null;
 }
