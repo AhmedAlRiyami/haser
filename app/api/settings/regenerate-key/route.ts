@@ -16,7 +16,10 @@ export async function POST(request: NextRequest) {
     .eq("id", user.id)
     .select("id");
 
-  if (error) return NextResponse.json({ error: "Failed to regenerate key" }, { status: 500 });
+  if (error) {
+    console.error("Regenerate key: update failed for user", user.id, error);
+    return NextResponse.json({ error: "Failed to regenerate key" }, { status: 500 });
+  }
 
   // No row to update — the user authenticated without ever being provisioned
   // (e.g. their confirmation-link callback failed in another browser). Create
@@ -30,7 +33,10 @@ export async function POST(request: NextRequest) {
       avatar_url: (user.user_metadata?.avatar_url as string) ?? null,
       api_key_hash: hashApiKey(plainKey),
     });
-    if (insertError) return NextResponse.json({ error: "Failed to regenerate key" }, { status: 500 });
+    if (insertError) {
+      console.error("Regenerate key: provisioning insert failed for user", user.id, insertError);
+      return NextResponse.json({ error: "Failed to regenerate key" }, { status: 500 });
+    }
     await dbAdmin.from("notification_preferences").insert({ user_id: user.id });
   }
 
