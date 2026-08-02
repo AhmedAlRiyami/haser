@@ -5,7 +5,7 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
     "talabat", "jahez", "hungerstation", "careem food", "grocery", "supermarket",
     "tamimi", "danube", "panda", "lulu", "carrefour",
   ],
-  Transport: [
+  "Car Fuel": [
     "uber", "careem", "taxi", "bus", "train", "metro", "gas", "petrol",
     "shell", "aramco", "fuel", "parking", "salik", "toll",
   ],

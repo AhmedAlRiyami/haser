@@ -13,6 +13,7 @@
  */
 import { createHash } from "crypto";
 import { classifyType, type TxType } from "@/lib/classify-type";
+import { dayAtCurrentTime } from "@/lib/transaction-date";
 
 type Group = "amount" | "account" | "merchant" | "date";
 type Span = { start: number; len: number; group: Group };
@@ -24,7 +25,8 @@ const GROUP_PATTERN: Record<Group, string> = {
   date: "(?<date>\\d{1,4}[\\d/.\\-]{2,8})",
 };
 
-const NUMBER = /\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?/g;
+// Sub-unit amounts may drop the leading zero (".800" = 0.800).
+const NUMBER = /\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?|\.\d{1,3}/g;
 
 function num(s: string): number {
   return Number(s.replace(/,/g, ""));
@@ -97,26 +99,28 @@ function findDateSpan(msg: string): Span | null {
 }
 
 function parseDateToken(token: string): string | null {
+  // The token only states a day; the time-of-day is stamped at intake so
+  // same-day transactions sort by arrival (see lib/transaction-date.ts).
   const iso = token.match(/(\d{4})-(\d{2})-(\d{2})/);
   if (iso) {
-    const d = new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12));
-    if (!isNaN(d.getTime())) return d.toISOString();
+    const d = dayAtCurrentTime(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+    if (d) return d;
   }
   const ymd = token.match(/(?<!\d)(20\d{2})[/\-.](\d{1,2})[/\-.](\d{1,2})(?!\d)/);
   if (ymd) {
-    const d = new Date(Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]), 12));
-    if (!isNaN(d.getTime())) return d.toISOString();
+    const d = dayAtCurrentTime(Number(ymd[1]), Number(ymd[2]), Number(ymd[3]));
+    if (d) return d;
   }
   const dmy = token.match(/(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})/);
   if (dmy) {
     const year = dmy[3].length === 2 ? 2000 + Number(dmy[3]) : Number(dmy[3]);
-    const d = new Date(Date.UTC(year, Number(dmy[2]) - 1, Number(dmy[1]), 12));
-    if (!isNaN(d.getTime())) return d.toISOString();
+    const d = dayAtCurrentTime(year, Number(dmy[2]), Number(dmy[1]));
+    if (d) return d;
   }
   const compact = token.match(/(?<!\d)(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/);
   if (compact) {
-    const d = new Date(Date.UTC(Number(compact[1]), Number(compact[2]) - 1, Number(compact[3]), 12));
-    if (!isNaN(d.getTime())) return d.toISOString();
+    const d = dayAtCurrentTime(Number(compact[1]), Number(compact[2]), Number(compact[3]));
+    if (d) return d;
   }
   return null;
 }
@@ -189,13 +193,17 @@ export function applyTemplate(
   }
   if (!groups) return null;
 
-  const amountMatch = (groups.amount ?? "").match(/\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?/);
+  const amountMatch = (groups.amount ?? "").match(/\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?|\.\d{1,3}/);
   if (!amountMatch) return null;
   const amount = num(amountMatch[0]);
   if (!amount || amount <= 0) return null;
 
-  // Same cleanup the parser applies: drop a glued terminal/site code prefix.
-  const merchant = (groups.merchant ?? "").trim().replace(/^[\d\s-]+(?=[A-Za-z؀-ۿ])/, "");
+  // Same cleanup the parser applies: drop a glued terminal/site code prefix
+  // and trailing punctuation / RTL-artifact angle brackets.
+  const merchant = (groups.merchant ?? "")
+    .trim()
+    .replace(/^[\d\s-]+(?=[A-Za-z؀-ۿ])/, "")
+    .replace(/[.،,;:<>«»\s]+$/, "");
   if (merchant.length < 2) return null;
 
   const accountRaw = (groups.account ?? "").trim();

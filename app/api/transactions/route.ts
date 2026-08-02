@@ -4,6 +4,7 @@ import { hashApiKey } from "@/lib/api-key";
 import { transactionIntakeSchema } from "@/lib/schemas";
 import { categorize } from "@/lib/categorize";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { resolveIntakeDate } from "@/lib/transaction-date";
 import { detectRecurring } from "@/lib/recurring";
 import { checkBudgetAlert } from "@/lib/budget-alert";
 import { sendBudgetAlertEmail } from "@/lib/email";
@@ -44,7 +45,9 @@ export async function POST(request: NextRequest) {
 
   const { account, amount, date, merchant, type } = parsed.data;
 
-  const parsedDate = date ? new Date(date) : new Date();
+  // A date-only value gets the current time-of-day, so same-day transactions
+  // sort by when they were added.
+  const parsedDate = date ? resolveIntakeDate(date) : new Date();
   if (isNaN(parsedDate.getTime())) {
     return NextResponse.json({ error: "Invalid date" }, { status: 422 });
   }
@@ -167,7 +170,10 @@ export async function GET(request: NextRequest) {
     .from("transactions")
     .select("*, category:categories(*)", { count: "exact" })
     .eq("user_id", user.id)
+    // transaction_date = parsed day + intake time, so this sorts same-day rows
+    // by arrival; created_at breaks same-minute ties (seconds are truncated).
     .order("transaction_date", { ascending: false })
+    .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
 
   if (categoryId) query = query.eq("category_id", categoryId);
