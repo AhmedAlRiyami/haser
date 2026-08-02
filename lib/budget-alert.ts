@@ -51,6 +51,7 @@ export async function checkBudgetAlert(
     .eq("user_id", userId)
     .eq("category_id", categoryId)
     .eq("type", "debit")
+    .eq("is_transfer", false)
     .gte("transaction_date", monthStart);
 
   const spent = (txns ?? []).reduce((sum, t) => sum + Number(t.amount), 0);

@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
 
   const { data: transactions } = await dbAdmin
     .from("transactions")
-    .select("amount, type, category_id, transaction_date, category:categories(id, name, icon, color)")
+    .select("amount, type, category_id, transaction_date, is_transfer, category:categories(id, name, icon, color)")
     .eq("user_id", user.id)
     .gte("transaction_date", from)
     .lte("transaction_date", to)
@@ -34,6 +34,8 @@ export async function GET(request: NextRequest) {
   const dailySpend: Record<string, number> = {};
 
   for (const tx of transactions) {
+    // Transfers between the user's own accounts are neither spending nor income.
+    if (tx.is_transfer) continue;
     const amt = Number(tx.amount);
     if (tx.type === "debit") {
       totalSpent += amt;
