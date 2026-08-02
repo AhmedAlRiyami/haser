@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { dbAdmin } from "@/lib/db";
 import { hashApiKey } from "@/lib/api-key";
-import { parseSms } from "@/lib/sms-parse";
+import { parseSms, parseSelfTransfer } from "@/lib/sms-parse";
 import { extractWithLocalModel } from "@/lib/ai-extract";
 import { applyTemplate } from "@/lib/sms-template";
 import { resolveCategoryId } from "@/lib/resolve-category";
@@ -52,6 +52,64 @@ export async function POST(request: NextRequest) {
   }
   const sender = typeof body.sender === "string" ? body.sender.trim() : "";
   const receivedAt = typeof body.receivedAt === "string" ? body.receivedAt : null;
+
+  // ── 0. Transfer between the user's own accounts → record both sides ───────
+  // Runs before templates so a learned template can't misread the transfer as
+  // ordinary spending. Both rows are flagged is_transfer and excluded from
+  // spending/income analytics and budgets.
+  const transfer = parseSelfTransfer(message, receivedAt);
+  if (transfer) {
+    const txDate = new Date(transfer.transactionDate);
+    txDate.setSeconds(0, 0);
+
+    const { data: existingTransfer } = await dbAdmin
+      .from("transactions")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("account", transfer.fromAccount)
+      .eq("amount", transfer.amount)
+      .eq("type", "debit")
+      .eq("is_transfer", true)
+      .eq("transaction_date", txDate.toISOString())
+      .maybeSingle();
+    if (existingTransfer) {
+      return NextResponse.json({ status: "duplicate", id: existingTransfer.id }, { status: 200 });
+    }
+
+    const { data: transferCat } = await dbAdmin
+      .from("categories")
+      .select("id")
+      .eq("name", "Transfer")
+      .or(`user_id.eq.${user.id},is_default.eq.true`)
+      .limit(1)
+      .maybeSingle();
+
+    const base = {
+      user_id: user.id,
+      amount: transfer.amount,
+      category_id: transferCat?.id ?? null,
+      is_transfer: true,
+      source: "sms",
+      transaction_date: txDate.toISOString(),
+    };
+    const { data: pair, error: transferError } = await dbAdmin
+      .from("transactions")
+      .insert([
+        { ...base, account: transfer.fromAccount, type: "debit", merchant: `Transfer to ${transfer.toAccount}` },
+        { ...base, account: transfer.toAccount, type: "credit", merchant: `Transfer from ${transfer.fromAccount}` },
+      ])
+      .select("id");
+
+    // Insert failure falls through to the review queue instead of dropping
+    // the message. No recurring/budget side effects: transfers aren't spending.
+    if (!transferError && pair) {
+      return NextResponse.json(
+        { status: "created", transfer: true, ids: pair.map((p) => p.id) },
+        { status: 201 },
+      );
+    }
+    console.error("Transfer insert error:", transferError);
+  }
 
   // ── 1. Auto-confirm via saved templates (user-specific first, then global) ─
   {

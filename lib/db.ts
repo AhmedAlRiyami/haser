@@ -81,6 +81,7 @@ export type Transaction = {
   source: "api" | "manual" | "sms";
   note: string | null;
   is_recurring: boolean;
+  is_transfer: boolean;
   recurring_group_key: string | null;
   transaction_date: string;
   created_at: string;

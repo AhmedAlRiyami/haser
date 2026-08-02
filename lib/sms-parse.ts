@@ -166,6 +166,41 @@ function parseDate(msg: string): string | null {
   return null;
 }
 
+export type ParsedTransfer = {
+  amount: number;
+  fromAccount: string;
+  toAccount: string;
+  transactionDate: string; // ISO string
+};
+
+/**
+ * Transfer between the user's own accounts: "OMR 155.000 is debited from your
+ * A/C 0304XXXXXXXX0026 and credited to your A/C 0304XXXXXXXX0018 on
+ * 01/08/2026 18:47:34." Both sides are the user's, so this is neither spending
+ * nor income — the caller records a linked debit + credit pair instead.
+ */
+export function parseSelfTransfer(message: string, receivedAt?: string | null): ParsedTransfer | null {
+  const m = message.match(
+    /debited\s+from\s+your\s+a\/c\s+(\S+)\s+and\s+credited\s+to\s+your\s+a\/c\s+(\S+)/i,
+  );
+  if (!m) return null;
+
+  const amount = parseAmount(message);
+  if (amount == null || amount <= 0) return null;
+
+  const fromAccount = m[1].replace(/[.,;:]+$/, "").toUpperCase();
+  const toAccount = m[2].replace(/[.,;:]+$/, "").toUpperCase();
+  if (!fromAccount || !toAccount || fromAccount === toAccount) return null;
+
+  // Same date policy as parseSms: body day (+ intake time), else receipt time.
+  const fallback = receivedAt && !isNaN(new Date(receivedAt).getTime())
+    ? new Date(receivedAt).toISOString()
+    : new Date().toISOString();
+  const transactionDate = parseDate(message) ?? fallback;
+
+  return { amount, fromAccount, toAccount, transactionDate };
+}
+
 export function parseSms(message: string, receivedAt?: string | null): ParsedSms {
   const account = parseAccount(message);
   const amount = parseAmount(message);

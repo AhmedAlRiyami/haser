@@ -1,4 +1,4 @@
-import { parseSms } from "../lib/sms-parse";
+import { parseSms, parseSelfTransfer } from "../lib/sms-parse";
 
 const cases: Array<{ label: string; msg: string; expect: Partial<{ amount: number; merchant: string }> }> = [
   {
@@ -49,4 +49,24 @@ for (const c of cases) {
     console.log(`PASS ${c.label} → amount=${p.amount} merchant="${p.merchant}" account=${p.account} type=${p.type} missing=[${p.missingFields}]`);
   }
 }
+// Self-transfer detection: both sides are the user's own accounts.
+const transferMsg =
+  "OMR 155.000 is debited from your A/C 0304XXXXXXXX0026 and credited to your A/C 0304XXXXXXXX0018 on 01/08/2026 18:47:34.";
+const t = parseSelfTransfer(transferMsg, "2026-08-01T14:47:00Z");
+if (!t || t.amount !== 155 || t.fromAccount !== "0304XXXXXXXX0026" || t.toAccount !== "0304XXXXXXXX0018") {
+  failed++;
+  console.log("FAIL self-transfer:", JSON.stringify(t));
+} else {
+  console.log(`PASS self-transfer → ${t.amount} from ${t.fromAccount} to ${t.toAccount} on ${t.transactionDate}`);
+}
+const notTransfer = parseSelfTransfer(
+  "تم خصم 4.800 OMR من حسابك رقم 0369XXXXXXXX0013 بإستخدام بطاقة الخصم المباشر في 615032-MAMA TEA بتاريخ 2026/07/28.",
+);
+if (notTransfer) {
+  failed++;
+  console.log("FAIL non-transfer misdetected:", JSON.stringify(notTransfer));
+} else {
+  console.log("PASS non-transfer SMS not misdetected");
+}
+
 process.exit(failed ? 1 : 0);

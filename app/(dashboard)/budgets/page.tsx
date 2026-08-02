@@ -40,6 +40,7 @@ export default function BudgetsPage() {
         .from("transactions")
         .select("category_id, amount")
         .eq("type", "debit")
+        .eq("is_transfer", false)
         .gte("transaction_date", monthStart),
     ]);
 
