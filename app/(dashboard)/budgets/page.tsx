@@ -118,7 +118,7 @@ export default function BudgetsPage() {
     <div className="p-4 md:p-8 max-w-2xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Budgets</h1>
+          <h1 className="font-display text-2xl text-foreground">Budgets</h1>
           <p className="text-sm text-muted-foreground mt-1">Monthly limits & long-term installments</p>
         </div>
         <Link href="/categories">
@@ -139,7 +139,7 @@ export default function BudgetsPage() {
       {/* Active budgets */}
       {categoriesWithBudget.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Active budgets</h2>
+          <h2 className="text-sm font-medium text-foreground">Active budgets</h2>
           {categoriesWithBudget.map((c) => (
             <div key={c.id} className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-3">
               <div className="flex items-center justify-between">
@@ -188,7 +188,7 @@ export default function BudgetsPage() {
       {/* Add budgets */}
       {categoriesWithout.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Set a budget</h2>
+          <h2 className="text-sm font-medium text-foreground">Set a budget</h2>
           {categoriesWithout.map((c) => (
             <div key={c.id} className="rounded-2xl border border-border bg-card shadow-soft p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">

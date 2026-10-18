@@ -57,13 +57,13 @@ export function ShortcutSetupGuide({
             </div>
           </li>
           <li>
-            Open the <strong className="text-foreground">Shortcuts</strong> app — you&apos;ll find{" "}
+            Open the <strong className="text-foreground">Shortcuts</strong> app. You&apos;ll find{" "}
             <strong className="text-foreground">Haser Transaction</strong> in your library. Open it.
           </li>
           <li>
             Find the <strong className="text-foreground">Text</strong> box that says{" "}
             <code className="text-foreground bg-background border border-border px-1 rounded text-xs">API_key</code>{" "}
-            — delete it and paste your key there
+            . Delete it and paste your key there
           </li>
         </ol>
         <div className="grid grid-cols-2 gap-3 pt-1">

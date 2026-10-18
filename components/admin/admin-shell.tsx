@@ -29,7 +29,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden md:flex flex-col w-56 shrink-0 border-r border-border bg-card">
         {/* Logo */}
         <div className="flex items-center gap-2.5 px-4 h-14 border-b border-border">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-white text-sm font-bold shadow">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-amber-950 text-sm font-bold shadow">
             ح
           </span>
           <div className="flex flex-col leading-none">
@@ -79,7 +79,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Mobile top bar */}
       <div className="md:hidden fixed top-0 inset-x-0 z-40 flex items-center justify-between px-4 h-14 border-b border-border bg-card">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-white text-sm font-bold">ح</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-amber-950 text-sm font-bold">ح</span>
           <span className="text-sm font-semibold text-amber-500">Admin</span>
         </div>
         <nav className="flex items-center gap-1">

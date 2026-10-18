@@ -92,8 +92,8 @@ export default function OnboardingPage() {
         {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((s) => (
           <div key={s} className="flex items-center gap-2">
             <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors ${
-              step > s ? "bg-success text-white" :
-              step === s ? "bg-primary text-white" :
+              step > s ? "bg-success text-success-foreground" :
+              step === s ? "bg-primary text-primary-foreground" :
               "bg-secondary text-muted-foreground"
             }`}>
               {step > s ? <Check className="h-3.5 w-3.5" /> : s}
@@ -110,9 +110,9 @@ export default function OnboardingPage() {
           <>
             <div className="text-center space-y-2">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-2">
-                <Wallet className="h-6 w-6 text-primary" />
+                <Wallet className="h-6 w-6 text-accent-strong" />
               </div>
-              <h1 className="text-2xl font-semibold text-foreground">Welcome to Haser</h1>
+              <h1 className="font-display text-2xl text-foreground">Welcome to Haser</h1>
               <p className="text-sm text-muted-foreground">
                 Let's get your account set up in a few quick steps.
               </p>
@@ -137,7 +137,7 @@ export default function OnboardingPage() {
                   <SelectContent className="bg-card border-border">
                     {CURRENCIES.map((c) => (
                       <SelectItem key={c.code} value={c.code}>
-                        {c.code} — {c.name}
+                        {c.code} · {c.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -159,23 +159,23 @@ export default function OnboardingPage() {
           <>
             <div className="text-center space-y-2">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-2">
-                <Smartphone className="h-6 w-6 text-primary" />
+                <Smartphone className="h-6 w-6 text-accent-strong" />
               </div>
-              <h1 className="text-2xl font-semibold text-foreground">Your API key</h1>
+              <h1 className="font-display text-2xl text-foreground">Your API key</h1>
               <p className="text-sm text-muted-foreground">
                 This key connects your iPhone Shortcut to your Haser account.{" "}
-                <strong className="font-bold text-foreground">Copy it now</strong> — it won't be shown again.
+                <strong className="font-bold text-foreground">Copy it now</strong>. It won&apos;t be shown again.
               </p>
             </div>
 
             {apiKey ? (
               <div className="space-y-3">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">API key</Label>
+                <Label className="text-xs text-muted-foreground">API key</Label>
                 <ApiKeyDisplay apiKey={apiKey} />
               </div>
             ) : (
               <div className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground text-center">
-                Key already revealed — find it under <strong className="text-foreground">Settings → API Key</strong>.
+                Key already revealed. Find it under <strong className="text-foreground">Settings → API Key</strong>.
               </div>
             )}
 
@@ -193,9 +193,9 @@ export default function OnboardingPage() {
           <>
             <div className="text-center space-y-2">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-2">
-                <RefreshCw className="h-6 w-6 text-primary" />
+                <RefreshCw className="h-6 w-6 text-accent-strong" />
               </div>
-              <h1 className="text-2xl font-semibold text-foreground">Set up the Shortcut</h1>
+              <h1 className="font-display text-2xl text-foreground">Set up the Shortcut</h1>
               <p className="text-sm text-muted-foreground">
                 Install the Haser Shortcut on your iPhone to automatically forward bank SMS to your account.
               </p>
@@ -227,9 +227,9 @@ export default function OnboardingPage() {
         {step === 4 && (
           <>
             <div className="text-center space-y-2">
-              <h1 className="text-2xl font-semibold text-foreground">Set your first budget</h1>
+              <h1 className="font-display text-2xl text-foreground">Set your first budget</h1>
               <p className="text-sm text-muted-foreground">
-                Optional — add a monthly limit for one category. You'll get an alert when you're close.
+                Optional. Add a monthly limit for one category. You'll get an alert when you're close.
               </p>
             </div>
 

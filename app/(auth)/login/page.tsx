@@ -35,7 +35,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(
     params.get("error") === "auth"
-      ? "Authentication failed. Your link may be invalid or expired — please try again."
+      ? "Authentication failed. Your link may be invalid or expired. Please try again."
       : null
   );
 
@@ -148,7 +148,7 @@ function LoginForm() {
       <button
         type="button"
         onClick={backToEmail}
-        className="ml-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-primary shrink-0"
+        className="ml-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-accent-strong shrink-0"
       >
         <Pencil className="h-3 w-3" /> Change
       </button>
@@ -185,7 +185,7 @@ function LoginForm() {
     <Card className="w-full max-w-md border-border bg-card shadow-elevated">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-2">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl gradient-brand text-white text-lg font-bold shadow-glow">ح</span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground text-lg font-bold">ح</span>
         </div>
         <CardTitle className="text-xl">{heading[step].title}</CardTitle>
         <CardDescription>{heading[step].description}</CardDescription>
@@ -235,7 +235,7 @@ function LoginForm() {
                 type="button"
                 onClick={handleForgotPassword}
                 disabled={loading}
-                className="text-xs text-muted-foreground hover:text-primary"
+                className="text-xs text-muted-foreground hover:text-accent-strong"
               >
                 Forgot password?
               </button>

@@ -16,7 +16,7 @@ function StatCard({ label, value, sub, icon }: { label: string; value: string | 
   return (
     <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">{icon}</span>
       </div>
       <p className="text-2xl font-mono font-semibold text-foreground">{value}</p>
@@ -38,7 +38,7 @@ export default function OverviewPage() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">Overview</h1>
+        <h1 className="font-display text-2xl text-foreground">Overview</h1>
         <p className="text-sm text-muted-foreground mt-1">Platform-wide metrics across all users</p>
       </div>
 
@@ -80,7 +80,7 @@ export default function OverviewPage() {
           {/* Top merchants */}
           <div className="rounded-2xl border border-border bg-card">
             <div className="px-4 py-3 border-b border-border">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Top 10 merchants by spend</p>
+              <p className="text-sm font-medium text-foreground">Top 10 merchants by spend</p>
             </div>
             <div className="divide-y divide-border">
               {stats.topMerchants.map((m, i) => (

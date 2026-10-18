@@ -125,7 +125,7 @@ export default function TransactionsPage() {
     <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-foreground">Transactions</h1>
+        <h1 className="font-display text-2xl text-foreground">Transactions</h1>
         <div className="flex items-center gap-2">
           <Link href="/export">
             <Button size="sm" variant="outline" className="border-border">
@@ -202,7 +202,7 @@ export default function TransactionsPage() {
             onClick={() => { setRecurringOnly((v) => !v); setPage(1); }}
             className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-10 rounded-md border text-sm transition-colors ${
               recurringOnly
-                ? "bg-primary/10 border-primary text-primary"
+                ? "bg-primary/10 border-primary text-accent-strong"
                 : "bg-card border-border text-muted-foreground hover:text-foreground"
             }`}
             title="Show recurring only"
@@ -231,7 +231,7 @@ export default function TransactionsPage() {
             <p className="text-sm">No transactions match your filters.</p>
             {(search || type !== "all" || categoryId !== "all") && (
               <button
-                className="text-primary text-sm mt-2 hover:underline"
+                className="text-accent-strong text-sm mt-2 hover:underline"
                 onClick={() => { setSearch(""); setSearchInput(""); setType("all"); setCategoryId("all"); setPage(1); }}
               >
                 Reset filters

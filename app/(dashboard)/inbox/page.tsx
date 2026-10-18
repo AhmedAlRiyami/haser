@@ -109,7 +109,7 @@ export default function InboxPage() {
     setBusy(item.id);
     const ok = await approveRequest(item.id, d);
     setBusy(null);
-    if (!ok) return toast.error("Couldn't approve — check the fields");
+    if (!ok) return toast.error("Couldn't approve. Check the fields.");
     toast.success("Transaction added");
   }
 
@@ -141,7 +141,7 @@ export default function InboxPage() {
     if (ok > 0) {
       toast.success(
         skipped > 0
-          ? `${ok} added — ${skipped} left for review (missing fields)`
+          ? `${ok} added, ${skipped} left for review (missing fields)`
           : `${ok} transaction${ok === 1 ? "" : "s"} added`,
       );
     }
@@ -167,7 +167,7 @@ export default function InboxPage() {
   return (
     <div className="p-4 md:p-8 max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">Review</h1>
+        <h1 className="font-display text-2xl text-foreground">Review</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Bank messages waiting to be confirmed. Nothing is added to your transactions until you approve it.
         </p>
@@ -182,7 +182,7 @@ export default function InboxPage() {
       ) : items.length === 0 ? (
         <div className="text-center py-20 text-muted-foreground rounded-2xl border border-border bg-card">
           <InboxIcon className="h-10 w-10 mx-auto mb-3 opacity-40" />
-          <p className="text-sm">You&apos;re all caught up — no messages to review.</p>
+          <p className="text-sm">You&apos;re all caught up. No messages to review.</p>
         </div>
       ) : (
         <div className="space-y-4">

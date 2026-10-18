@@ -36,7 +36,7 @@ function TestPanel({ pattern, defaultType }: { pattern: string; defaultType: "de
 
   return (
     <div className="space-y-3 pt-2 border-t border-border mt-3">
-      <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Test this pattern</p>
+      <p className="text-sm font-medium text-foreground">Test this pattern</p>
       <textarea
         className="w-full rounded-lg border border-border bg-background text-sm p-2 font-mono resize-none h-20 focus:outline-none focus:ring-1 focus:ring-amber-500"
         placeholder="Paste a sample SMS message…"
@@ -47,7 +47,7 @@ function TestPanel({ pattern, defaultType }: { pattern: string; defaultType: "de
         <TestTube className="h-3.5 w-3.5 mr-1" /> Test
       </Button>
       {result !== null && (
-        <pre className={`text-xs rounded-lg p-3 font-mono overflow-auto ${result ? "bg-green-500/10 text-green-700 dark:text-green-400" : "bg-destructive/10 text-destructive"}`}>
+        <pre className={`text-xs rounded-lg p-3 font-mono overflow-auto ${result ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
           {result ? JSON.stringify(result, null, 2) : "No match"}
         </pre>
       )}
@@ -146,10 +146,10 @@ export default function TemplatesPage() {
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">SMS Templates</h1>
+          <h1 className="font-display text-2xl text-foreground">SMS Templates</h1>
           <p className="text-sm text-muted-foreground mt-1">Global patterns used to auto-confirm SMS for all users</p>
         </div>
-        <Button className="bg-amber-500 hover:bg-amber-600 text-white" onClick={openAdd}>
+        <Button className="bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={openAdd}>
           <Plus className="h-4 w-4 mr-1" /> New template
         </Button>
       </div>
@@ -180,7 +180,7 @@ export default function TemplatesPage() {
                   <span className="text-xs text-muted-foreground hidden sm:block">
                     <Zap className="h-3 w-3 inline mr-1 text-amber-500" />{t.use_count} hits
                   </span>
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${t.default_type === "credit" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
+                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${t.default_type === "credit" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
                     {t.default_type}
                   </span>
                   <button
@@ -206,7 +206,7 @@ export default function TemplatesPage() {
       {/* ── Classification keywords (read-only) ── */}
       <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="px-4 py-3 border-b border-border">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="text-sm font-medium text-foreground">
             Type classification keywords
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -215,20 +215,20 @@ export default function TemplatesPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
           <div className="p-4 space-y-2">
-            <p className="text-xs font-semibold text-red-500 uppercase tracking-wider mb-3">Debit keywords</p>
+            <p className="text-sm font-semibold text-destructive mb-3">Debit keywords</p>
             <div className="flex flex-wrap gap-1.5">
               {DEBIT_KEYWORDS.map((kw) => (
-                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400">
+                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
                   {kw}
                 </span>
               ))}
             </div>
           </div>
           <div className="p-4 space-y-2">
-            <p className="text-xs font-semibold text-green-500 uppercase tracking-wider mb-3">Credit keywords</p>
+            <p className="text-sm font-semibold text-success mb-3">Credit keywords</p>
             <div className="flex flex-wrap gap-1.5">
               {CREDIT_KEYWORDS.map((kw) => (
-                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 dark:text-green-400">
+                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-success/10 text-success">
                   {kw}
                 </span>
               ))}
@@ -247,7 +247,7 @@ export default function TemplatesPage() {
             </TabsList>
 
             <TabsContent value="derive" className="space-y-3 pt-3">
-              <p className="text-xs text-muted-foreground">Paste a real bank SMS and fill in the values — the pattern is derived automatically.</p>
+              <p className="text-xs text-muted-foreground">Paste a real bank SMS and fill in the values. The pattern is derived automatically.</p>
               <div className="space-y-1.5">
                 <Label>Raw SMS message</Label>
                 <textarea
@@ -282,7 +282,7 @@ export default function TemplatesPage() {
                   <Input value={merchant} onChange={(e) => setMerchant(e.target.value)} placeholder="Starbucks" />
                 </div>
               </div>
-              <Button className="w-full bg-amber-500 hover:bg-amber-600 text-white" onClick={handleDerive} disabled={saving}>
+              <Button className="w-full bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={handleDerive} disabled={saving}>
                 {saving ? "Deriving…" : "Derive & save"}
               </Button>
             </TabsContent>
@@ -311,7 +311,7 @@ export default function TemplatesPage() {
                   onChange={(e) => setManualPattern(e.target.value)}
                 />
               </div>
-              <Button className="w-full bg-amber-500 hover:bg-amber-600 text-white" onClick={handleManual} disabled={saving}>
+              <Button className="w-full bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={handleManual} disabled={saving}>
                 {saving ? "Saving…" : "Save template"}
               </Button>
             </TabsContent>

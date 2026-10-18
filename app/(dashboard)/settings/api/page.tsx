@@ -62,9 +62,9 @@ export default function ApiKeyPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-xl mx-auto space-y-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">API Key</h1>
+        <h1 className="font-display text-2xl text-foreground">API key</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Used by your iPhone Shortcut to post transactions automatically
         </p>
@@ -87,7 +87,7 @@ export default function ApiKeyPage() {
               <SelectContent className="bg-card border-border">
                 {CURRENCIES.map((c) => (
                   <SelectItem key={c.code} value={c.code}>
-                    {c.code} — {c.name}
+                    {c.code} · {c.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -99,7 +99,7 @@ export default function ApiKeyPage() {
       <Card className="bg-card border-border">
         <CardHeader>
           <CardTitle className="text-base">Your API key</CardTitle>
-          <CardDescription>Keep this secret — anyone with this key can post transactions to your account</CardDescription>
+          <CardDescription>Anyone with this key can post transactions to your account, so keep it secret</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {loading ? (
@@ -112,7 +112,7 @@ export default function ApiKeyPage() {
                 hsr_{"•".repeat(48)}
               </p>
               <p className="text-xs text-muted-foreground mt-1.5">
-                Key hidden for security — regenerate below to reveal a new key.
+                The key is hidden for security. Regenerate below to reveal a new one.
               </p>
             </div>
           )}
@@ -147,7 +147,7 @@ export default function ApiKeyPage() {
       <Card className="bg-card border-border">
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Smartphone className="h-4 w-4 text-primary" /> iPhone Shortcut setup
+            <Smartphone className="h-4 w-4 text-accent-strong" /> iPhone Shortcut setup
           </CardTitle>
           <CardDescription>
             Two steps: install the shortcut with your API key, then add an automation so bank messages are sent to Haser automatically

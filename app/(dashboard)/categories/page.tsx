@@ -108,7 +108,7 @@ export default function CategoriesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Categories</h1>
+          <h1 className="font-display text-2xl text-foreground">Categories</h1>
           <p className="text-sm text-muted-foreground mt-1">Manage how transactions are organized</p>
         </div>
         <Button
@@ -123,7 +123,7 @@ export default function CategoriesPage() {
       {/* Custom categories */}
       {customCategories.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Your categories</h2>
+          <h2 className="text-sm font-medium text-foreground">Your categories</h2>
           {customCategories.map((cat) => (
             <CategoryRow key={cat.id} category={cat} onDelete={() => setDeleteTarget(cat)} canDelete />
           ))}
@@ -132,7 +132,7 @@ export default function CategoriesPage() {
 
       {/* Default categories */}
       <section className="space-y-3">
-        <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Default categories</h2>
+        <h2 className="text-sm font-medium text-foreground">Default categories</h2>
         {defaultCategories.map((cat) => (
           <CategoryRow
             key={cat.id}

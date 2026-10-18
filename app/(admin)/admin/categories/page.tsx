@@ -52,7 +52,7 @@ function CategoryForm({
         </div>
       </div>
       <div className="flex gap-2 pt-1">
-        <Button className="flex-1 bg-amber-500 hover:bg-amber-600 text-white" onClick={submit} disabled={saving}>
+        <Button className="flex-1 bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={submit} disabled={saving}>
           {saving ? "Saving…" : initial ? "Update" : "Create"}
         </Button>
         <Button variant="outline" className="flex-1 border-border" onClick={onCancel}>Cancel</Button>
@@ -111,10 +111,10 @@ export default function CategoriesPage() {
     <div className="p-6 max-w-3xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Default Categories</h1>
+          <h1 className="font-display text-2xl text-foreground">Default Categories</h1>
           <p className="text-sm text-muted-foreground mt-1">Global categories visible to all users</p>
         </div>
-        <Button className="bg-amber-500 hover:bg-amber-600 text-white" onClick={() => setShowAdd(true)}>
+        <Button className="bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={() => setShowAdd(true)}>
           <Plus className="h-4 w-4 mr-1" /> New
         </Button>
       </div>
