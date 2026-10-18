@@ -73,15 +73,55 @@
     "currencyLabel": "Currency",
     "continue": "Continue",
     "apiKeyTitle": "Your API key",
-    "apiKeyRevealed": "Key already revealed — find it under Settings → API Key.",
-    "apiKeySub": "This key connects your iPhone Shortcut to your account. Copy it now — it won't be shown again.",
+    "apiKeyRevealed": "Key already revealed. Find it under Settings → API Key.",
+    "apiKeySub": "This key connects your iPhone Shortcut to your account. Copy it now. It won't be shown again.",
     "shortcutTitle": "Set up the Shortcut",
     "shortcutSub": "Install the Haser Shortcut on your iPhone to automatically forward bank SMS.",
     "openShortcuts": "Open Shortcuts ↗",
     "budgetTitle": "Set your first budget",
-    "budgetSub": "Optional — add a monthly limit for one category. You'll get an alert when you're close.",
+    "budgetSub": "Optional. Add a monthly limit for one category. You'll get an alert when you're close.",
     "monthlyLimit": "Monthly limit",
     "finishSetup": "Finish setup",
     "skipDashboard": "Skip, go to dashboard"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "description": "Change how Haser looks. Your choice is saved to this browser and applies everywhere you use it.",
+    "mode": "Mode",
+    "modeDescription": "Light and dark are available in every theme.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Match system",
+    "theme": "Theme",
+    "themeDescription": "Pick the palette. Classic is the design Haser used before the redesign, kept here so you can go back to it.",
+    "active": "In use",
+    "preview": "Preview",
+    "previewLabel": "Spent this month",
+    "skins": {
+      "wise": {
+        "name": "Lime",
+        "description": "High-contrast green on near-black."
+      },
+      "teal": {
+        "name": "Teal",
+        "description": "The same layout with the colour turned down."
+      },
+      "linear": {
+        "name": "Graphite",
+        "description": "Near-black panels and hairline borders. Built for long sessions."
+      },
+      "stripe": {
+        "name": "Indigo",
+        "description": "Navy and electric indigo, with a soft wash behind the page."
+      },
+      "classic": {
+        "name": "Classic",
+        "description": "The original Haser look, serif headings and all. Currently the default."
+      },
+      "contrast": {
+        "name": "High contrast",
+        "description": "Pure black and white, heavier borders, no tinted surfaces."
+      }
+    }
   }
 }

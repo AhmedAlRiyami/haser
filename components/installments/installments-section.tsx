@@ -75,7 +75,7 @@ export function InstallmentsSection() {
     const alreadyPaid = totalNum - editTarget.tracked_from_tx - remainingNum;
     if (alreadyPaid < 0) {
       return setEditError(
-        `Remaining is too large — ${fmt(editTarget.tracked_from_tx, { decimals: 3 })} is already tracked from transactions.`,
+        `Remaining is too large. ${fmt(editTarget.tracked_from_tx, { decimals: 3 })} is already tracked from transactions.`,
       );
     }
 
@@ -168,7 +168,7 @@ export function InstallmentsSection() {
     <div className="space-y-3">
       {/* Header with add button */}
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Active installments</h2>
+        <h2 className="text-sm font-medium text-foreground">Active installments</h2>
         <Button
           size="sm"
           className="h-8 bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
@@ -301,7 +301,7 @@ export function InstallmentsSection() {
                 className="bg-card border-border font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                If you&apos;ve been paying before tracking — enter what you&apos;ve paid so far.
+                If you&apos;ve been paying before tracking, enter what you&apos;ve paid so far.
               </p>
             </div>
 
@@ -386,7 +386,7 @@ export function InstallmentsSection() {
                 className="bg-card border-border font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                What&apos;s still left to pay — the paid-so-far figure is worked out from this.
+                What&apos;s still left to pay. The paid-so-far figure is worked out from this.
               </p>
             </div>
 
@@ -412,7 +412,7 @@ export function InstallmentsSection() {
               {deleteTarget && (
                 <>
                   This removes <span className="font-medium text-foreground">{deleteTarget.name}</span>.
-                  Your transactions stay intact — only the installment tracker is removed.
+                  Your transactions stay intact. Only the installment tracker is removed.
                 </>
               )}
             </DialogDescription>

@@ -1,544 +1,541 @@
-"use client";
-
 import Link from "next/link";
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import {
-  Zap,
+  ArrowRight,
   BarChart3,
-  Target,
-  Shield,
-  Smartphone,
+  Check,
+  CreditCard,
+  Lock,
+  MessageSquare,
   PieChart,
   Receipt,
+  ShieldCheck,
+  Smartphone,
+  Target,
   Wallet,
-  TrendingUp,
-  Lock,
-  ArrowRight,
-  Star,
-  CheckCircle2,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { SkinSelect } from "@/components/theme/skin-select";
 
-/* ─── Scroll-triggered wrapper ─── */
-function Reveal({
-  children,
-  className = "",
-  delay = 0,
-  direction = "up",
-}: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-  direction?: "up" | "left" | "right" | "none";
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+/**
+ * Server Component on purpose. The previous version was a client page
+ * driving every reveal through Framer Motion, which put the whole
+ * animation library in front of the first screen people ever see. All
+ * motion here is CSS (see `.enter` / `.reveal` in globals.css), so this
+ * route now ships no animation JavaScript at all.
+ */
 
-  const initial: Record<string, number> = { opacity: 0 };
-  if (direction === "up") initial.y = 40;
-  if (direction === "left") initial.x = -40;
-  if (direction === "right") initial.x = 40;
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={initial}
-      animate={inView ? { opacity: 1, y: 0, x: 0 } : initial}
-      transition={{ duration: 0.7, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* ─── Staggered children container ─── */
-function StaggerContainer({
-  children,
-  className = "",
-  stagger = 0.1,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  stagger?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial="hidden"
-      animate={inView ? "visible" : "hidden"}
-      variants={{ hidden: {}, visible: { transition: { staggerChildren: stagger } } }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function StaggerItem({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 28 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* ─── A floating product card that drifts gently ─── */
-function FloatCard({
-  children,
-  className = "",
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.9, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={className}
-    >
-      <motion.div
-        animate={{ y: [0, -10, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay }}
-        className="rounded-3xl border border-border bg-card shadow-elevated"
-      >
-        {children}
-      </motion.div>
-    </motion.div>
-  );
-}
-
-/* ─── Data ─── */
-const SPENDING_BARS = [38, 52, 70, 45, 85, 62, 48, 74, 56, 90, 65, 42];
-const CATEGORIES_MOCK = [
-  { name: "Food", icon: "🍔", pct: 34, color: "#6366F1" },
-  { name: "Car Fuel", icon: "🚗", pct: 22, color: "#34D399" },
-  { name: "Shopping", icon: "🛍️", pct: 18, color: "#FBBF24" },
-];
+/* Illustrative figures. Not real customer data. */
+const SAMPLE = {
+  total: "1,247.500",
+  change: "12%",
+  merchant: "TAJ HYPERMARKET",
+  card: "0018",
+  amount: "5.915",
+  bars: [38, 52, 70, 45, 85, 62, 48, 74, 56, 90, 65, 42],
+  categories: [
+    { name: "Food", share: 34, token: "var(--chart-1)" },
+    { name: "Fuel", share: 22, token: "var(--chart-2)" },
+    { name: "Shopping", share: 18, token: "var(--chart-3)" },
+  ],
+};
 
 const FEATURES = [
-  { icon: Zap, title: "Automatic intake", desc: "Transactions flow in the moment your bank sends an SMS. Zero manual entry." },
-  { icon: PieChart, title: "Category breakdown", desc: "See exactly where your money goes with beautiful visual breakdowns." },
-  { icon: Target, title: "Smart budgets", desc: "Set monthly limits per category and get alerts before you overspend." },
-  { icon: Smartphone, title: "Works from your phone", desc: "An iPhone Shortcut sends transactions instantly — no app download needed." },
-  { icon: BarChart3, title: "Spending trends", desc: "Daily, weekly, and monthly views show how your habits change over time." },
-  { icon: Shield, title: "Privacy first", desc: "Your data stays yours. Row-level security. No third-party bank logins." },
-];
-
-const UPCOMING_FEATURES = [
-  { icon: Receipt, title: "Invoice tracking", desc: "Attach receipts to transactions. OCR extracts totals automatically.", tag: "Coming soon" },
-  { icon: Wallet, title: "Savings goals", desc: "Set saving targets and track progress with visual milestones.", tag: "In development" },
-  { icon: TrendingUp, title: "Warranty tracker", desc: "Store warranty dates with purchases. Get reminded before they expire.", tag: "Planned" },
-];
-
-const TESTIMONIALS = [
-  { name: "Sara M.", role: "Freelancer", text: "I used to lose track of subscriptions and small purchases. Haser catches everything automatically — I haven't missed a transaction since.", rating: 5 },
-  { name: "Omar K.", role: "Business owner", text: "The budget alerts saved me this month. I was 80% through my food budget and didn't even realize it until Haser told me.", rating: 5 },
-  { name: "Layla A.", role: "Student", text: "Simple, clean, and actually useful. I love how it just works with my bank SMS. Setup took two minutes.", rating: 5 },
-];
-
-const TRUST_SIGNALS = [
-  { icon: Lock, label: "End-to-end encrypted" },
-  { icon: Shield, label: "Row-level security" },
-  { icon: CheckCircle2, label: "No bank login required" },
+  {
+    icon: MessageSquare,
+    title: "It reads the message, you do nothing",
+    body: "The moment your bank sends a transaction text, it shows up here, already sorted into a category.",
+  },
+  {
+    icon: Target,
+    title: "Budgets that warn you early",
+    body: "Set a monthly limit per category. Haser tells you at 80 percent, not after you have gone past it.",
+  },
+  {
+    icon: PieChart,
+    title: "Where it actually went",
+    body: "Category breakdowns that answer the question you had at the end of the month.",
+  },
+  {
+    icon: BarChart3,
+    title: "Patterns over time",
+    body: "Daily, weekly and monthly views, so a bad week looks different from a bad habit.",
+  },
+  {
+    icon: Smartphone,
+    title: "No app to install",
+    body: "An iPhone Shortcut forwards the messages. Your phone does the work it was already doing.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "No bank login, ever",
+    body: "Haser never asks for your banking credentials, because it never needs them.",
+  },
 ];
 
 const STEPS = [
-  { step: "01", title: "Create your account", desc: "Sign up in seconds with email or Google. Get your personal API key." },
-  { step: "02", title: "Set up automation", desc: "Use the iPhone Shortcut to forward bank SMS transactions automatically." },
-  { step: "03", title: "Watch insights flow", desc: "Transactions appear instantly. Budgets, categories, and trends — all automatic." },
+  {
+    title: "Make an account",
+    body: "Email or Google. You get a personal API key on the way in.",
+  },
+  {
+    title: "Add the Shortcut",
+    body: "Paste your key into the iPhone Shortcut and let it run when a bank message arrives.",
+  },
+  {
+    title: "Stop thinking about it",
+    body: "Transactions land on their own. Categories, budgets and totals follow.",
+  },
 ];
 
-/* ─── Reusable bits ─── */
-function SectionLabel({ children }: { children: React.ReactNode }) {
+const ROADMAP = [
+  {
+    icon: Receipt,
+    title: "Receipts on transactions",
+    body: "Attach a photo and let it pull the total out for you.",
+    status: "Building now",
+  },
+  {
+    icon: Wallet,
+    title: "Savings goals",
+    body: "Put a number on what you are saving for and watch it fill.",
+    status: "Next up",
+  },
+  {
+    icon: CreditCard,
+    title: "Warranty reminders",
+    body: "Store a warranty date with a purchase and hear about it before it lapses.",
+    status: "Planned",
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    name: "Sara M.",
+    role: "Freelancer",
+    quote:
+      "I kept losing small purchases and forgetting subscriptions. I have not missed a transaction since I set this up.",
+  },
+  {
+    name: "Omar K.",
+    role: "Runs a small business",
+    quote:
+      "The budget warning caught me at 80 percent of my food budget. I had no idea I was close.",
+  },
+  {
+    name: "Layla A.",
+    role: "Student",
+    quote: "Setup took about two minutes and then it just kept working.",
+  },
+];
+
+/* A real preview built from the same tokens as the product, with sample
+   figures, rather than a picture of a product that does not exist. */
+function SpendCard() {
   return (
-    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-4">{children}</p>
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-elevated">
+      <div className="border-b border-border p-5">
+        <p className="text-xs text-muted-foreground">Spent this month</p>
+        <p className="font-display tabular mt-1.5 text-3xl text-card-foreground">
+          OMR {SAMPLE.total}
+        </p>
+        <p className="mt-2 text-xs font-medium text-success">
+          {SAMPLE.change} less than last month
+        </p>
+      </div>
+
+      <div className="border-b border-border p-5">
+        <p className="mb-3 text-xs text-muted-foreground">Daily spending</p>
+        <div className="flex h-16 items-end gap-1" role="presentation">
+          {SAMPLE.bars.map((h, i) => (
+            <div
+              key={i}
+              className="flex-1 rounded-[3px] bg-primary"
+              style={{ height: `${h}%`, opacity: 0.4 + h / 220 }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 p-5">
+        {SAMPLE.categories.map(({ name, share, token }) => (
+          <div key={name} className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-card-foreground">{name}</span>
+              <span className="tabular text-muted-foreground">{share}%</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${share}%`, backgroundColor: token }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
-function MiniBars() {
+function IncomingMessage() {
   return (
-    <div className="flex items-end gap-1 h-14">
-      {SPENDING_BARS.map((h, i) => (
-        <div
-          key={i}
-          className="flex-1 rounded-[3px] bg-primary/80"
-          style={{ height: `${h}%`, opacity: 0.45 + h / 220 }}
-        />
-      ))}
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
+      <p className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+        <Check className="h-3.5 w-3.5" aria-hidden />
+        Added from a bank message
+      </p>
+      <p className="mt-3 text-sm font-medium text-card-foreground">
+        {SAMPLE.merchant}
+      </p>
+      <div className="mt-1 flex items-center justify-between">
+        <span className="tabular text-xs text-muted-foreground">
+          Card ending {SAMPLE.card}
+        </span>
+        <span className="font-display tabular text-sm text-card-foreground">
+          OMR {SAMPLE.amount}
+        </span>
+      </div>
     </div>
   );
 }
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      {/* ═══════════ NAV ═══════════ */}
-      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl gradient-brand text-white text-sm font-bold shadow-glow">ح</span>
-            <span className="text-lg font-semibold tracking-tight">Haser</span>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
+              ح
+            </span>
+            <span className="font-display text-lg">Haser</span>
           </Link>
-          <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-            <a href="#how" className="hover:text-foreground transition-colors">How it works</a>
-            <a href="#upcoming" className="hover:text-foreground transition-colors">Roadmap</a>
-            <a href="#testimonials" className="hover:text-foreground transition-colors">Reviews</a>
+
+          <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
+            <a href="#features" className="transition-colors hover:text-foreground">
+              Features
+            </a>
+            <a href="#how" className="transition-colors hover:text-foreground">
+              Setup
+            </a>
+            <a href="#upcoming" className="transition-colors hover:text-foreground">
+              Roadmap
+            </a>
+            <a href="#testimonials" className="transition-colors hover:text-foreground">
+              Reviews
+            </a>
           </nav>
-          <div className="flex items-center gap-2">
+
+          <div className="flex shrink-0 items-center gap-2">
+            <SkinSelect className="hidden sm:inline-flex" />
             <ThemeToggle />
-            <Link href="/login" className="hidden sm:inline-flex text-sm text-muted-foreground hover:text-foreground px-3 py-2 transition-colors">
+            <Link
+              href="/login"
+              className="hidden px-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            >
               Sign in
             </Link>
             <Link href="/login">
-              <Button size="sm" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90">Get started</Button>
+              <Button size="sm" className="rounded-full">
+                Get started
+              </Button>
             </Link>
           </div>
         </div>
       </header>
 
-      {/* ═══════════ HERO ═══════════ */}
+      {/* Hero: asymmetric split. Copy carries the message, the panel shows
+          the thing itself. */}
       <section className="relative isolate overflow-hidden">
-        {/* Soft dawn glow — hero only */}
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-10%] -translate-x-1/2 h-[520px] w-[820px] rounded-full blur-[130px] opacity-20 gradient-brand" />
-
-        <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-24 lg:pt-28 lg:pb-40">
-          {/* Centered hero copy */}
-          <div className="relative z-10 mx-auto max-w-2xl text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm"
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-16 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12 lg:pb-28 lg:pt-24">
+          <div>
+            <h1
+              className="enter font-display text-[2.5rem] leading-[0.98] text-balance sm:text-[2.75rem] lg:text-5xl xl:text-[3.75rem]"
+              style={{ "--enter-step": 0 } as React.CSSProperties}
             >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-              </span>
-              Automatic expense tracking
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="mt-7 font-serif font-normal text-5xl sm:text-6xl lg:text-7xl leading-[1.04] tracking-[-0.02em]"
-            >
-              Every transaction,
+              Your bank texts you.
               <br />
-              <span className="text-gradient-brand">instantly tracked.</span>
-            </motion.h1>
+              Haser keeps the books.
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.35 }}
-              className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground leading-relaxed"
+            <p
+              className="enter mt-6 max-w-[48ch] text-lg leading-relaxed text-muted-foreground"
+              style={{ "--enter-step": 1 } as React.CSSProperties}
             >
-              Haser captures your bank transactions the moment they happen and turns them into clear spending insights — no manual entry, ever.
-            </motion.p>
+              Haser reads the transaction messages your bank already sends, and
+              turns them into spending you can see.
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="mt-9 flex items-center justify-center gap-5"
+            <div
+              className="enter mt-8 flex flex-wrap items-center gap-5"
+              style={{ "--enter-step": 2 } as React.CSSProperties}
             >
               <Link href="/login">
-                <Button size="lg" className="group rounded-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-7 text-base shadow-glow">
-                  Start tracking free
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                <Button
+                  size="lg"
+                  className="group h-12 rounded-full px-7 text-base shadow-glow"
+                >
+                  Get started
+                  <ArrowRight
+                    className="ms-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
+                    aria-hidden
+                  />
                 </Button>
               </Link>
-              <a href="#how" className="text-sm font-medium text-foreground hover:text-primary transition-colors">
-                See how it works
+              <a
+                href="#how"
+                className="text-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-accent-strong hover:underline"
+              >
+                See how the setup works
               </a>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Floating product cards — orbit the headline on large screens */}
-          <FloatCard delay={0.5} className="hidden lg:block absolute left-0 top-[22%] w-60">
-            <div className="p-5">
-              <p className="text-xs text-muted-foreground">This month</p>
-              <p className="mt-1 font-mono text-2xl font-semibold tracking-tight">OMR 1,247.500</p>
-              <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
-                <TrendingUp className="h-3.5 w-3.5 rotate-180" /> 12% vs last month
-              </span>
-            </div>
-          </FloatCard>
-
-          <FloatCard delay={0.75} className="hidden lg:block absolute left-[3%] bottom-[6%] w-60">
-            <div className="p-5 space-y-3">
-              <p className="text-xs text-muted-foreground">Top categories</p>
-              {CATEGORIES_MOCK.map((cat) => (
-                <div key={cat.name} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium">{cat.icon} {cat.name}</span>
-                    <span className="text-muted-foreground">{cat.pct}%</span>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
-                    <div className="h-full rounded-full" style={{ width: `${cat.pct}%`, backgroundColor: cat.color }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </FloatCard>
-
-          <FloatCard delay={0.65} className="hidden lg:block absolute right-0 top-[16%] w-64">
-            <div className="p-5">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
-                <CheckCircle2 className="h-4 w-4" /> Auto-added from SMS
-              </span>
-              <p className="mt-3 text-sm font-medium text-foreground">TAJ HYPERMARKET</p>
-              <div className="mt-1 flex items-center justify-between">
-                <span className="font-mono text-xs text-muted-foreground">****0018</span>
-                <span className="font-mono text-sm font-semibold">OMR 5.915</span>
-              </div>
-            </div>
-          </FloatCard>
-
-          <FloatCard delay={0.9} className="hidden lg:block absolute right-[3%] bottom-[10%] w-60">
-            <div className="p-5">
-              <p className="text-xs text-muted-foreground mb-3">Daily spending</p>
-              <MiniBars />
-            </div>
-          </FloatCard>
-
-          {/* Mobile / tablet — one preview card */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="lg:hidden mx-auto mt-14 w-full max-w-md rounded-3xl border border-border bg-card shadow-elevated"
+          <div
+            className="enter space-y-4"
+            style={{ "--enter-step": 3 } as React.CSSProperties}
           >
-            <div className="flex items-center justify-between p-5 border-b border-border/60">
-              <div>
-                <p className="text-xs text-muted-foreground">Total spent this month</p>
-                <p className="mt-0.5 font-mono text-2xl font-semibold tracking-tight">OMR 1,247.500</p>
+            <SpendCard />
+            <IncomingMessage />
+          </div>
+        </div>
+      </section>
+
+      {/* Trust row. Lives under the hero, not inside it. */}
+      <section className="border-y border-border/60 bg-card/40">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-6 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:gap-12">
+          <span className="inline-flex items-center gap-2.5">
+            <Lock className="h-4 w-4 text-accent-strong" aria-hidden />
+            Encrypted in transit and at rest
+          </span>
+          <span className="inline-flex items-center gap-2.5">
+            <ShieldCheck className="h-4 w-4 text-accent-strong" aria-hidden />
+            Row-level security on every query
+          </span>
+          <span className="inline-flex items-center gap-2.5">
+            <Check className="h-4 w-4 text-accent-strong" aria-hidden />
+            No bank login required
+          </span>
+        </div>
+      </section>
+
+      {/* Features: a bento with real rhythm. The first cell is the one that
+          matters, so it gets the room. */}
+      <section id="features" className="scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
+            What Haser actually does
+          </h2>
+
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, body }, i) => (
+              <div
+                key={title}
+                className={`reveal rounded-2xl border border-border bg-card p-6 shadow-soft ${
+                  i === 0 ? "md:col-span-2 md:row-span-2 md:p-8" : ""
+                }`}
+              >
+                <span
+                  className={`flex items-center justify-center rounded-xl bg-accent text-accent-foreground ${
+                    i === 0 ? "h-12 w-12" : "h-10 w-10"
+                  }`}
+                >
+                  <Icon className={i === 0 ? "h-6 w-6" : "h-5 w-5"} aria-hidden />
+                </span>
+                <h3
+                  className={`font-display mt-5 text-card-foreground ${
+                    i === 0 ? "text-2xl md:text-3xl" : "text-base"
+                  }`}
+                >
+                  {title}
+                </h3>
+                <p
+                  className={`mt-2 leading-relaxed text-muted-foreground ${
+                    i === 0 ? "max-w-sm text-base" : "text-sm"
+                  }`}
+                >
+                  {body}
+                </p>
+
+                {i === 0 && (
+                  <div className="mt-8 hidden md:block">
+                    <IncomingMessage />
+                  </div>
+                )}
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
-                <TrendingUp className="h-3.5 w-3.5 rotate-180" /> 12%
-              </span>
-            </div>
-            <div className="p-5 border-b border-border/60">
-              <p className="text-xs text-muted-foreground mb-3">Daily spending</p>
-              <MiniBars />
-            </div>
-            <div className="p-5 space-y-3">
-              {CATEGORIES_MOCK.map((cat) => (
-                <div key={cat.name} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium">{cat.icon} {cat.name}</span>
-                    <span className="text-muted-foreground">{cat.pct}%</span>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
-                    <div className="h-full rounded-full" style={{ width: `${cat.pct}%`, backgroundColor: cat.color }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ═══════════ FEATURES ═══════════ */}
-      <section id="features" className="border-t border-border/60 bg-card/40">
-        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <Reveal className="text-center max-w-2xl mx-auto mb-14">
-            <SectionLabel>Features</SectionLabel>
-            <h2 className="font-serif font-normal text-4xl md:text-5xl leading-[1.08] tracking-[-0.02em]">
-              Everything you need to understand your spending
-            </h2>
-            <p className="mt-5 text-muted-foreground text-lg leading-relaxed">
-              Built for people who want clarity over their finances without the friction of manual tracking.
-            </p>
-          </Reveal>
-
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" stagger={0.1}>
-            {FEATURES.map(({ icon: Icon, title, desc }) => (
-              <StaggerItem key={title}>
-                <div className="group h-full rounded-3xl border border-border bg-card p-6 shadow-soft transition-all duration-300 hover:shadow-elevated hover:-translate-y-1">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-5 font-semibold text-foreground">{title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{desc}</p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* ═══════════ HOW IT WORKS ═══════════ */}
-      <section id="how" className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <Reveal className="text-center max-w-2xl mx-auto mb-16">
-            <SectionLabel>How it works</SectionLabel>
-            <h2 className="font-serif font-normal text-4xl md:text-5xl leading-[1.08] tracking-[-0.02em]">
-              Three steps. Two minutes.
-            </h2>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
-            {STEPS.map(({ step, title, desc }, i) => (
-              <Reveal key={step} delay={i * 0.15}>
-                <div className="relative text-center md:text-left">
-                  {i < 2 && (
-                    <div aria-hidden className="hidden md:block absolute top-8 left-[calc(50%+44px)] w-[calc(100%-88px)] h-px bg-gradient-to-r from-border to-transparent" />
-                  )}
-                  <div className="inline-flex h-16 w-16 items-center justify-center rounded-3xl border border-border bg-card text-2xl font-mono text-primary shadow-soft">
-                    {step}
-                  </div>
-                  <h3 className="mt-5 font-semibold text-foreground text-lg">{title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto md:mx-0">{desc}</p>
-                </div>
-              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ═══════════ UPCOMING ═══════════ */}
-      <section id="upcoming" className="border-t border-border/60 bg-card/40">
+      {/* Setup: genuinely a sequence, so it is numbered. */}
+      <section id="how" className="scroll-mt-20 border-t border-border/60 bg-card/40">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <Reveal className="text-center max-w-2xl mx-auto mb-14">
-            <SectionLabel>Roadmap</SectionLabel>
-            <h2 className="font-serif font-normal text-4xl md:text-5xl leading-[1.08] tracking-[-0.02em]">
-              What&apos;s coming next
-            </h2>
-            <p className="mt-5 text-muted-foreground text-lg leading-relaxed">
-              We&apos;re building more tools to give you complete control over your financial life.
-            </p>
-          </Reveal>
+          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
+            Setting it up
+          </h2>
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-5" stagger={0.12}>
-            {UPCOMING_FEATURES.map(({ icon: Icon, title, desc, tag }) => (
-              <StaggerItem key={title}>
-                <div className="h-full rounded-3xl border border-dashed border-border bg-card/60 p-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-secondary text-muted-foreground">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <span className="rounded-full border border-primary/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-primary/80">
-                      {tag}
+          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            {STEPS.map(({ title, body }, i) => (
+              <li key={title} className="reveal relative">
+                <span
+                  className="font-display tabular block text-5xl text-accent-strong"
+                  aria-hidden
+                >
+                  {i + 1}
+                </span>
+                <h3 className="font-display mt-4 text-lg text-foreground">
+                  {title}
+                </h3>
+                <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                  {body}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Roadmap: a list, because that is what it is. */}
+      <section id="upcoming" className="scroll-mt-20 border-t border-border/60">
+        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
+            What is coming next
+          </h2>
+
+          <ul className="mt-12 divide-y divide-border border-y border-border">
+            {ROADMAP.map(({ icon: Icon, title, body, status }) => (
+              <li
+                key={title}
+                className="reveal flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:gap-6"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-medium text-foreground">{title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+                </div>
+                <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
+                  {status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Reviews: one lead quote, two supporting. */}
+      <section
+        id="testimonials"
+        className="scroll-mt-20 border-t border-border/60 bg-card/40"
+      >
+        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
+            What people tell us
+          </h2>
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <figure className="reveal rounded-2xl border border-border bg-card p-8 shadow-soft">
+              <blockquote className="font-display text-xl leading-snug text-card-foreground md:text-2xl">
+                &ldquo;{TESTIMONIALS[0].quote}&rdquo;
+              </blockquote>
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
+                  {TESTIMONIALS[0].name[0]}
+                </span>
+                <span className="text-sm">
+                  <span className="font-medium text-foreground">
+                    {TESTIMONIALS[0].name}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {TESTIMONIALS[0].role}
+                  </span>
+                </span>
+              </figcaption>
+            </figure>
+
+            <div className="grid gap-6">
+              {TESTIMONIALS.slice(1).map(({ name, role, quote }) => (
+                <figure
+                  key={name}
+                  className="reveal rounded-2xl border border-border bg-card p-6 shadow-soft"
+                >
+                  <blockquote className="text-sm leading-relaxed text-card-foreground">
+                    &ldquo;{quote}&rdquo;
+                  </blockquote>
+                  <figcaption className="mt-4 text-sm">
+                    <span className="font-medium text-foreground">{name}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {role}
                     </span>
-                  </div>
-                  <h3 className="mt-5 font-semibold text-foreground">{title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{desc}</p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ═══════════ TESTIMONIALS ═══════════ */}
-      <section id="testimonials" className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <Reveal className="text-center max-w-2xl mx-auto mb-14">
-            <SectionLabel>Testimonials</SectionLabel>
-            <h2 className="font-serif font-normal text-4xl md:text-5xl leading-[1.08] tracking-[-0.02em]">
-              Loved by people who hate spreadsheets
-            </h2>
-          </Reveal>
-
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-5" stagger={0.12}>
-            {TESTIMONIALS.map((t) => (
-              <StaggerItem key={t.name}>
-                <div className="h-full rounded-3xl border border-border bg-card p-6 shadow-soft">
-                  <div className="flex gap-0.5">
-                    {Array.from({ length: t.rating }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-warning text-warning" />
-                    ))}
-                  </div>
-                  <p className="mt-4 text-[15px] text-foreground leading-relaxed">&ldquo;{t.text}&rdquo;</p>
-                  <div className="mt-5 flex items-center gap-3 pt-4 border-t border-border/60">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-primary text-sm font-semibold">
-                      {t.name[0]}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{t.name}</p>
-                      <p className="text-xs text-muted-foreground">{t.role}</p>
-                    </div>
-                  </div>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* ═══════════ TRUST ═══════════ */}
-      <section className="border-t border-border/60 bg-card/40">
-        <div className="mx-auto max-w-6xl px-5 py-14">
-          <StaggerContainer className="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-16" stagger={0.1}>
-            {TRUST_SIGNALS.map(({ icon: Icon, label }) => (
-              <StaggerItem key={label}>
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <Icon className="h-5 w-5 text-primary/70" />
-                  <span className="text-sm font-medium">{label}</span>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* ═══════════ FINAL CTA ═══════════ */}
       <section className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem] gradient-brand px-6 py-16 md:py-24 text-center shadow-glow">
-              <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_300px_at_50%_-20%,rgba(255,255,255,0.25),transparent)]" />
-              <div className="relative mx-auto max-w-2xl space-y-6">
-                <h2 className="font-serif font-normal text-4xl md:text-5xl leading-[1.06] tracking-[-0.02em] text-white">
-                  Ready to see where your money actually goes?
-                </h2>
-                <p className="mx-auto max-w-xl text-lg text-white/85 leading-relaxed">
-                  Start tracking every transaction automatically. Free to use, set up in two minutes, no bank login required.
-                </p>
-                <div className="pt-2">
-                  <Link href="/login">
-                    <Button size="lg" className="group rounded-full bg-white text-primary hover:bg-white/90 h-12 px-8 text-base">
-                      Start tracking free
-                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </Button>
-                  </Link>
-                </div>
+          <div className="reveal relative overflow-hidden rounded-3xl bg-primary px-6 py-16 text-center md:py-20">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-70"
+              style={{
+                backgroundImage:
+                  "radial-gradient(40rem 20rem at 50% -30%, rgb(255 255 255 / 0.22), transparent 70%)",
+              }}
+            />
+            <div className="relative mx-auto max-w-xl">
+              <h2 className="font-display text-4xl text-primary-foreground md:text-5xl">
+                See where your money goes
+              </h2>
+              <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-primary-foreground/80">
+                Free to use, about two minutes to set up, and no bank login.
+              </p>
+              <div className="mt-8">
+                <Link href="/login">
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    className="group h-12 rounded-full px-8 text-base"
+                  >
+                    Get started
+                    <ArrowRight
+                      className="ms-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
+                      aria-hidden
+                    />
+                  </Button>
+                </Link>
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* ═══════════ FOOTER ═══════════ */}
       <footer className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-5 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-10 sm:flex-row">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg gradient-brand text-white text-xs font-bold">ح</span>
-            <span className="text-sm font-medium tracking-tight">Haser</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+              ح
+            </span>
+            <span className="text-sm font-medium">Haser</span>
           </div>
-          <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} Haser. All rights reserved.</p>
+          <p className="text-xs text-muted-foreground">
+            &copy; {new Date().getFullYear()} Haser
+          </p>
           <div className="flex items-center gap-6 text-xs text-muted-foreground">
-            <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
-            <a href="#" className="hover:text-foreground transition-colors">Terms</a>
-            <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+            <a href="#" className="transition-colors hover:text-foreground">
+              Privacy
+            </a>
+            <a href="#" className="transition-colors hover:text-foreground">
+              Terms
+            </a>
+            <a href="#" className="transition-colors hover:text-foreground">
+              Contact
+            </a>
           </div>
         </div>
       </footer>

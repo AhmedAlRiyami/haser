@@ -4,6 +4,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // A stray package-lock.json in the home directory made Turbopack infer the
+  // wrong workspace root and watch far more of the filesystem than it needed
+  // to. Pinning it to this project removes the warning and the extra work.
+  turbopack: {
+    root: __dirname,
+  },
   async redirects() {
     return [
       // Signup was merged into the unified /login flow.

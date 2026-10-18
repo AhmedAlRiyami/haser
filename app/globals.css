@@ -7,10 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-heading: var(--display-family);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -28,6 +27,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -40,6 +40,10 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-accent-strong: var(--accent-strong);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -49,149 +53,712 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@theme inline {
-  /* Premium fintech extras */
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-}
-
 /* ============================================================
-   Haser — Premium fintech design system
-   Light + dark themes. Deep indigo accent, cool neutrals.
+   Haser appearance system
+
+   Two axes on <html>, independent of each other:
+     data-skin="wise|teal|linear|stripe|classic|contrast"
+     class="dark"   (absent = light)
+
+   Every skin fills the same contract below for BOTH modes. The
+   selectors are html[data-skin=x] / html[data-skin=x].dark so a skin
+   always outranks a mode default no matter what order they appear in.
+
+   Skins may differ in colour, radius, elevation, page wash, and display
+   type weight/tracking. They deliberately do NOT differ in font family,
+   except `classic`, which keeps its serif so it still looks like the
+   design it is there to restore. Fraunces is referenced only under that
+   one skin, so the browser never fetches it for anybody else.
    ============================================================ */
 
-/* LIGHT (default) */
 :root {
-  --background: #F5F6F8;
-  --foreground: #0B0F19;
-  --card: #FFFFFF;
-  --card-foreground: #0B0F19;
-  --popover: #FFFFFF;
-  --popover-foreground: #0B0F19;
-  --primary: #4F46E5;
-  --primary-foreground: #FFFFFF;
-  --secondary: #EEF0F4;
-  --secondary-foreground: #0B0F19;
-  --muted: #F1F3F6;
-  --muted-foreground: #647084;
-  --accent: #EEF0FF;
-  --accent-foreground: #4338CA;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  --border: #E6E8EE;
-  --input: #E6E8EE;
-  --ring: #4F46E5;
-  --success: #059669;
-  --success-foreground: #FFFFFF;
-  --warning: #D97706;
+  /* Shared across every skin. Skins override what they need. */
+  --display-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+  --display-leading: 1.05;
+  --page-wash: none;
+  --radius: 0.75rem;
+}
 
-  --chart-1: #4F46E5;
+/* `--accent-strong` is the brand colour at a value safe to put ON a surface
+   as text or an icon. For most skins that is just the primary. For wise it
+   cannot be: lime is a background colour, and lime on white is 1.47:1. */
+
+/* ─────────────────────────  WISE  ─────────────────────────
+   Lime on ink. Black text on a lime pill is the signature, and it
+   clears AA by a wide margin in both modes. Focus rings use the deep
+   green rather than the lime, which would disappear on white. */
+
+[data-skin="wise"] {
+  --background: #f2f4ef;
+  --foreground: #0e0f0c;
+  --card: #ffffff;
+  --card-foreground: #0e0f0c;
+  --popover: #ffffff;
+  --popover-foreground: #0e0f0c;
+  --primary: #9fe870;
+  --primary-foreground: #0e0f0c;
+  --secondary: #e8ebe6;
+  --secondary-foreground: #0e0f0c;
+  --muted: #e8ebe6;
+  --muted-foreground: #4f524e;
+  --accent: #e2f6d5;
+  --accent-foreground: #163300;
+  --destructive: #d03238;
+  --destructive-foreground: #ffffff;
+  --border: #d8dcd4;
+  --input: #c4cabe;
+  --ring: #163300;
+  --success: #1a7a33;
+  --accent-strong: #2f7a14;
+  --success-foreground: #ffffff;
+  --warning: #955200;
+
+  --chart-1: #163300;
+  --chart-2: #2ead4b;
+  --chart-3: #0d8ebf;
+  --chart-4: #d03238;
+  --chart-5: #b86700;
+
+  --radius: 1rem;
+  --display-weight: 900;
+  --display-tracking: -0.035em;
+  --display-leading: 0.95;
+
+  --gradient-brand: linear-gradient(135deg, #9fe870 0%, #7bd94f 55%, #163300 100%);
+  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f7f9f5 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(22 51 0 / 0.05);
+  --shadow-md: 0 4px 14px -3px rgb(22 51 0 / 0.1), 0 2px 5px -2px rgb(22 51 0 / 0.06);
+  --shadow-lg: 0 16px 40px -12px rgb(22 51 0 / 0.16), 0 4px 12px -4px rgb(22 51 0 / 0.08);
+  --shadow-glow: 0 10px 30px -8px rgb(159 232 112 / 0.55);
+}
+
+[data-skin="wise"].dark {
+  --background: #0c0d0a;
+  --foreground: #f0f2ee;
+  --card: #141612;
+  --card-foreground: #f0f2ee;
+  --popover: #141612;
+  --popover-foreground: #f0f2ee;
+  --primary: #9fe870;
+  --primary-foreground: #0e0f0c;
+  --secondary: #191c16;
+  --secondary-foreground: #f0f2ee;
+  --muted: #191c16;
+  --muted-foreground: #9ba09a;
+  --accent: #1b2416;
+  --accent-foreground: #c5edab;
+  --destructive: #f2676c;
+  --destructive-foreground: #2a0709;
+  --border: #232620;
+  --input: #2d312a;
+  --ring: #9fe870;
+  --success: #5ed47e;
+  --accent-strong: #9fe870;
+  --success-foreground: #052e1b;
+  --warning: #ffd11a;
+
+  --chart-1: #9fe870;
+  --chart-2: #5ed47e;
+  --chart-3: #38c8ff;
+  --chart-4: #f2676c;
+  --chart-5: #ffd11a;
+
+  --gradient-brand: linear-gradient(135deg, #cdffad 0%, #9fe870 55%, #2ead4b 100%);
+  --gradient-surface: linear-gradient(180deg, #161813 0%, #101209 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 18px 44px -12px rgb(0 0 0 / 0.75);
+  --shadow-glow: 0 10px 32px -8px rgb(159 232 112 / 0.3);
+}
+
+/* ─────────────────────────  TEAL  ─────────────────────────
+   Wise's structure with the saturation pulled back. For people who
+   want the new layout without the lime. */
+
+[data-skin="teal"] {
+  --background: #f1f6f4;
+  --foreground: #0c1f1b;
+  --card: #ffffff;
+  --card-foreground: #0c1f1b;
+  --popover: #ffffff;
+  --popover-foreground: #0c1f1b;
+  --primary: #0d7d6b;
+  --primary-foreground: #ffffff;
+  --secondary: #e2ece9;
+  --secondary-foreground: #0c1f1b;
+  --muted: #e2ece9;
+  --muted-foreground: #4c5a57;
+  --accent: #dceeea;
+  --accent-foreground: #07443a;
+  --destructive: #ae2012;
+  --destructive-foreground: #ffffff;
+  --border: #d3e0dc;
+  --input: #bccdc8;
+  --ring: #0d7d6b;
+  --success: #0f7b43;
+  --accent-strong: #0a6557;
+  --success-foreground: #ffffff;
+  --warning: #9a6300;
+
+  --chart-1: #0d7d6b;
+  --chart-2: #2a9d8f;
+  --chart-3: #005f73;
+  --chart-4: #ca6702;
+  --chart-5: #ae2012;
+
+  --radius: 1rem;
+  --display-weight: 800;
+  --display-tracking: -0.03em;
+  --display-leading: 0.98;
+
+  --gradient-brand: linear-gradient(135deg, #2a9d8f 0%, #0d7d6b 55%, #07443a 100%);
+  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f6faf8 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(7 68 58 / 0.05);
+  --shadow-md: 0 4px 14px -3px rgb(7 68 58 / 0.1), 0 2px 5px -2px rgb(7 68 58 / 0.06);
+  --shadow-lg: 0 16px 40px -12px rgb(7 68 58 / 0.16), 0 4px 12px -4px rgb(7 68 58 / 0.08);
+  --shadow-glow: 0 10px 30px -8px rgb(13 125 107 / 0.35);
+}
+
+[data-skin="teal"].dark {
+  --background: #071210;
+  --foreground: #e9f2f0;
+  --card: #0d1a18;
+  --card-foreground: #e9f2f0;
+  --popover: #0d1a18;
+  --popover-foreground: #e9f2f0;
+  --primary: #3fbfa8;
+  --primary-foreground: #04231e;
+  --secondary: #11211e;
+  --secondary-foreground: #e9f2f0;
+  --muted: #11211e;
+  --muted-foreground: #93a5a1;
+  --accent: #102b26;
+  --accent-foreground: #a7e5d9;
+  --destructive: #f08176;
+  --destructive-foreground: #2b0703;
+  --border: #1b2b28;
+  --input: #243834;
+  --ring: #3fbfa8;
+  --success: #4ec98a;
+  --accent-strong: #3fbfa8;
+  --success-foreground: #04231e;
+  --warning: #e9b949;
+
+  --chart-1: #3fbfa8;
+  --chart-2: #6fd8c3;
+  --chart-3: #4aa8c4;
+  --chart-4: #e9954a;
+  --chart-5: #f08176;
+
+  --gradient-brand: linear-gradient(135deg, #6fd8c3 0%, #3fbfa8 55%, #0d7d6b 100%);
+  --gradient-surface: linear-gradient(180deg, #0f1d1a 0%, #091412 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 18px 44px -12px rgb(0 0 0 / 0.75);
+  --shadow-glow: 0 10px 32px -8px rgb(63 191 168 / 0.3);
+}
+
+/* ─────────────────────────  LINEAR  ─────────────────────────
+   Dark-first. Hairline borders do the structural work, so elevation is
+   nearly flat and the accent appears only on focus and one CTA. */
+
+[data-skin="linear"] {
+  --background: #fbfbfb;
+  --foreground: #08090a;
+  --card: #ffffff;
+  --card-foreground: #08090a;
+  --popover: #ffffff;
+  --popover-foreground: #08090a;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f6f6;
+  --secondary-foreground: #08090a;
+  --muted: #f5f6f6;
+  --muted-foreground: #62666d;
+  --accent: #eceef8;
+  --accent-foreground: #3d47a5;
+  --destructive: #c93b3b;
+  --destructive-foreground: #ffffff;
+  --border: #e6e7e9;
+  --input: #d4d6da;
+  --ring: #5e6ad2;
+  --success: #1a7a30;
+  --accent-strong: #4a56c4;
+  --success-foreground: #ffffff;
+  --warning: #96690a;
+
+  --chart-1: #5e6ad2;
+  --chart-2: #1f8c38;
+  --chart-3: #0e7490;
+  --chart-4: #c93b3b;
+  --chart-5: #6b7280;
+
+  --radius: 0.5rem;
+  --display-weight: 600;
+  --display-tracking: -0.022em;
+  --display-leading: 1.06;
+
+  --gradient-brand: linear-gradient(135deg, #828fff 0%, #5e6ad2 60%, #3d47a5 100%);
+  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f7f8f8 100%);
+  --shadow-sm: 0 1px 1px 0 rgb(8 9 10 / 0.04);
+  --shadow-md: 0 2px 8px -2px rgb(8 9 10 / 0.08);
+  --shadow-lg: 0 10px 28px -10px rgb(8 9 10 / 0.14);
+  --shadow-glow: 0 6px 20px -6px rgb(94 106 210 / 0.3);
+}
+
+[data-skin="linear"].dark {
+  --background: #010102;
+  --foreground: #f7f8f8;
+  --card: #0f1011;
+  --card-foreground: #f7f8f8;
+  --popover: #141516;
+  --popover-foreground: #f7f8f8;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --secondary: #141516;
+  --secondary-foreground: #f7f8f8;
+  --muted: #141516;
+  --muted-foreground: #8a8f98;
+  --accent: #18191a;
+  --accent-foreground: #d0d6e0;
+  --destructive: #eb5757;
+  --destructive-foreground: #1d0606;
+  --border: #23252a;
+  --input: #34343a;
+  --ring: #828fff;
+  --success: #27a644;
+  --accent-strong: #828fff;
+  --success-foreground: #04240c;
+  --warning: #f2c94c;
+
+  --chart-1: #828fff;
+  --chart-2: #27a644;
+  --chart-3: #56c7e0;
+  --chart-4: #eb5757;
+  --chart-5: #8a8f98;
+
+  --gradient-brand: linear-gradient(135deg, #828fff 0%, #5e6ad2 60%, #3d47a5 100%);
+  --gradient-surface: linear-gradient(180deg, #141516 0%, #0a0b0c 100%);
+  --shadow-sm: 0 1px 1px 0 rgb(0 0 0 / 0.5);
+  --shadow-md: 0 2px 10px -2px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 14px 36px -12px rgb(0 0 0 / 0.8);
+  --shadow-glow: 0 6px 22px -6px rgb(94 106 210 / 0.45);
+}
+
+/* ─────────────────────────  STRIPE  ─────────────────────────
+   Navy ink, electric indigo, and the atmospheric wash across the top
+   of the page. Display type is deliberately thin with tight tracking;
+   body and figures stay at normal weight so money is still legible. */
+
+[data-skin="stripe"] {
+  --background: #f6f9fc;
+  --foreground: #0d253d;
+  --card: #ffffff;
+  --card-foreground: #0d253d;
+  --popover: #ffffff;
+  --popover-foreground: #0d253d;
+  --primary: #533afd;
+  --primary-foreground: #ffffff;
+  --secondary: #eef3f8;
+  --secondary-foreground: #0d253d;
+  --muted: #eef3f8;
+  --muted-foreground: #5a6b85;
+  --accent: #eae7ff;
+  --accent-foreground: #4434d4;
+  --destructive: #d4164f;
+  --destructive-foreground: #ffffff;
+  --border: #e3e8ee;
+  --input: #c4d4e5;
+  --ring: #533afd;
+  --success: #0a7d57;
+  --accent-strong: #533afd;
+  --success-foreground: #ffffff;
+  --warning: #9b6829;
+
+  --chart-1: #533afd;
+  --chart-2: #0e9f6e;
+  --chart-3: #0d8ebf;
+  --chart-4: #ea2261;
+  --chart-5: #9b6829;
+
+  --radius: 0.5rem;
+  --display-weight: 300;
+  --display-tracking: -0.04em;
+  --display-leading: 1.04;
+
+  --page-wash:
+    radial-gradient(60rem 28rem at 12% -8%, rgb(83 58 253 / 0.1), transparent 70%),
+    radial-gradient(44rem 22rem at 88% -14%, rgb(249 107 238 / 0.09), transparent 70%);
+  --gradient-brand: linear-gradient(135deg, #665efd 0%, #533afd 50%, #ea2261 130%);
+  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f6f9fc 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(13 37 61 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(13 37 61 / 0.1), 0 2px 5px -2px rgb(13 37 61 / 0.06);
+  --shadow-lg: 0 18px 44px -12px rgb(0 55 112 / 0.18), 0 4px 12px -4px rgb(13 37 61 / 0.08);
+  --shadow-glow: 0 10px 30px -8px rgb(83 58 253 / 0.4);
+}
+
+[data-skin="stripe"].dark {
+  --background: #0a1222;
+  --foreground: #f0f4f9;
+  --card: #111a2e;
+  --card-foreground: #f0f4f9;
+  --popover: #111a2e;
+  --popover-foreground: #f0f4f9;
+  --primary: #665efd;
+  --primary-foreground: #ffffff;
+  --secondary: #16203a;
+  --secondary-foreground: #f0f4f9;
+  --muted: #16203a;
+  --muted-foreground: #93a6c2;
+  --accent: #1c1e54;
+  --accent-foreground: #b9b9f9;
+  --destructive: #f4588c;
+  --destructive-foreground: #2c0412;
+  --border: #1e293f;
+  --input: #2a3a56;
+  --ring: #8d87ff;
+  --success: #34c796;
+  --accent-strong: #8d87ff;
+  --success-foreground: #042b1f;
+  --warning: #e2a33f;
+
+  --chart-1: #8d87ff;
+  --chart-2: #34c796;
+  --chart-3: #56b8e0;
+  --chart-4: #f4588c;
+  --chart-5: #e2a33f;
+
+  --page-wash:
+    radial-gradient(60rem 28rem at 12% -8%, rgb(102 94 253 / 0.18), transparent 70%),
+    radial-gradient(44rem 22rem at 88% -14%, rgb(249 107 238 / 0.1), transparent 70%);
+  --gradient-brand: linear-gradient(135deg, #8d87ff 0%, #665efd 50%, #f4588c 130%);
+  --gradient-surface: linear-gradient(180deg, #16203a 0%, #0c1424 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 18px 44px -12px rgb(0 0 0 / 0.78);
+  --shadow-glow: 0 10px 32px -8px rgb(102 94 253 / 0.45);
+}
+
+/* ─────────────────────────  CLASSIC  ─────────────────────────
+   The original Haser palette, token for token, so switching here
+   restores the design that shipped before this redesign. It is the only
+   skin that uses the serif display face. */
+
+[data-skin="classic"] {
+  --background: #f5f6f8;
+  --foreground: #0b0f19;
+  --card: #ffffff;
+  --card-foreground: #0b0f19;
+  --popover: #ffffff;
+  --popover-foreground: #0b0f19;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f4;
+  --secondary-foreground: #0b0f19;
+  --muted: #f1f3f6;
+  --muted-foreground: #647084;
+  --accent: #eef0ff;
+  --accent-foreground: #4338ca;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e6e8ee;
+  --input: #e6e8ee;
+  --ring: #4f46e5;
+  --success: #059669;
+  --accent-strong: #4f46e5;
+  --success-foreground: #ffffff;
+  --warning: #d97706;
+
+  --chart-1: #4f46e5;
   --chart-2: #059669;
-  --chart-3: #D97706;
-  --chart-4: #DC2626;
-  --chart-5: #94A3B8;
+  --chart-3: #d97706;
+  --chart-4: #dc2626;
+  --chart-5: #94a3b8;
 
   --radius: 0.75rem;
+  --display-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+  --display-leading: 1.08;
 
-  /* Premium gradients + elevation */
-  --gradient-brand: linear-gradient(135deg, #6366F1 0%, #4F46E5 50%, #7C3AED 100%);
-  --gradient-surface: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(248,249,251,0.6) 100%);
+  --page-wash: radial-gradient(75rem 37rem at 100% -10%, rgb(79 70 229 / 0.07), transparent 70%);
+  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #4f46e5 50%, #7c3aed 100%);
+  --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0.9) 0%, rgb(248 249 251 / 0.6) 100%);
   --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
   --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 6px -2px rgb(15 23 42 / 0.05);
   --shadow-lg: 0 12px 32px -8px rgb(15 23 42 / 0.12), 0 4px 12px -4px rgb(15 23 42 / 0.06);
   --shadow-glow: 0 8px 28px -6px rgb(79 70 229 / 0.35);
 }
 
-/* DARK — pure black, futuristic */
-.dark {
+[data-skin="classic"].dark {
   --background: #000000;
-  --foreground: #F3F4F7;
-  --card: #0A0A0A;
-  --card-foreground: #F3F4F7;
-  --popover: #0A0A0A;
-  --popover-foreground: #F3F4F7;
-  --primary: #6366F1;
-  --primary-foreground: #FFFFFF;
+  --foreground: #f3f4f7;
+  --card: #0a0a0a;
+  --card-foreground: #f3f4f7;
+  --popover: #0a0a0a;
+  --popover-foreground: #f3f4f7;
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
   --secondary: #111111;
-  --secondary-foreground: #F3F4F7;
+  --secondary-foreground: #f3f4f7;
   --muted: #111111;
-  --muted-foreground: #8A8F9E;
+  --muted-foreground: #8a8f9e;
   --accent: #141418;
-  --accent-foreground: #C7D2FE;
-  --destructive: #F87171;
-  --destructive-foreground: #1A0B0B;
-  --border: #1A1A1E;
-  --input: #1A1A1E;
-  --ring: #6366F1;
-  --success: #34D399;
-  --success-foreground: #052E1B;
-  --warning: #FBBF24;
+  --accent-foreground: #c7d2fe;
+  --destructive: #f87171;
+  --destructive-foreground: #1a0b0b;
+  --border: #1a1a1e;
+  --input: #1a1a1e;
+  --ring: #6366f1;
+  --success: #34d399;
+  --accent-strong: #818cf8;
+  --success-foreground: #052e1b;
+  --warning: #fbbf24;
 
-  --chart-1: #818CF8;
-  --chart-2: #34D399;
-  --chart-3: #FBBF24;
-  --chart-4: #F87171;
-  --chart-5: #64748B;
+  --chart-1: #818cf8;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #f87171;
+  --chart-5: #64748b;
 
-  --gradient-brand: linear-gradient(135deg, #818CF8 0%, #6366F1 50%, #A78BFA 100%);
-  --gradient-surface: linear-gradient(180deg, rgba(20,20,24,0.6) 0%, rgba(10,10,10,0.3) 100%);
+  --page-wash: radial-gradient(75rem 37rem at 100% -10%, rgb(99 102 241 / 0.1), transparent 70%);
+  --gradient-brand: linear-gradient(135deg, #818cf8 0%, #6366f1 50%, #a78bfa 100%);
+  --gradient-surface: linear-gradient(180deg, rgb(20 20 24 / 0.6) 0%, rgb(10 10 10 / 0.3) 100%);
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.55);
   --shadow-lg: 0 16px 40px -10px rgb(0 0 0 / 0.7);
   --shadow-glow: 0 8px 30px -6px rgb(99 102 241 / 0.5);
 }
 
+/* ─────────────────────────  CONTRAST  ─────────────────────────
+   An accessibility option rather than a style. Pure black and white,
+   no tinted surfaces, and borders instead of shadows so structure
+   survives at any contrast or zoom setting. */
+
+[data-skin="contrast"] {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #0033cc;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #000000;
+  --muted: #f2f2f2;
+  --muted-foreground: #3a3a3a;
+  --accent: #e5ebff;
+  --accent-foreground: #001a66;
+  --destructive: #b00020;
+  --destructive-foreground: #ffffff;
+  --border: #575757;
+  --input: #575757;
+  --ring: #0033cc;
+  --success: #006633;
+  --accent-strong: #0033cc;
+  --success-foreground: #ffffff;
+  --warning: #6b4300;
+
+  --chart-1: #0033cc;
+  --chart-2: #006633;
+  --chart-3: #6b4300;
+  --chart-4: #b00020;
+  --chart-5: #3a3a3a;
+
+  --radius: 0.25rem;
+  --display-weight: 700;
+  --display-tracking: -0.015em;
+  --display-leading: 1.1;
+
+  --gradient-brand: linear-gradient(135deg, #0033cc 0%, #001a66 100%);
+  --gradient-surface: none;
+  --shadow-sm: 0 0 0 1px var(--border);
+  --shadow-md: 0 0 0 1px var(--border);
+  --shadow-lg: 0 0 0 2px var(--border);
+  --shadow-glow: 0 0 0 2px var(--primary);
+}
+
+[data-skin="contrast"].dark {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #000000;
+  --card-foreground: #ffffff;
+  --popover: #000000;
+  --popover-foreground: #ffffff;
+  --primary: #8ab4ff;
+  --primary-foreground: #000000;
+  --secondary: #141414;
+  --secondary-foreground: #ffffff;
+  --muted: #141414;
+  --muted-foreground: #d4d4d4;
+  --accent: #10203f;
+  --accent-foreground: #c7dbff;
+  --destructive: #ff8a8a;
+  --destructive-foreground: #000000;
+  --border: #a3a3a3;
+  --input: #a3a3a3;
+  --ring: #ffffff;
+  --success: #6ee7a0;
+  --accent-strong: #8ab4ff;
+  --success-foreground: #000000;
+  --warning: #ffd166;
+
+  --chart-1: #8ab4ff;
+  --chart-2: #6ee7a0;
+  --chart-3: #ffd166;
+  --chart-4: #ff8a8a;
+  --chart-5: #d4d4d4;
+
+  --gradient-brand: linear-gradient(135deg, #8ab4ff 0%, #c7dbff 100%);
+  --gradient-surface: none;
+  --shadow-sm: 0 0 0 1px var(--border);
+  --shadow-md: 0 0 0 1px var(--border);
+  --shadow-lg: 0 0 0 2px var(--border);
+  --shadow-glow: 0 0 0 2px var(--primary);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-    background-image: radial-gradient(1200px 600px at 100% -10%, color-mix(in oklch, var(--primary) 7%, transparent), transparent 70%);
-    background-attachment: fixed;
-  }
+
   html {
-    @apply font-sans;
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
     color-scheme: light dark;
   }
-  /* Smooth theme transition */
-  body, .bg-card, .bg-background, [data-slot="card"] {
-    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+
+  body {
+    @apply bg-background text-foreground;
+    /* Painted from a token so flat skins cost nothing. Deliberately not
+       background-attachment: fixed, which repaints the wash on every
+       scroll frame and was measurably janky on mobile. */
+    background-image: var(--page-wash);
+    background-repeat: no-repeat;
   }
-  /* Refined scrollbars */
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
+
+  /* Money and other figures must not reflow as digits change. */
+  :where(table, .tabular) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Arabic gets a face built for it; Latin numerals and code stay in the
+     Latin stack so amounts and API keys remain unambiguous. */
+  html[lang="ar"],
+  html[lang="ar"] body {
+    font-family: var(--font-arabic), var(--font-geist-sans), sans-serif;
+  }
+  html[lang="ar"] .font-mono,
+  html[lang="ar"] code,
+  html[lang="ar"] kbd,
+  html[lang="ar"] samp {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
   ::-webkit-scrollbar-thumb {
-    background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+    background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in oklch, var(--muted-foreground) 50%, transparent);
+    background: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
     background-clip: padding-box;
   }
 }
 
 @layer utilities {
-  .gradient-brand { background-image: var(--gradient-brand); }
+  /* Display type pulls weight, tracking and leading from the active skin,
+     so one heading class reads correctly in all six. */
+  .font-display {
+    font-family: var(--display-family);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: var(--display-leading);
+  }
+
+  .gradient-brand {
+    background-image: var(--gradient-brand);
+  }
   .text-gradient-brand {
     background-image: var(--gradient-brand);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .shadow-card { box-shadow: var(--shadow-md); }
-  .shadow-soft { box-shadow: var(--shadow-sm); }
-  .shadow-elevated { box-shadow: var(--shadow-lg); }
-  .shadow-glow { box-shadow: var(--shadow-glow); }
+  .shadow-soft {
+    box-shadow: var(--shadow-sm);
+  }
+  .shadow-card {
+    box-shadow: var(--shadow-md);
+  }
+  .shadow-elevated {
+    box-shadow: var(--shadow-lg);
+  }
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-/* Arabic / RTL */
-:root[lang="ar"] {
-  font-family: var(--font-arabic), var(--font-geist-sans), sans-serif;
+/* ── Motion ──────────────────────────────────────────────
+   All of it is CSS so the marketing page can stay a Server Component
+   and ship no animation JavaScript. Scroll reveals use scroll-driven
+   animations where supported; where they are not, content simply
+   renders, which is the correct fallback. Both are gated behind
+   prefers-reduced-motion. */
+
+@keyframes haser-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-:root[lang="ar"] .font-mono,
-:root[lang="ar"] code {
-  font-family: var(--font-geist-mono), monospace;
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One orchestrated entrance, staggered by --enter-step. */
+  .enter {
+    animation: haser-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--enter-step, 0) * 90ms);
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: haser-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 26%;
+    }
+  }
+}
+
+/* Mode and skin changes swap every token at once. Easing them
+   individually reads as a smear, so transitions are cut for the frame in
+   which the swap lands. */
+html[data-skin-switching] *,
+html[data-skin-switching] *::before,
+html[data-skin-switching] *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

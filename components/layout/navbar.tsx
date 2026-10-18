@@ -8,11 +8,12 @@ import { createClient } from "@/lib/supabase";
 import { LayoutDashboard, List, PieChart, Settings, LogOut, Inbox, CreditCard } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { LanguageToggle } from "@/components/ui/language-toggle";
+import { SkinSelect } from "@/components/theme/skin-select";
 
 function Logo() {
   return (
     <span className="flex items-center gap-2">
-      <span className="flex h-7 w-7 items-center justify-center rounded-lg gradient-brand text-white text-sm font-bold shadow-glow">
+      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-bold">
         ح
       </span>
       <span className="font-semibold text-foreground text-base tracking-tight">Haser</span>
@@ -65,7 +66,7 @@ export function Navbar() {
                   href={href}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                     active
-                      ? "text-primary bg-accent"
+                      ? "text-accent-strong bg-accent"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
                   }`}
                 >
@@ -82,6 +83,7 @@ export function Navbar() {
           </nav>
         </div>
         <div className="flex items-center gap-2">
+          <SkinSelect />
           <LanguageToggle />
           <ThemeToggle />
           <button
@@ -121,7 +123,7 @@ export function Navbar() {
               key={href}
               href={href}
               className={`flex flex-col items-center gap-0.5 flex-1 py-2 transition-colors ${
-                active ? "text-primary" : "text-muted-foreground"
+                active ? "text-accent-strong" : "text-muted-foreground"
               }`}
             >
               <span className={`relative flex items-center justify-center rounded-lg px-3 py-0.5 transition-colors ${active ? "bg-accent" : ""}`}>

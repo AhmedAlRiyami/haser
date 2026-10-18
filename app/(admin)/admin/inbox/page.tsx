@@ -37,9 +37,9 @@ export default function AdminInboxPage() {
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">Inbox Monitor</h1>
+        <h1 className="font-display text-2xl text-foreground">Inbox Monitor</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {total} messages pending across all users. Raw content is never shown — only metadata.
+          {total} messages pending across all users. Raw content is never shown, only metadata.
           Use these patterns to{" "}
           <Link href="/admin/templates" className="text-amber-500 hover:underline">add global templates</Link>.
         </p>
@@ -51,7 +51,7 @@ export default function AdminInboxPage() {
         ) : rows.length === 0 ? (
           <div className="py-16 text-center text-muted-foreground">
             <CheckCircle2 className="h-8 w-8 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">No pending messages — all clear.</p>
+            <p className="text-sm">No pending messages. All clear.</p>
           </div>
         ) : (
           <table className="w-full text-sm">
@@ -83,7 +83,7 @@ export default function AdminInboxPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${r.confidence === "high" ? "bg-green-500/10 text-green-600 dark:text-green-400" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}`}>
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${r.confidence === "high" ? "bg-success/10 text-success" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}`}>
                       {r.confidence}
                     </span>
                   </td>

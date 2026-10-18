@@ -81,7 +81,7 @@ export default function DashboardPage() {
 
       {/* Month selector */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
+        <h1 className="font-display text-2xl text-foreground">Dashboard</h1>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={prevMonth}>
             <ChevronLeft className="h-4 w-4" />
@@ -126,11 +126,11 @@ export default function DashboardPage() {
           {/* Charts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-border bg-card shadow-soft p-4">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Daily spending</p>
+              <p className="text-sm font-medium text-foreground mb-3">Daily spending</p>
               <SpendingBarChart data={summary.dailyArray} currency={currency} />
             </div>
             <div className="rounded-2xl border border-border bg-card shadow-soft p-4">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">By category</p>
+              <p className="text-sm font-medium text-foreground mb-3">By category</p>
               <CategoryDonutChart data={summary.categories} currency={currency} />
             </div>
           </div>
@@ -138,7 +138,7 @@ export default function DashboardPage() {
           {/* Budget progress */}
           {summary.budgetProgress.length > 0 && (
             <div className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-4">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Budget progress</p>
+              <p className="text-sm font-medium text-foreground">Budget progress</p>
               <div className="space-y-4">
                 {summary.budgetProgress.map((b) => (
                   <div key={b.id} className="space-y-1">
@@ -157,7 +157,7 @@ export default function DashboardPage() {
           {subscriptions.length > 0 && (
             <div className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Recurring charges</p>
+                <p className="text-sm font-medium text-foreground">Recurring charges</p>
                 <span className="text-xs text-muted-foreground font-mono">
                   {fmt(totalMonthly, { decimals: 2 })} / mo
                 </span>
@@ -184,7 +184,7 @@ export default function DashboardPage() {
               {subscriptions.length > 5 && (
                 <p className="text-xs text-muted-foreground text-center pt-1">
                   +{subscriptions.length - 5} more ·{" "}
-                  <a href="/transactions?recurring=true" className="text-primary hover:underline">View all</a>
+                  <a href="/transactions?recurring=true" className="text-accent-strong hover:underline">View all</a>
                 </p>
               )}
             </div>
@@ -193,8 +193,8 @@ export default function DashboardPage() {
           {/* Recent transactions */}
           <div className="rounded-2xl border border-border bg-card shadow-soft">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Recent transactions</p>
-              <Link href="/transactions" className="text-xs text-primary hover:underline">View all</Link>
+              <p className="text-sm font-medium text-foreground">Recent transactions</p>
+              <Link href="/transactions" className="text-xs text-accent-strong hover:underline">View all</Link>
             </div>
             {recentTx.length === 0 ? (
               <p className="px-4 py-6 text-sm text-muted-foreground text-center">No transactions this month.</p>
@@ -236,7 +236,7 @@ function SummaryCard({ label, value, icon, sub }: { label: string; value: string
   return (
     <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-2 hover:shadow-card transition-shadow">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary">{icon}</span>
       </div>
       <p className="text-2xl font-mono font-semibold text-foreground tracking-tight">{value}</p>

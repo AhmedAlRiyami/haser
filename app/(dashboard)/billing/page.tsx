@@ -114,7 +114,7 @@ export default function BillingPage() {
   return (
     <div className="p-4 md:p-8 max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">Billing</h1>
+        <h1 className="font-display text-2xl text-foreground">Billing</h1>
         <p className="text-sm text-muted-foreground mt-1">Manage your plan and track usage</p>
       </div>
 
@@ -132,7 +132,7 @@ export default function BillingPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {isPro ? (
-                  <Crown className="h-5 w-5 text-primary" />
+                  <Crown className="h-5 w-5 text-accent-strong" />
                 ) : (
                   <Zap className="h-5 w-5 text-muted-foreground" />
                 )}
@@ -174,7 +174,7 @@ export default function BillingPage() {
               {(isPro ? PRO_FEATURES : FREE_LIMITS).map((f) => (
                 <div key={f} className="flex items-center gap-2 text-sm">
                   {isPro ? (
-                    <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <Check className="h-3.5 w-3.5 text-accent-strong shrink-0" />
                   ) : (
                     <Lock className="h-3.5 w-3.5 text-muted-foreground shrink-0 opacity-50" />
                   )}
@@ -186,7 +186,7 @@ export default function BillingPage() {
 
           {/* Usage this month */}
           <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-sm font-medium text-foreground">
               Usage this month
             </p>
             <UsageBar
@@ -208,7 +208,7 @@ export default function BillingPage() {
               <ul className="space-y-1">
                 {PRO_FEATURES.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Check className="h-3 w-3 text-primary shrink-0" /> {f}
+                    <Check className="h-3 w-3 text-accent-strong shrink-0" /> {f}
                   </li>
                 ))}
               </ul>

@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
     <Card className="w-full max-w-md border-border bg-card shadow-elevated">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-2">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl gradient-brand text-white text-lg font-bold shadow-glow">ح</span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground text-lg font-bold">ح</span>
         </div>
         <CardTitle className="text-xl">Set a new password</CardTitle>
         <CardDescription>Choose a strong password for your account</CardDescription>

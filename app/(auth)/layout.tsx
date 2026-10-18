@@ -1,14 +1,21 @@
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { SkinSelect } from "@/components/theme/skin-select";
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default function AuthLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-background relative overflow-hidden">
-      {/* Ambient glow */}
-      <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full blur-3xl opacity-25 gradient-brand" />
-      <div className="absolute top-4 right-4 z-10">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      {/* The old ambient blur blob has been dropped. Atmosphere is now a skin
+          decision, carried by --page-wash on the body, so the flat skins stay
+          flat instead of getting a glow they were not designed for. */}
+      <div className="absolute end-4 top-4 z-10 flex items-center gap-2">
+        <SkinSelect className="hidden sm:inline-flex" />
         <ThemeToggle />
       </div>
-      <div className="relative w-full flex items-center justify-center">
+      <div className="relative flex w-full items-center justify-center">
         {children}
       </div>
     </div>
