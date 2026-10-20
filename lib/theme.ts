@@ -37,6 +37,12 @@ export const SKINS = [
     surface: { light: "#eef2f8", dark: "#0b0f17" },
   },
   {
+    id: "ember",
+    /** Warm off-white, pure white cards, vivid orange identity. */
+    swatch: ["#d9430c", "#141311", "#f0eee9"],
+    surface: { light: "#f6f5f2", dark: "#121110" },
+  },
+  {
     id: "linear",
     /** Near-black canvas, charcoal panels, one lavender accent. */
     swatch: ["#5e6ad2", "#010102", "#23252a"],

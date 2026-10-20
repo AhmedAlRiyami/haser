@@ -110,6 +110,10 @@
         "name": "Glass",
         "description": "Frosted translucent panels over a soft colour wash."
       },
+      "ember": {
+        "name": "Ember",
+        "description": "Warm off-white with a vivid orange. Bright and airy."
+      },
       "linear": {
         "name": "Graphite",
         "description": "Near-black panels and hairline borders. Built for long sessions."
