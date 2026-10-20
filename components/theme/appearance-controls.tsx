@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
+import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 import { SKINS, type Skin } from "@/lib/theme";
-import { useSkin } from "@/components/theme/skin-provider";
+import { useSkin, swapTheme, originOf } from "@/components/theme/skin-provider";
 import { cn } from "@/lib/utils";
 
 const MODES = [
@@ -116,7 +117,12 @@ export function AppearanceControls() {
                   name="appearance-mode"
                   value={value}
                   checked={checked}
-                  onChange={() => setTheme(value)}
+                  onChange={(e) =>
+                    swapTheme(
+                      () => flushSync(() => setTheme(value)),
+                      originOf(e.currentTarget.closest("label")),
+                    )
+                  }
                   className="sr-only"
                 />
                 <Icon className="h-4 w-4" aria-hidden />

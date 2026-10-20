@@ -48,10 +48,37 @@ Non-colour tokens: `--radius`, `--shadow-sm|md|lg|glow`, `--gradient-brand`,
 `--display-family|weight|tracking|leading`, consumed by the `.font-display`
 utility.
 
-Skins differ in colour, radius, elevation, page wash and display weight. They
-deliberately do **not** differ in font family, with one exception: `classic`
-keeps its serif, because its job is to restore the design that shipped before
-this redesign.
+## One language, many palettes
+
+Skins differ in **colour**. They share a structure, so the app reads as one
+product reskinned rather than eight different products:
+
+- radius sits in a narrow band, 0.875rem to 1rem
+- display weight sits between 500 and 800
+- display leading is ~1.0 to 1.04
+- elevation uses the same soft, tinted shadow scale
+
+`classic` is the documented exception on all four counts, because its job is
+to reproduce the design that shipped before this redesign, serif and all.
+
+Font family never varies, again except for `classic`.
+
+## Motion
+
+Two moments, both CSS, both behind `prefers-reduced-motion`:
+
+- **Entrance.** `.enter` and `.reveal` blur-fade content up, staggered by
+  `--enter-step`. Scroll reveals use scroll-driven animations where supported
+  and simply render where not.
+- **Theme change.** Swaps go through `swapTheme()`, which runs the change
+  inside a view transition. Given an origin, the incoming theme is wiped in as
+  a circle growing from the control you pressed; without one it crossfades.
+  Per-property transitions are cut for the frame the swap lands in, otherwise
+  each colour eases separately and the change reads as a smear.
+
+  `setTheme` from next-themes is React state, so callers wrap it in
+  `flushSync` inside the transition callback. Without that the browser
+  snapshots before the class lands and nothing appears to change.
 
 ## Rules
 

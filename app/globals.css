@@ -126,9 +126,9 @@
   --chart-5: #b86700;
 
   --radius: 1rem;
-  --display-weight: 900;
-  --display-tracking: -0.035em;
-  --display-leading: 0.95;
+  --display-weight: 800;
+  --display-tracking: -0.032em;
+  --display-leading: 1.0;
 
   --gradient-brand: linear-gradient(135deg, #9fe870 0%, #7bd94f 55%, #163300 100%);
   --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f7f9f5 100%);
@@ -213,9 +213,9 @@
   --chart-5: #ae2012;
 
   --radius: 1rem;
-  --display-weight: 800;
+  --display-weight: 700;
   --display-tracking: -0.03em;
-  --display-leading: 0.98;
+  --display-leading: 1.02;
 
   --gradient-brand: linear-gradient(135deg, #2a9d8f 0%, #0d7d6b 55%, #07443a 100%);
   --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f6faf8 100%);
@@ -313,10 +313,10 @@
   --chart-4: #c62f28;
   --chart-5: #8f5a00;
 
-  --radius: 1.25rem;
+  --radius: 1rem;
   --display-weight: 600;
   --display-tracking: -0.03em;
-  --display-leading: 1.04;
+  --display-leading: 1.02;
   --surface-blur: 26px;
 
   /* Painted on a fixed layer behind everything (see the rule after this
@@ -413,86 +413,93 @@
    is the primary button colour here and not only a decorative chip. */
 
 [data-skin="ember"] {
-  --background: #f6f5f2;
-  --foreground: #141311;
+  --background: #f2edeb;
+  --foreground: #141312;
   --card: #ffffff;
-  --card-foreground: #141311;
+  --card-foreground: #141312;
   --popover: #ffffff;
-  --popover-foreground: #141311;
-  --primary: #d13e0a;
+  --popover-foreground: #141312;
+  /* Near-black, not orange. In the reference the filled buttons are black
+     pills and the orange is reserved for one hero card, toggles and small
+     chips. Making primary orange floods the UI and loses the contrast the
+     look depends on. */
+  --primary: #171513;
   --primary-foreground: #ffffff;
-  --secondary: #ece9e3;
-  --secondary-foreground: #141311;
-  --muted: #f0eee9;
-  --muted-foreground: #6a665e;
-  --accent: #fdece2;
-  --accent-foreground: #96300a;
-  --accent-strong: #b8390a;
+  --secondary: #e8e2df;
+  --secondary-foreground: #171513;
+  --muted: #ece6e3;
+  --muted-foreground: #6b6460;
+  --accent: #fde8e0;
+  --accent-foreground: #9c3312;
+  /* The orange lives here, as the highlight colour. */
+  --accent-strong: #bd3c13;
   --destructive: #b3261e;
   --destructive-foreground: #ffffff;
-  --border: #e4e0d8;
-  --input: #d3cec4;
-  --ring: #d13e0a;
+  --border: #e3dcd8;
+  --input: #cfc6c1;
+  --ring: #bd3c13;
   --success: #15803d;
   --success-foreground: #ffffff;
   --warning: #8f6209;
 
-  --chart-1: #d9430c;
-  --chart-2: #141311;
+  --chart-1: #ef5a28;
+  --chart-2: #171513;
   --chart-3: #15803d;
   --chart-4: #8f6209;
-  --chart-5: #8a857b;
+  --chart-5: #a39a95;
 
-  --radius: 1.25rem;
-  --display-weight: 600;
-  --display-tracking: -0.032em;
-  --display-leading: 1.04;
+  --radius: 1rem;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+  --display-leading: 1.02;
 
-  --gradient-brand: linear-gradient(135deg, #ff7a3d 0%, #d9430c 55%, #96300a 100%);
-  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #faf9f6 100%);
-  --shadow-sm: 0 1px 2px 0 rgb(20 19 17 / 0.04);
-  --shadow-md: 0 6px 18px -6px rgb(20 19 17 / 0.1), 0 2px 6px -3px rgb(20 19 17 / 0.06);
-  --shadow-lg: 0 20px 48px -16px rgb(20 19 17 / 0.16), 0 4px 12px -6px rgb(20 19 17 / 0.07);
-  --shadow-glow: 0 10px 30px -10px rgb(217 67 12 / 0.4);
+  --gradient-brand: linear-gradient(135deg, #f4663a 0%, #ef5a28 45%, #cf4318 100%);
+  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #fbf8f7 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(20 19 18 / 0.04);
+  --shadow-md: 0 6px 18px -6px rgb(20 19 18 / 0.09), 0 2px 6px -3px rgb(20 19 18 / 0.05);
+  --shadow-lg: 0 20px 48px -16px rgb(20 19 18 / 0.14), 0 4px 12px -6px rgb(20 19 18 / 0.06);
+  --shadow-glow: 0 10px 30px -10px rgb(239 90 40 / 0.35);
 }
 
 [data-skin="ember"].dark {
-  --background: #121110;
-  --foreground: #f5f3ef;
-  --card: #1a1917;
-  --card-foreground: #f5f3ef;
-  --popover: #1a1917;
-  --popover-foreground: #f5f3ef;
-  --primary: #ff6a33;
-  --primary-foreground: #21100a;
-  --secondary: #211f1c;
-  --secondary-foreground: #f5f3ef;
-  --muted: #211f1c;
-  --muted-foreground: #a09a90;
-  --accent: #2b1a10;
-  --accent-foreground: #ffb089;
-  --accent-strong: #ff8a5c;
+  --background: #141210;
+  --foreground: #f4f1ef;
+  --card: #1c1917;
+  --card-foreground: #f4f1ef;
+  --popover: #1c1917;
+  --popover-foreground: #f4f1ef;
+  /* Inverted the same way the light side works: the filled button is the
+     high-contrast neutral, not the accent. */
+  --primary: #f4f1ef;
+  --primary-foreground: #171513;
+  --secondary: #242018;
+  --secondary-foreground: #f4f1ef;
+  --muted: #242018;
+  --muted-foreground: #a39a93;
+  --accent: #2e1a12;
+  --accent-foreground: #ffb495;
+  --accent-strong: #ff7a4d;
   --destructive: #f8766b;
   --destructive-foreground: #280705;
-  --border: #2a2724;
-  --input: #37332e;
-  --ring: #ff6a33;
+  --border: #2b2622;
+  --input: #38322c;
+  --ring: #ff7a4d;
   --success: #4ade80;
   --success-foreground: #052e14;
   --warning: #e3a93d;
 
-  --chart-1: #ff6a33;
-  --chart-2: #f5f3ef;
+  --chart-1: #ff7a4d;
+  --chart-2: #f4f1ef;
   --chart-3: #4ade80;
   --chart-4: #e3a93d;
-  --chart-5: #a09a90;
+  --chart-5: #a39a93;
 
-  --gradient-brand: linear-gradient(135deg, #ffa071 0%, #ff6a33 55%, #d9430c 100%);
-  --gradient-surface: linear-gradient(180deg, #1e1c1a 0%, #141211 100%);
+  --gradient-brand: linear-gradient(135deg, #ff9670 0%, #ff7a4d 45%, #ef5a28 100%);
+  --gradient-surface: linear-gradient(180deg, #201c19 0%, #16130f 100%);
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
   --shadow-md: 0 6px 20px -6px rgb(0 0 0 / 0.6);
   --shadow-lg: 0 20px 48px -16px rgb(0 0 0 / 0.78);
-  --shadow-glow: 0 10px 32px -10px rgb(255 106 51 / 0.45);
+  --shadow-glow: 0 10px 32px -10px rgb(255 122 77 / 0.4);
 }
 
 /* ─────────────────────────  LINEAR  ─────────────────────────
@@ -530,10 +537,10 @@
   --chart-4: #c93b3b;
   --chart-5: #6b7280;
 
-  --radius: 0.5rem;
+  --radius: 0.875rem;
   --display-weight: 600;
-  --display-tracking: -0.022em;
-  --display-leading: 1.06;
+  --display-tracking: -0.025em;
+  --display-leading: 1.04;
 
   --gradient-brand: linear-gradient(135deg, #828fff 0%, #5e6ad2 60%, #3d47a5 100%);
   --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f7f8f8 100%);
@@ -618,10 +625,10 @@
   --chart-4: #ea2261;
   --chart-5: #9b6829;
 
-  --radius: 0.5rem;
-  --display-weight: 300;
-  --display-tracking: -0.04em;
-  --display-leading: 1.04;
+  --radius: 0.875rem;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-leading: 1.02;
 
   --page-wash:
     radial-gradient(60rem 28rem at 12% -8%, rgb(83 58 253 / 0.1), transparent 70%),
@@ -803,10 +810,10 @@
   --chart-4: #b00020;
   --chart-5: #3a3a3a;
 
-  --radius: 0.25rem;
+  --radius: 0.75rem;
   --display-weight: 700;
-  --display-tracking: -0.015em;
-  --display-leading: 1.1;
+  --display-tracking: -0.02em;
+  --display-leading: 1.04;
 
   --gradient-brand: linear-gradient(135deg, #0033cc 0%, #001a66 100%);
   --gradient-surface: none;
@@ -980,10 +987,12 @@
   from {
     opacity: 0;
     transform: translateY(1.25rem);
+    filter: blur(8px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
 
@@ -1003,13 +1012,55 @@
   }
 }
 
-/* Mode and skin changes swap every token at once. Easing them
-   individually reads as a smear, so transitions are cut for the frame in
-   which the swap lands. */
+/* Mode and skin changes swap every token at once. Easing each property
+   separately reads as a smear, so per-property transitions are cut for the
+   frame in which the swap lands. */
 html[data-skin-switching] *,
 html[data-skin-switching] *::before,
 html[data-skin-switching] *::after {
   transition: none !important;
+}
+
+/* The swap itself is animated with a view transition: the browser snapshots
+   the old and new renderings, so the page changes as one piece rather than
+   property by property.
+
+   The default is a crossfade. When the change came from a control we can
+   locate, the new theme is instead wiped in as a circle growing from that
+   control, so the change reads as coming from the thing you pressed. The
+   old rendering holds still underneath and the new one is clipped over it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html[data-vt-reveal]::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-vt-reveal]::view-transition-new(root) {
+  animation: haser-theme-reveal 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Paint the incoming theme above the outgoing one so the clip reads as a
+     wipe rather than a dissolve. */
+  z-index: 1;
+}
+
+@keyframes haser-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  html[data-vt-reveal]::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

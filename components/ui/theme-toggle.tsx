@@ -1,6 +1,8 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { flushSync } from "react-dom";
+import { swapTheme, originOf } from "@/components/theme/skin-provider";
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
@@ -15,7 +17,16 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       aria-label="Toggle theme"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      onClick={(e) =>
+        // flushSync so next-themes has applied the class before the view
+        // transition snapshots the new state; otherwise it captures the old
+        // rendering twice and nothing appears to change. The origin makes
+        // the new theme wipe in from this button.
+        swapTheme(
+          () => flushSync(() => setTheme(isDark ? "light" : "dark")),
+          originOf(e.currentTarget),
+        )
+      }
       className={`relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors ${className}`}
     >
       {mounted && (

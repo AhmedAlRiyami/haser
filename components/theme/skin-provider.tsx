@@ -23,21 +23,71 @@ type SkinContextValue = {
 
 const SkinContext = createContext<SkinContextValue | null>(null);
 
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+};
+
 /**
- * Suppresses colour transitions for one frame while every token on the page
- * swaps at once. Without it, each property eases independently and the switch
- * reads as a smear rather than a cut.
+ * Swaps the theme as a single visual change.
+ *
+ * Every token moves at once, so letting each property ease on its own reads
+ * as a smear. Per-property transitions are cut for the frame the swap lands
+ * in, and the change itself is crossfaded with a view transition, which
+ * dissolves the whole page from its old rendering to the new one.
+ *
+ * Where the API is absent the swap is instant, which is correct: an abrupt
+ * change is better than a smeared one.
  */
-function withoutTransitions(apply: () => void) {
+/** Where the change was triggered from, in viewport coordinates. */
+export type SwapOrigin = { x: number; y: number };
+
+/** Centre of an element, for passing as the origin of a theme swap. */
+export function originOf(el: Element | null): SwapOrigin | undefined {
+  if (!el) return undefined;
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+export function swapTheme(apply: () => void, origin?: SwapOrigin) {
   const root = document.documentElement;
-  root.setAttribute("data-skin-switching", "");
-  apply();
-  // Force a style flush so the attribute lands before transitions resume.
-  void window.getComputedStyle(root).getPropertyValue("--primary");
-  window.requestAnimationFrame(() => {
-    root.removeAttribute("data-skin-switching");
+
+  const run = () => {
+    root.setAttribute("data-skin-switching", "");
+    apply();
+    // Force a style flush so the attribute lands before transitions resume.
+    void window.getComputedStyle(root).getPropertyValue("--primary");
+    window.requestAnimationFrame(() => {
+      root.removeAttribute("data-skin-switching");
+    });
+  };
+
+  const doc = document as ViewTransitionDocument;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!doc.startViewTransition || reduced) {
+    run();
+    return;
+  }
+
+  if (origin) {
+    // Radius out to the furthest corner, so the circle always finishes by
+    // covering the viewport rather than stopping short of a corner.
+    const radius = Math.hypot(
+      Math.max(origin.x, window.innerWidth - origin.x),
+      Math.max(origin.y, window.innerHeight - origin.y),
+    );
+    root.style.setProperty("--vt-x", `${origin.x}px`);
+    root.style.setProperty("--vt-y", `${origin.y}px`);
+    root.style.setProperty("--vt-r", `${radius}px`);
+    root.setAttribute("data-vt-reveal", "");
+  }
+
+  const transition = doc.startViewTransition(run);
+  transition.finished.finally(() => {
+    root.removeAttribute("data-vt-reveal");
   });
 }
+
 
 export function SkinProvider({
   initialSkin,
@@ -56,7 +106,7 @@ export function SkinProvider({
   const [skin, setSkinState] = useState<Skin>(initialSkin);
 
   const applySkin = useCallback((next: Skin) => {
-    withoutTransitions(() => {
+    swapTheme(() => {
       document.documentElement.dataset.skin = next;
     });
     setSkinState(next);
