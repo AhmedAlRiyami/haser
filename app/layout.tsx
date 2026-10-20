@@ -6,7 +6,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SkinProvider } from "@/components/theme/skin-provider";
-import { SKIN_COOKIE, resolveSkin, skinSurface } from "@/lib/theme";
+import { SKIN_COOKIE, isSkin, resolveSkin, skinSurface } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -78,7 +78,11 @@ export default async function RootLayout({
   const isRTL = locale === "ar";
   // Resolved on the server so the first paint already carries the right
   // palette. Without this the page would flash the default skin.
-  const skin = resolveSkin(cookieStore.get(SKIN_COOKIE)?.value);
+  const skinCookie = cookieStore.get(SKIN_COOKIE)?.value;
+  const skin = resolveSkin(skinCookie);
+  // A cookie holding an unknown value counts as absent: it tells us nothing
+  // authoritative, so localStorage should still get its chance to restore.
+  const hadSkinCookie = isSkin(skinCookie);
 
   return (
     <html
@@ -96,7 +100,7 @@ export default async function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <SkinProvider initialSkin={skin}>
+            <SkinProvider initialSkin={skin} hadCookie={hadSkinCookie}>
               {children}
               <Toaster position={isRTL ? "bottom-left" : "bottom-right"} />
             </SkinProvider>

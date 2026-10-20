@@ -41,9 +41,16 @@ function withoutTransitions(apply: () => void) {
 
 export function SkinProvider({
   initialSkin,
+  hadCookie,
   children,
 }: {
   initialSkin: Skin;
+  /**
+   * Whether the request actually carried a skin cookie, as opposed to
+   * `initialSkin` being the default. Only the server can tell these apart,
+   * and the distinction decides who wins a disagreement on mount.
+   */
+  hadCookie: boolean;
   children: React.ReactNode;
 }) {
   const [skin, setSkinState] = useState<Skin>(initialSkin);
@@ -68,21 +75,38 @@ export function SkinProvider({
     }
   }, []);
 
-  // The cookie is the source of truth for SSR. localStorage only exists to
-  // recover the choice if the cookie is dropped (cleared site data, new
-  // session on a shared browser), so a mismatch resolves in the cookie's
-  // favour on the server and is reconciled here on mount.
+  // The cookie is the source of truth: it is what the server rendered from,
+  // so letting anything else win on mount means repainting the page for no
+  // reason. localStorage exists only to recover the choice when the cookie
+  // is gone (cleared site data, or the year-long max-age finally lapsing).
+  //
+  // Both situations look the same from the client, since in each the two
+  // values disagree. `hadCookie` separates them:
+  //
+  //   cookie present -> it wins, and localStorage is re-synced to it so it
+  //                     can still act as the backup later
+  //   cookie absent  -> nothing authoritative was sent, so restore the last
+  //                     known choice from localStorage
+  //
+  // Choosing a skin writes both together, so in ordinary use neither branch
+  // has anything to do.
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(SKIN_STORAGE_KEY);
-      if (stored && stored !== skin) {
-        const next = resolveSkin(stored);
-        if (next !== skin) applySkin(next);
+      if (hadCookie) {
+        if (window.localStorage.getItem(SKIN_STORAGE_KEY) !== skin) {
+          window.localStorage.setItem(SKIN_STORAGE_KEY, skin);
+        }
+        return;
       }
+
+      const stored = window.localStorage.getItem(SKIN_STORAGE_KEY);
+      if (!stored) return;
+      const next = resolveSkin(stored);
+      if (next !== skin) applySkin(next);
     } catch {
-      // Private mode or blocked storage. The cookie value already applied.
+      // Private mode or blocked storage. The server's value already applied.
     }
-    // Intentionally mount-only: later changes go through setSkin.
+    // Mount-only: every later change goes through setSkin, which writes both.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
