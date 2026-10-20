@@ -323,10 +323,10 @@
      skin), so it stays put while the page scrolls without the repaint cost
      of background-attachment: fixed. */
   --page-wash:
-    radial-gradient(40rem 30rem at 18% 14%, rgb(43 118 246 / 0.5), transparent 62%),
-    radial-gradient(34rem 26rem at 86% 20%, rgb(163 78 236 / 0.42), transparent 62%),
-    radial-gradient(32rem 24rem at 78% 84%, rgb(32 198 158 / 0.34), transparent 62%),
-    radial-gradient(28rem 22rem at 16% 86%, rgb(247 142 78 / 0.28), transparent 62%);
+    radial-gradient(72vw 52vh at 18% 14%, rgb(43 118 246 / 0.38), transparent 62%),
+    radial-gradient(62vw 46vh at 86% 20%, rgb(163 78 236 / 0.3), transparent 62%),
+    radial-gradient(58vw 42vh at 78% 84%, rgb(32 198 158 / 0.24), transparent 62%),
+    radial-gradient(52vw 38vh at 16% 86%, rgb(247 142 78 / 0.2), transparent 62%);
   --gradient-brand: linear-gradient(135deg, #3b8ef0 0%, #0b63ce 55%, #0a4694 100%);
   --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0.92) 0%, rgb(255 255 255 / 0.68) 100%);
   --shadow-sm: 0 1px 2px 0 rgb(13 19 32 / 0.05), inset 0 1px 0 0 rgb(255 255 255 / 0.65);
@@ -369,10 +369,10 @@
   --surface-blur: 26px;
 
   --page-wash:
-    radial-gradient(40rem 30rem at 18% 14%, rgb(40 110 240 / 0.5), transparent 62%),
-    radial-gradient(34rem 26rem at 86% 20%, rgb(140 72 226 / 0.44), transparent 62%),
-    radial-gradient(32rem 24rem at 78% 84%, rgb(24 168 136 / 0.34), transparent 62%),
-    radial-gradient(28rem 22rem at 16% 86%, rgb(214 104 54 / 0.26), transparent 62%);
+    radial-gradient(72vw 52vh at 18% 14%, rgb(40 110 240 / 0.42), transparent 62%),
+    radial-gradient(62vw 46vh at 86% 20%, rgb(140 72 226 / 0.34), transparent 62%),
+    radial-gradient(58vw 42vh at 78% 84%, rgb(24 168 136 / 0.26), transparent 62%),
+    radial-gradient(52vw 38vh at 16% 86%, rgb(214 104 54 / 0.2), transparent 62%);
   --gradient-brand: linear-gradient(135deg, #7cbcff 0%, #4da3ff 55%, #0b63ce 100%);
   --gradient-surface: linear-gradient(180deg, rgb(32 42 58 / 0.9) 0%, rgb(16 22 32 / 0.7) 100%);
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5), inset 0 1px 0 0 rgb(255 255 255 / 0.07);

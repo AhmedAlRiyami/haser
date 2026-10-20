@@ -438,12 +438,21 @@ function SwipeableTxCard({
 
   return (
     <div className="relative overflow-hidden bg-card">
-      {/* Delete action behind the card */}
+      {/* Delete action behind the card. It is only painted once the row is
+          actually being swiped: it used to rely on the card in front being
+          opaque to hide it, which stopped being true for skins with
+          translucent surfaces, leaving a red block across every row. */}
       <button
         aria-label="Delete transaction"
         onClick={onDelete}
-        className="absolute inset-y-0 right-0 flex items-center justify-center bg-destructive text-destructive-foreground"
-        style={{ width: DELETE_WIDTH }}
+        aria-hidden={offset === 0}
+        tabIndex={offset === 0 ? -1 : 0}
+        className="absolute inset-y-0 right-0 flex items-center justify-center bg-destructive text-destructive-foreground transition-opacity"
+        style={{
+          width: DELETE_WIDTH,
+          opacity: offset === 0 ? 0 : 1,
+          pointerEvents: offset === 0 ? "none" : "auto",
+        }}
       >
         <Trash2 className="h-5 w-5" />
       </button>
