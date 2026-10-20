@@ -121,11 +121,11 @@ export default function BudgetsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground mt-1">Monthly limits & long-term installments</p>
+          <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
         </div>
         <Link href="/categories">
           <Button size="sm" variant="outline" className="border-border">
-            <Tag className="h-4 w-4 mr-1" /> Categories
+            <Tag className="h-4 w-4 mr-1" /> {t("categoriesLink")}
           </Button>
         </Link>
       </div>

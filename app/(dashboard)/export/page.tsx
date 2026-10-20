@@ -6,9 +6,11 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Download, FileText, FileSpreadsheet } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 export default function ExportPage() {
+  const t = useTranslations("export");
   const now = new Date();
   const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
   const today = now.toISOString().slice(0, 10);
@@ -22,7 +24,7 @@ export default function ExportPage() {
     try {
       const res = await fetch(`/api/export?format=${format}&from=${from}&to=${to}`);
       if (!res.ok) {
-        toast.error("Export failed. Please try again.");
+        toast.error(t("failedRetry"));
         return;
       }
       const blob = await res.blob();
@@ -34,7 +36,7 @@ export default function ExportPage() {
       URL.revokeObjectURL(url);
       toast.success(`${format.toUpperCase()} downloaded.`);
     } catch {
-      toast.error("Export failed. Check your connection.");
+      toast.error(t("failedConnection"));
     } finally {
       setLoading(null);
     }
@@ -43,19 +45,19 @@ export default function ExportPage() {
   return (
     <div className="p-4 md:p-8 max-w-lg mx-auto space-y-6">
       <div>
-        <h1 className="font-display text-2xl text-foreground">Export</h1>
-        <p className="text-sm text-muted-foreground mt-1">Download your transaction history</p>
+        <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
       </div>
 
       <Card className="bg-card border-border">
         <CardHeader>
-          <CardTitle className="text-base">Date range</CardTitle>
-          <CardDescription>Select the period you want to export</CardDescription>
+          <CardTitle className="text-base">{t("dateRange")}</CardTitle>
+          <CardDescription>{t("rangeSub")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="from">From</Label>
+              <Label htmlFor="from">{t("from")}</Label>
               <Input
                 id="from"
                 type="date"
@@ -88,7 +90,7 @@ export default function ExportPage() {
           <FileSpreadsheet className="h-8 w-8 text-success" />
           <div>
             <p className="font-medium text-foreground text-sm">CSV</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Spreadsheet-compatible, all fields</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{t("csvSub")}</p>
           </div>
           <Button
             size="sm"
@@ -109,7 +111,7 @@ export default function ExportPage() {
           <FileText className="h-8 w-8 text-accent-strong" />
           <div>
             <p className="font-medium text-foreground text-sm">PDF</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Formatted report, print-ready</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{t("pdfSub")}</p>
           </div>
           <Button
             size="sm"

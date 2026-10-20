@@ -56,7 +56,9 @@
     "saveFailed": "Could not save the budget.",
     "removed": "Budget removed.",
     "removeFailed": "Could not remove the budget.",
-    "deleteLabel": "Remove budget"
+    "deleteLabel": "Remove budget",
+    "subtitle": "Monthly limits and long-term installments",
+    "categoriesLink": "Categories"
   },
   "settings": {
     "title": "Settings",
@@ -183,5 +185,45 @@
     "deleteRulesWarning": "Any merchant rules using this category will be cleared",
     "defaultLabel": "Default",
     "customLabel": "Custom"
+  },
+  "installments": {
+    "active": "Active installments",
+    "none": "No installments yet.",
+    "new": "New installment",
+    "edit": "Edit installment",
+    "name": "Name",
+    "totalAmount": "Total amount",
+    "fullAmount": "Full amount",
+    "remaining": "Remaining",
+    "linkedCategory": "Linked category",
+    "namePlaceholder": "e.g. Car installment",
+    "amountPlaceholder": "e.g. 12000",
+    "zeroPlaceholder": "0",
+    "delete": "Delete",
+    "cancel": "Cancel"
+  },
+  "newTransaction": {
+    "title": "Add transaction",
+    "type": "Type",
+    "category": "Category",
+    "note": "Note",
+    "uncategorized": "Uncategorized",
+    "amountPlaceholder": "0.00",
+    "notePlaceholder": "Optional note…",
+    "merchantPlaceholder": "e.g. Starbucks",
+    "accountPlaceholder": "e.g. 1234"
+  },
+  "export": {
+    "title": "Export",
+    "subtitle": "Download your transaction history",
+    "dateRange": "Date range",
+    "rangeSub": "Select the period you want to export",
+    "from": "From",
+    "csv": "CSV",
+    "csvSub": "Spreadsheet-compatible, all fields",
+    "pdf": "PDF",
+    "pdfSub": "Formatted report, print-ready",
+    "failedConnection": "Export failed. Check your connection.",
+    "failedRetry": "Export failed. Please try again."
   }
 }

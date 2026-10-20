@@ -10,8 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function NewTransactionPage() {
+  const t = useTranslations("newTransaction");
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -76,20 +78,20 @@ export default function NewTransactionPage() {
 
       <Card className="bg-card border-border">
         <CardHeader>
-          <CardTitle className="text-xl">Add transaction</CardTitle>
+          <CardTitle className="text-xl">{t("title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 col-span-2">
                 <Label htmlFor="merchant">Merchant *</Label>
-                <Input id="merchant" placeholder="e.g. Starbucks" value={form.merchant}
+                <Input id="merchant" placeholder={t("merchantPlaceholder")} value={form.merchant}
                   onChange={(e) => set("merchant", e.target.value)} required className="bg-background border-border" />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="amount">Amount *</Label>
-                <Input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"
+                <Input id="amount" type="number" min="0.01" step="0.01" placeholder={t("amountPlaceholder")}
                   value={form.amount} onChange={(e) => set("amount", e.target.value)} required className="bg-background border-border" />
               </div>
 
@@ -100,7 +102,7 @@ export default function NewTransactionPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Type</Label>
+                <Label>{t("type")}</Label>
                 <Select value={form.type} onValueChange={(v) => v && set("type", v)}>
                   <SelectTrigger className="bg-background border-border">
                     <SelectValue />
@@ -113,13 +115,13 @@ export default function NewTransactionPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Category</Label>
+                <Label>{t("category")}</Label>
                 <Select value={form.category_id} onValueChange={(v) => v && set("category_id", v)}>
                   <SelectTrigger className="bg-background border-border">
-                    <SelectValue placeholder="Uncategorized" />
+                    <SelectValue placeholder={t("uncategorized")} />
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">
-                    <SelectItem value="none">Uncategorized</SelectItem>
+                    <SelectItem value="none">{t("uncategorized")}</SelectItem>
                     {categories.map((c) => (
                       <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
                     ))}
@@ -129,17 +131,17 @@ export default function NewTransactionPage() {
 
               <div className="space-y-2 col-span-2">
                 <Label htmlFor="account">Account (last 4 digits)</Label>
-                <Input id="account" placeholder="e.g. 1234" value={form.account}
+                <Input id="account" placeholder={t("accountPlaceholder")} value={form.account}
                   onChange={(e) => set("account", e.target.value)} className="bg-background border-border" />
               </div>
 
               <div className="space-y-2 col-span-2">
-                <Label htmlFor="note">Note</Label>
+                <Label htmlFor="note">{t("note")}</Label>
                 <textarea
                   id="note"
                   className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
                   rows={2}
-                  placeholder="Optional note…"
+                  placeholder={t("notePlaceholder")}
                   value={form.note}
                   onChange={(e) => set("note", e.target.value)}
                 />

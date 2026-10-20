@@ -56,7 +56,9 @@
     "saveFailed": "تعذّر حفظ الميزانية.",
     "removed": "تمت إزالة الميزانية.",
     "removeFailed": "تعذّرت إزالة الميزانية.",
-    "deleteLabel": "إزالة الميزانية"
+    "deleteLabel": "إزالة الميزانية",
+    "subtitle": "حدود شهرية وأقساط طويلة الأجل",
+    "categoriesLink": "الفئات"
   },
   "settings": {
     "title": "الإعدادات",
@@ -183,5 +185,45 @@
     "deleteRulesWarning": "ستُلغى أي قواعد تاجر تستخدم هذه الفئة",
     "defaultLabel": "افتراضية",
     "customLabel": "مخصّصة"
+  },
+  "installments": {
+    "active": "الأقساط النشطة",
+    "none": "لا توجد أقساط بعد.",
+    "new": "قسط جديد",
+    "edit": "تعديل القسط",
+    "name": "الاسم",
+    "totalAmount": "المبلغ الإجمالي",
+    "fullAmount": "المبلغ كاملاً",
+    "remaining": "المتبقي",
+    "linkedCategory": "الفئة المرتبطة",
+    "namePlaceholder": "مثال: قسط السيارة",
+    "amountPlaceholder": "مثال: 12000",
+    "zeroPlaceholder": "0",
+    "delete": "حذف",
+    "cancel": "إلغاء"
+  },
+  "newTransaction": {
+    "title": "إضافة معاملة",
+    "type": "النوع",
+    "category": "الفئة",
+    "note": "ملاحظة",
+    "uncategorized": "غير مصنّفة",
+    "amountPlaceholder": "0.00",
+    "notePlaceholder": "ملاحظة اختيارية…",
+    "merchantPlaceholder": "مثال: ستاربكس",
+    "accountPlaceholder": "مثال: 1234"
+  },
+  "export": {
+    "title": "تصدير",
+    "subtitle": "نزّل سجل معاملاتك",
+    "dateRange": "النطاق الزمني",
+    "rangeSub": "اختر الفترة التي تريد تصديرها",
+    "from": "من",
+    "csv": "CSV",
+    "csvSub": "متوافق مع جداول البيانات، جميع الحقول",
+    "pdf": "PDF",
+    "pdfSub": "تقرير منسّق، جاهز للطباعة",
+    "failedConnection": "فشل التصدير. تحقّق من اتصالك.",
+    "failedRetry": "فشل التصدير. حاول مرة أخرى."
   }
 }

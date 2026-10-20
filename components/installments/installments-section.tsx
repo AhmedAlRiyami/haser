@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Plus, Trash2, CheckCircle2, Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 type Installment = {
@@ -32,6 +33,7 @@ type Installment = {
 };
 
 export function InstallmentsSection() {
+  const t = useTranslations("installments");
   const [items, setItems] = useState<Installment[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -168,7 +170,7 @@ export function InstallmentsSection() {
     <div className="space-y-3">
       {/* Header with add button */}
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-foreground">Active installments</h2>
+        <h2 className="text-sm font-medium text-foreground">{t("active")}</h2>
         <Button
           size="sm"
           className="h-8 bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
@@ -181,7 +183,7 @@ export function InstallmentsSection() {
       {/* Empty state */}
       {items.length === 0 && (
         <div className="rounded-2xl border border-border bg-card shadow-soft p-8 text-center text-muted-foreground">
-          <p className="text-sm">No installments yet.</p>
+          <p className="text-sm">{t("none")}</p>
           <p className="text-xs mt-1">Track a loan, financing, or any payment plan over time.</p>
         </div>
       )}
@@ -256,7 +258,7 @@ export function InstallmentsSection() {
       <Dialog open={showAdd} onOpenChange={(open) => { if (!open) setShowAdd(false); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New installment</DialogTitle>
+            <DialogTitle>{t("new")}</DialogTitle>
             <DialogDescription>
               Track a loan, financing, or any long-term payment plan.
             </DialogDescription>
@@ -264,10 +266,10 @@ export function InstallmentsSection() {
 
           <div className="space-y-4 pt-1">
             <div className="space-y-2">
-              <Label htmlFor="inst-name">Name</Label>
+              <Label htmlFor="inst-name">{t("name")}</Label>
               <Input
                 id="inst-name"
-                placeholder="e.g. Car installment"
+                placeholder={t("namePlaceholder")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="bg-card border-border"
@@ -275,13 +277,13 @@ export function InstallmentsSection() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="inst-total">Total amount</Label>
+              <Label htmlFor="inst-total">{t("totalAmount")}</Label>
               <Input
                 id="inst-total"
                 type="number"
                 min="0"
                 step="0.001"
-                placeholder="e.g. 12000"
+                placeholder={t("amountPlaceholder")}
                 value={total}
                 onChange={(e) => setTotal(e.target.value)}
                 className="bg-card border-border font-mono"
@@ -295,7 +297,7 @@ export function InstallmentsSection() {
                 type="number"
                 min="0"
                 step="0.001"
-                placeholder="0"
+                placeholder={t("zeroPlaceholder")}
                 value={alreadyPaid}
                 onChange={(e) => setAlreadyPaid(e.target.value)}
                 className="bg-card border-border font-mono"
@@ -306,7 +308,7 @@ export function InstallmentsSection() {
             </div>
 
             <div className="space-y-2">
-              <Label>Linked category</Label>
+              <Label>{t("linkedCategory")}</Label>
               <Select value={categoryId} onValueChange={(v) => { if (v) setCategoryId(v); }}>
                 <SelectTrigger className="bg-card border-border">
                   <SelectValue>
@@ -347,7 +349,7 @@ export function InstallmentsSection() {
       <Dialog open={!!editTarget} onOpenChange={(open) => { if (!open) setEditTarget(null); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit installment</DialogTitle>
+            <DialogTitle>{t("edit")}</DialogTitle>
             <DialogDescription>
               {editTarget && (
                 <>
@@ -362,7 +364,7 @@ export function InstallmentsSection() {
 
           <div className="space-y-4 pt-1">
             <div className="space-y-2">
-              <Label htmlFor="edit-total">Full amount</Label>
+              <Label htmlFor="edit-total">{t("fullAmount")}</Label>
               <Input
                 id="edit-total"
                 type="number"
@@ -375,7 +377,7 @@ export function InstallmentsSection() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-remaining">Remaining</Label>
+              <Label htmlFor="edit-remaining">{t("remaining")}</Label>
               <Input
                 id="edit-remaining"
                 type="number"
@@ -418,8 +420,8 @@ export function InstallmentsSection() {
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-2">
-            <Button variant="outline" className="flex-1 border-border" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="destructive" className="flex-1" onClick={handleDelete}>Delete</Button>
+            <Button variant="outline" className="flex-1 border-border" onClick={() => setDeleteTarget(null)}>{t("cancel")}</Button>
+            <Button variant="destructive" className="flex-1" onClick={handleDelete}>{t("delete")}</Button>
           </div>
         </DialogContent>
       </Dialog>
