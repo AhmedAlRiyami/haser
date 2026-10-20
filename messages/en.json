@@ -44,7 +44,19 @@
     "add": "Add"
   },
   "budgets": {
-    "title": "Budgets"
+    "title": "Budgets",
+    "monthly": "Monthly",
+    "installments": "Installments",
+    "activeBudgets": "Active budgets",
+    "setBudget": "Set a budget",
+    "setBudgetSub": "Set a monthly limit below for any category.",
+    "amountPlaceholder": "Amount",
+    "save": "Save",
+    "saved": "Budget saved.",
+    "saveFailed": "Could not save the budget.",
+    "removed": "Budget removed.",
+    "removeFailed": "Could not remove the budget.",
+    "deleteLabel": "Remove budget"
   },
   "settings": {
     "title": "Settings",
@@ -132,5 +144,44 @@
         "description": "Pure black and white, heavier borders, no tinted surfaces."
       }
     }
+  },
+  "inbox": {
+    "title": "Review",
+    "merchant": "Merchant",
+    "amount": "Amount",
+    "type": "Type",
+    "debit": "Debit",
+    "credit": "Credit",
+    "category": "Category",
+    "account": "Account",
+    "date": "Date",
+    "merchantPlaceholder": "Merchant name",
+    "amountPlaceholder": "0.000",
+    "accountPlaceholder": "****1234",
+    "merchantRequired": "Merchant is required",
+    "accountRequired": "Account is required",
+    "amountInvalid": "Enter a valid amount",
+    "approveFailed": "Couldn't approve. Check the fields.",
+    "added": "Transaction added",
+    "discardFailed": "Couldn't discard",
+    "cleared": "Inbox cleared",
+    "allCaughtUp": "You're all caught up. No messages to review."
+  },
+  "categories": {
+    "title": "Categories",
+    "subtitle": "Manage how transactions are organized",
+    "yourCategories": "Your categories",
+    "defaultCategories": "Default categories",
+    "newCategory": "New category",
+    "createSub": "Create a custom category for your transactions.",
+    "name": "Name",
+    "icon": "Icon",
+    "color": "Color",
+    "namePlaceholder": "e.g. Subscriptions",
+    "deleteLabel": "Delete category",
+    "deleteBudgetWarning": "Any budget set for this category will be removed",
+    "deleteRulesWarning": "Any merchant rules using this category will be cleared",
+    "defaultLabel": "Default",
+    "customLabel": "Custom"
   }
 }

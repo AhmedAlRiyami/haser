@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trash2, Tag } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 type CategoryWithSpend = Category & {
@@ -19,6 +20,7 @@ type CategoryWithSpend = Category & {
 };
 
 export default function BudgetsPage() {
+  const t = useTranslations("budgets");
   const [categories, setCategories] = useState<CategoryWithSpend[]>([]);
   const [loading, setLoading] = useState(true);
   const [inputs, setInputs] = useState<Record<string, string>>({});
@@ -118,7 +120,7 @@ export default function BudgetsPage() {
     <div className="p-4 md:p-8 max-w-2xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Budgets</h1>
+          <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
           <p className="text-sm text-muted-foreground mt-1">Monthly limits & long-term installments</p>
         </div>
         <Link href="/categories">
@@ -130,8 +132,8 @@ export default function BudgetsPage() {
 
       <Tabs defaultValue="monthly">
         <TabsList className="grid grid-cols-2 w-full bg-secondary">
-          <TabsTrigger value="monthly">Monthly</TabsTrigger>
-          <TabsTrigger value="installments">Installments</TabsTrigger>
+          <TabsTrigger value="monthly">{t("monthly")}</TabsTrigger>
+          <TabsTrigger value="installments">{t("installments")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="monthly" className="space-y-8 pt-4">
@@ -139,7 +141,7 @@ export default function BudgetsPage() {
       {/* Active budgets */}
       {categoriesWithBudget.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-foreground">Active budgets</h2>
+          <h2 className="text-sm font-medium text-foreground">{t("activeBudgets")}</h2>
           {categoriesWithBudget.map((c) => (
             <div key={c.id} className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-3">
               <div className="flex items-center justify-between">
@@ -159,7 +161,7 @@ export default function BudgetsPage() {
                     />
                     <Button size="sm" className="h-8 bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
                       onClick={() => saveBudget(c.id)} disabled={saving[c.id]}>
-                      {saving[c.id] ? "…" : "Save"}
+                      {saving[c.id] ? "…" : t("save")}
                     </Button>
                   </div>
                   <button
@@ -181,14 +183,14 @@ export default function BudgetsPage() {
       {categoriesWithBudget.length === 0 && (
         <div className="rounded-2xl border border-border bg-card shadow-soft p-8 text-center text-muted-foreground">
           <p className="text-sm">You haven&apos;t set any budgets yet.</p>
-          <p className="text-xs mt-1">Set a monthly limit below for any category.</p>
+          <p className="text-xs mt-1">{t("setBudgetSub")}</p>
         </div>
       )}
 
       {/* Add budgets */}
       {categoriesWithout.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-foreground">Set a budget</h2>
+          <h2 className="text-sm font-medium text-foreground">{t("setBudget")}</h2>
           {categoriesWithout.map((c) => (
             <div key={c.id} className="rounded-2xl border border-border bg-card shadow-soft p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -199,7 +201,7 @@ export default function BudgetsPage() {
                 <Input
                   type="number"
                   min="1"
-                  placeholder="Amount"
+                  placeholder={t("amountPlaceholder")}
                   className="w-28 h-8 text-sm bg-background border-border text-right font-mono"
                   value={inputs[c.id] ?? ""}
                   onChange={(e) => setInputs((s) => ({ ...s, [c.id]: e.target.value }))}

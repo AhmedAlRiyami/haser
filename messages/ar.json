@@ -44,7 +44,19 @@
     "add": "إضافة"
   },
   "budgets": {
-    "title": "الميزانيات"
+    "title": "الميزانيات",
+    "monthly": "شهري",
+    "installments": "الأقساط",
+    "activeBudgets": "الميزانيات النشطة",
+    "setBudget": "ضع ميزانية",
+    "setBudgetSub": "حدد حداً شهرياً لأي فئة أدناه.",
+    "amountPlaceholder": "المبلغ",
+    "save": "حفظ",
+    "saved": "تم حفظ الميزانية.",
+    "saveFailed": "تعذّر حفظ الميزانية.",
+    "removed": "تمت إزالة الميزانية.",
+    "removeFailed": "تعذّرت إزالة الميزانية.",
+    "deleteLabel": "إزالة الميزانية"
   },
   "settings": {
     "title": "الإعدادات",
@@ -132,5 +144,44 @@
         "description": "أبيض وأسود صريح، حدود أوضح، بلا أسطح ملوّنة."
       }
     }
+  },
+  "inbox": {
+    "title": "المراجعة",
+    "merchant": "التاجر",
+    "amount": "المبلغ",
+    "type": "النوع",
+    "debit": "مدين",
+    "credit": "دائن",
+    "category": "الفئة",
+    "account": "الحساب",
+    "date": "التاريخ",
+    "merchantPlaceholder": "اسم التاجر",
+    "amountPlaceholder": "0.000",
+    "accountPlaceholder": "****1234",
+    "merchantRequired": "اسم التاجر مطلوب",
+    "accountRequired": "الحساب مطلوب",
+    "amountInvalid": "أدخل مبلغاً صحيحاً",
+    "approveFailed": "تعذّرت الموافقة. تحقّق من الحقول.",
+    "added": "تمت إضافة المعاملة",
+    "discardFailed": "تعذّر التجاهل",
+    "cleared": "تم تفريغ الوارد",
+    "allCaughtUp": "لا جديد. لا توجد رسائل للمراجعة."
+  },
+  "categories": {
+    "title": "الفئات",
+    "subtitle": "إدارة طريقة تنظيم المعاملات",
+    "yourCategories": "فئاتك",
+    "defaultCategories": "الفئات الافتراضية",
+    "newCategory": "فئة جديدة",
+    "createSub": "أنشئ فئة مخصّصة لمعاملاتك.",
+    "name": "الاسم",
+    "icon": "الأيقونة",
+    "color": "اللون",
+    "namePlaceholder": "مثال: الاشتراكات",
+    "deleteLabel": "حذف الفئة",
+    "deleteBudgetWarning": "ستُزال أي ميزانية محدّدة لهذه الفئة",
+    "deleteRulesWarning": "ستُلغى أي قواعد تاجر تستخدم هذه الفئة",
+    "defaultLabel": "افتراضية",
+    "customLabel": "مخصّصة"
   }
 }

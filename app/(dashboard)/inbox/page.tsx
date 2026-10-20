@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check, CheckCheck, Trash2, Inbox as InboxIcon, AlertCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 // Local editable copy of a queued item's fields.
@@ -48,6 +49,7 @@ function toDraft(item: SmsInbox): Draft {
 }
 
 export default function InboxPage() {
+  const t = useTranslations("inbox");
   const [items, setItems] = useState<SmsInbox[]>([]);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [categories, setCategories] = useState<Category[]>([]);
@@ -101,23 +103,23 @@ export default function InboxPage() {
 
   async function approve(item: SmsInbox) {
     const d = drafts[item.id];
-    if (!d.merchant.trim()) return toast.error("Merchant is required");
+    if (!d.merchant.trim()) return toast.error(t("merchantRequired"));
     const amount = Number(d.amount);
-    if (!amount || amount <= 0) return toast.error("Enter a valid amount");
-    if (!d.account.trim()) return toast.error("Account is required");
+    if (!amount || amount <= 0) return toast.error(t("amountInvalid"));
+    if (!d.account.trim()) return toast.error(t("accountRequired"));
 
     setBusy(item.id);
     const ok = await approveRequest(item.id, d);
     setBusy(null);
-    if (!ok) return toast.error("Couldn't approve. Check the fields.");
-    toast.success("Transaction added");
+    if (!ok) return toast.error(t("approveFailed"));
+    toast.success(t("added"));
   }
 
   async function discard(id: string) {
     setBusy(id);
     const res = await fetch(`/api/inbox/${id}`, { method: "DELETE" });
     setBusy(null);
-    if (!res.ok) return toast.error("Couldn't discard");
+    if (!res.ok) return toast.error(t("discardFailed"));
     removeItem(id);
   }
 
@@ -159,7 +161,7 @@ export default function InboxPage() {
     }
     setBulk(null);
     if (failed > 0) toast.error(`${failed} couldn't be discarded`);
-    else toast.success("Inbox cleared");
+    else toast.success(t("cleared"));
   }
 
   const readyCount = items.filter((i) => drafts[i.id] && draftReady(drafts[i.id])).length;
@@ -167,7 +169,7 @@ export default function InboxPage() {
   return (
     <div className="p-4 md:p-8 max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="font-display text-2xl text-foreground">Review</h1>
+        <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Bank messages waiting to be confirmed. Nothing is added to your transactions until you approve it.
         </p>
@@ -182,7 +184,7 @@ export default function InboxPage() {
       ) : items.length === 0 ? (
         <div className="text-center py-20 text-muted-foreground rounded-2xl border border-border bg-card">
           <InboxIcon className="h-10 w-10 mx-auto mb-3 opacity-40" />
-          <p className="text-sm">You&apos;re all caught up. No messages to review.</p>
+          <p className="text-sm">{t("allCaughtUp")}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -239,12 +241,12 @@ export default function InboxPage() {
                 <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label>Merchant</Label>
-                    <Input value={d.merchant} onChange={(e) => patchDraft(item.id, { merchant: e.target.value })} placeholder="Merchant name" />
+                    <Input value={d.merchant} onChange={(e) => patchDraft(item.id, { merchant: e.target.value })} placeholder={t("merchantPlaceholder")} />
                   </div>
 
                   <div className="space-y-1.5">
                     <Label>Amount</Label>
-                    <Input inputMode="decimal" value={d.amount} onChange={(e) => patchDraft(item.id, { amount: e.target.value })} placeholder="0.000" />
+                    <Input inputMode="decimal" value={d.amount} onChange={(e) => patchDraft(item.id, { amount: e.target.value })} placeholder={t("amountPlaceholder")} />
                   </div>
 
                   <div className="space-y-1.5">
@@ -260,7 +262,7 @@ export default function InboxPage() {
 
                   <div className="space-y-1.5">
                     <Label>Account</Label>
-                    <Input value={d.account} onChange={(e) => patchDraft(item.id, { account: e.target.value })} placeholder="****1234" />
+                    <Input value={d.account} onChange={(e) => patchDraft(item.id, { account: e.target.value })} placeholder={t("accountPlaceholder")} />
                   </div>
 
                   <div className="space-y-1.5">

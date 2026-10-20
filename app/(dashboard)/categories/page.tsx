@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Plus, Trash2, AlertTriangle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const DEFAULT_COLORS = [
   "#6366F1", "#8B5CF6", "#EC4899", "#EF4444", "#F59E0B",
@@ -27,6 +28,7 @@ const POPULAR_ICONS = [
 ];
 
 export default function CategoriesPage() {
+  const t = useTranslations("categories");
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -108,8 +110,8 @@ export default function CategoriesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl text-foreground">Categories</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage how transactions are organized</p>
+          <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
         </div>
         <Button
           size="sm"
@@ -123,7 +125,7 @@ export default function CategoriesPage() {
       {/* Custom categories */}
       {customCategories.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-foreground">Your categories</h2>
+          <h2 className="text-sm font-medium text-foreground">{t("yourCategories")}</h2>
           {customCategories.map((cat) => (
             <CategoryRow key={cat.id} category={cat} onDelete={() => setDeleteTarget(cat)} canDelete />
           ))}
@@ -132,7 +134,7 @@ export default function CategoriesPage() {
 
       {/* Default categories */}
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-foreground">Default categories</h2>
+        <h2 className="text-sm font-medium text-foreground">{t("defaultCategories")}</h2>
         {defaultCategories.map((cat) => (
           <CategoryRow
             key={cat.id}
@@ -147,16 +149,16 @@ export default function CategoriesPage() {
       <Dialog open={showAdd} onOpenChange={(open) => { if (!open) setShowAdd(false); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New category</DialogTitle>
-            <DialogDescription>Create a custom category for your transactions.</DialogDescription>
+            <DialogTitle>{t("newCategory")}</DialogTitle>
+            <DialogDescription>{t("createSub")}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 pt-2">
             <div className="space-y-2">
-              <Label htmlFor="cat-name">Name</Label>
+              <Label htmlFor="cat-name">{t("name")}</Label>
               <Input
                 id="cat-name"
-                placeholder="e.g. Subscriptions"
+                placeholder={t("namePlaceholder")}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAdd()}
@@ -165,7 +167,7 @@ export default function CategoriesPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Icon</Label>
+              <Label>{t("icon")}</Label>
               <div className="flex flex-wrap gap-2">
                 {POPULAR_ICONS.map((icon) => (
                   <button
@@ -184,7 +186,7 @@ export default function CategoriesPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Color</Label>
+              <Label>{t("color")}</Label>
               <div className="flex flex-wrap gap-2">
                 {DEFAULT_COLORS.map((color) => (
                   <button
@@ -251,8 +253,8 @@ export default function CategoriesPage() {
             <p className="font-medium text-foreground">What will happen:</p>
             <ul className="list-disc list-inside space-y-0.5 text-xs">
               <li>All transactions linked to this category will be moved to <span className="font-medium text-foreground">📦 Other</span></li>
-              <li>Any budget set for this category will be removed</li>
-              <li>Any merchant rules using this category will be cleared</li>
+              <li>{t("deleteBudgetWarning")}</li>
+              <li>{t("deleteRulesWarning")}</li>
             </ul>
           </div>
 
@@ -288,6 +290,7 @@ function CategoryRow({
   onDelete: () => void;
   canDelete: boolean;
 }) {
+  const t = useTranslations("categories");
   return (
     <div className="group rounded-2xl border border-border bg-card shadow-soft p-4 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
@@ -300,7 +303,7 @@ function CategoryRow({
         <div>
           <p className="font-medium text-foreground">{category.name}</p>
           <p className="text-xs text-muted-foreground">
-            {category.is_default ? "Default" : "Custom"}
+            {category.is_default ? t("defaultLabel") : t("customLabel")}
           </p>
         </div>
       </div>
@@ -313,7 +316,7 @@ function CategoryRow({
           <button
             onClick={onDelete}
             className="text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition-all p-1"
-            aria-label="Delete category"
+            aria-label={t("deleteLabel")}
           >
             <Trash2 className="h-4 w-4" />
           </button>
