@@ -106,6 +106,10 @@
         "name": "Teal",
         "description": "The same layout with the colour turned down."
       },
+      "glass": {
+        "name": "Glass",
+        "description": "Frosted translucent panels over a soft colour wash."
+      },
       "linear": {
         "name": "Graphite",
         "description": "Near-black panels and hairline borders. Built for long sessions."

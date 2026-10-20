@@ -27,6 +27,16 @@ export const SKINS = [
     surface: { light: "#f1f6f4", dark: "#071210" },
   },
   {
+    id: "glass",
+    /**
+     * Frosted translucent surfaces over a colour-washed canvas. A web
+     * approximation of Apple's glass materials, not the real thing: Apple
+     * documents Liquid Glass for Apple platforms and ships no web CSS for it.
+     */
+    swatch: ["#0b63ce", "#0b0f17", "#dbe6f6"],
+    surface: { light: "#eef2f8", dark: "#0b0f17" },
+  },
+  {
     id: "linear",
     /** Near-black canvas, charcoal panels, one lavender accent. */
     swatch: ["#5e6ad2", "#010102", "#23252a"],

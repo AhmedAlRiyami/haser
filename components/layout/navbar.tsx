@@ -54,7 +54,7 @@ export function Navbar() {
   return (
     <>
       {/* Desktop top navbar */}
-      <header className="hidden md:flex items-center justify-between px-6 h-16 border-b border-border bg-card/70 backdrop-blur-xl sticky top-0 z-40">
+      <header className="hidden md:flex items-center justify-between px-6 h-16 border-b border-border bg-card/70 chrome-blur sticky top-0 z-40">
         <div className="flex items-center gap-8">
           <Logo />
           <nav className="flex items-center gap-1">
@@ -96,7 +96,7 @@ export function Navbar() {
       </header>
 
       {/* Mobile slim top bar */}
-      <header className="md:hidden flex items-center justify-between px-4 h-14 border-b border-border bg-card/70 backdrop-blur-xl sticky top-0 z-40">
+      <header className="md:hidden flex items-center justify-between px-4 h-14 border-b border-border bg-card/70 chrome-blur sticky top-0 z-40">
         <Logo />
         <div className="flex items-center gap-2">
           <LanguageToggle />
@@ -113,7 +113,7 @@ export function Navbar() {
 
       {/* Mobile bottom tab bar */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around h-16 border-t border-border bg-card/85 backdrop-blur-xl"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around h-16 border-t border-border bg-card/85 chrome-blur"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {NAV.map(({ href, mobileLabel, icon: Icon }) => {
