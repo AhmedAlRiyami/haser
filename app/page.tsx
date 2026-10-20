@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SkinSelect } from "@/components/theme/skin-select";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 
 /**
  * Server Component on purpose. The previous version was a client page
@@ -137,7 +138,12 @@ function SpendCard() {
       <div className="border-b border-border p-5">
         <p className="text-xs text-muted-foreground">Spent this month</p>
         <p className="font-display tabular mt-1.5 text-3xl text-card-foreground">
-          OMR {SAMPLE.total}
+          OMR{" "}
+          <AnimatedNumber
+            value={1247.5}
+            minimumFractionDigits={3}
+            maximumFractionDigits={3}
+          />
         </p>
         <p className="mt-2 text-xs font-medium text-success">
           {SAMPLE.change} less than last month
@@ -150,8 +156,14 @@ function SpendCard() {
           {SAMPLE.bars.map((h, i) => (
             <div
               key={i}
-              className="flex-1 rounded-[3px] bg-primary"
-              style={{ height: `${h}%`, opacity: 0.4 + h / 220 }}
+              className="bar-grow flex-1 rounded-[3px] bg-primary"
+              style={
+                {
+                  height: `${h}%`,
+                  opacity: 0.4 + h / 220,
+                  "--bar-i": i,
+                } as React.CSSProperties
+              }
             />
           ))}
         </div>
@@ -192,7 +204,12 @@ function IncomingMessage() {
           Card ending {SAMPLE.card}
         </span>
         <span className="font-display tabular text-sm text-card-foreground">
-          OMR {SAMPLE.amount}
+          OMR{" "}
+          <AnimatedNumber
+            value={5.915}
+            minimumFractionDigits={3}
+            maximumFractionDigits={3}
+          />
         </span>
       </div>
     </div>

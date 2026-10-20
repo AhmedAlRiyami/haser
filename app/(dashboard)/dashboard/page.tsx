@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Hash, RefreshCw } from "lucide-react";
 import type { Transaction } from "@/lib/db";
 import { createClient } from "@/lib/supabase";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 type Subscription = {
@@ -108,16 +109,23 @@ export default function DashboardPage() {
             <SummaryCard
               label="Total spent"
               value={fmt(summary.totalSpent, { decimals: 2 })}
+              amount={summary.totalSpent}
+              prefix={currency}
+              decimals={2}
               icon={<TrendingDown className="h-4 w-4 text-destructive" />}
             />
             <SummaryCard
               label="Total income"
               value={fmt(summary.totalIncome, { decimals: 2 })}
+              amount={summary.totalIncome}
+              prefix={currency}
+              decimals={2}
               icon={<TrendingUp className="h-4 w-4 text-success" />}
             />
             <SummaryCard
               label="Transactions"
               value={String(summary.transactionCount)}
+              amount={summary.transactionCount}
               icon={<Hash className="h-4 w-4 text-muted-foreground" />}
               sub={summary.biggestCategory ? `Top: ${summary.biggestCategory.icon} ${summary.biggestCategory.name}` : undefined}
             />
@@ -232,14 +240,45 @@ export default function DashboardPage() {
   );
 }
 
-function SummaryCard({ label, value, icon, sub }: { label: string; value: string; icon: React.ReactNode; sub?: string }) {
+function SummaryCard({
+  label,
+  value,
+  amount,
+  prefix,
+  decimals = 0,
+  icon,
+  sub,
+}: {
+  label: string;
+  /** Pre-formatted fallback, used when there is no numeric amount to count. */
+  value: string;
+  /** When given, the figure counts up to this instead of appearing at once. */
+  amount?: number;
+  prefix?: string;
+  decimals?: number;
+  icon: React.ReactNode;
+  sub?: string;
+}) {
   return (
     <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-2 hover:shadow-card transition-shadow">
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">{label}</p>
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary">{icon}</span>
       </div>
-      <p className="text-2xl font-mono font-semibold text-foreground tracking-tight">{value}</p>
+      <p className="tabular text-2xl font-mono font-semibold text-foreground tracking-tight">
+        {typeof amount === "number" ? (
+          <>
+            {prefix ? `${prefix} ` : null}
+            <AnimatedNumber
+              value={amount}
+              minimumFractionDigits={decimals}
+              maximumFractionDigits={decimals}
+            />
+          </>
+        ) : (
+          value
+        )}
+      </p>
       {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
     </div>
   );

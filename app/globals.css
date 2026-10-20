@@ -983,6 +983,15 @@
    renders, which is the correct fallback. Both are gated behind
    prefers-reduced-motion. */
 
+@keyframes haser-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 @keyframes haser-rise {
   from {
     opacity: 0;
@@ -1001,6 +1010,14 @@
   .enter {
     animation: haser-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: calc(var(--enter-step, 0) * 90ms);
+  }
+
+  /* Bars grow from the baseline rather than appearing at full height, so a
+     chart reads as being drawn. scaleY only, so it composites. */
+  .bar-grow {
+    transform-origin: bottom;
+    animation: haser-bar-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--bar-i, 0) * 45ms);
   }
 
   @supports (animation-timeline: view()) {
