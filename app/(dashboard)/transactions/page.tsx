@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Download, RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCurrency } from "@/lib/hooks/use-currency";
 import { useRef } from "react";
 
@@ -70,6 +71,7 @@ export default function TransactionsPage() {
 
   const totalPages = Math.ceil(total / pageSize);
   const { fmt } = useCurrency();
+  const t = useTranslations("transactions");
 
   // Called when the user picks a category in the list — opens the dialog
   // asking whether to apply just to this transaction or always for the merchant.
@@ -125,16 +127,16 @@ export default function TransactionsPage() {
     <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl text-foreground">Transactions</h1>
+        <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
         <div className="flex items-center gap-2">
           <Link href="/export">
             <Button size="sm" variant="outline" className="border-border">
-              <Download className="h-4 w-4 mr-1" /> Export
+              <Download className="h-4 w-4 mr-1" /> {t("export")}
             </Button>
           </Link>
           <Link href="/transactions/new">
             <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-              <Plus className="h-4 w-4 mr-1" /> Add
+              <Plus className="h-4 w-4 mr-1" /> {t("add")}
             </Button>
           </Link>
         </div>
@@ -148,7 +150,7 @@ export default function TransactionsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               className="pl-9 bg-card border-border"
-              placeholder="Search merchant…"
+              placeholder={t("searchPlaceholder")}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { setSearch(searchInput); setPage(1); } }}
@@ -157,13 +159,13 @@ export default function TransactionsPage() {
 
           <Select value={type} onValueChange={(v) => { if (v) { setType(v); setPage(1); } }}>
             <SelectTrigger className="w-36 shrink-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">Type:</span>
-              <SelectValue>{type === "all" ? "All" : type === "debit" ? "Debit" : "Credit"}</SelectValue>
+              <span className="text-sm text-muted-foreground mr-1">{t("type")}:</span>
+              <SelectValue>{type === "all" ? t("allTypes") : type === "debit" ? t("debit") : t("credit")}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
-              <SelectItem value="all">All types</SelectItem>
-              <SelectItem value="debit">Debit</SelectItem>
-              <SelectItem value="credit">Credit</SelectItem>
+              <SelectItem value="all">{t("allTypes")}</SelectItem>
+              <SelectItem value="debit">{t("debit")}</SelectItem>
+              <SelectItem value="credit">{t("credit")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -172,11 +174,11 @@ export default function TransactionsPage() {
         <div className="flex gap-3">
           <Select value={categoryId} onValueChange={(v) => { if (v) { setCategoryId(v); setPage(1); } }}>
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">Category:</span>
-              <SelectValue>{categoryId === "all" ? "All" : (categories.find((c) => c.id === categoryId)?.name ?? "—")}</SelectValue>
+              <span className="text-sm text-muted-foreground mr-1">{t("category")}:</span>
+              <SelectValue>{categoryId === "all" ? t("allCategories") : (categories.find((c) => c.id === categoryId)?.name ?? "—")}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
-              <SelectItem value="all">All categories</SelectItem>
+              <SelectItem value="all">{t("allCategories")}</SelectItem>
               {categories.map((c) => (
                 <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
               ))}
@@ -185,11 +187,11 @@ export default function TransactionsPage() {
 
           <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">Account:</span>
-              <SelectValue>{account === "all" ? "All" : <span className="font-mono text-xs truncate">{account}</span>}</SelectValue>
+              <span className="text-sm text-muted-foreground mr-1">{t("account")}:</span>
+              <SelectValue>{account === "all" ? t("allAccounts") : <span className="font-mono text-xs truncate">{account}</span>}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
-              <SelectItem value="all">All accounts</SelectItem>
+              <SelectItem value="all">{t("allAccounts")}</SelectItem>
               {accounts.map((a) => (
                 <SelectItem key={a} value={a}>
                   <span className="font-mono text-xs">{a}</span>

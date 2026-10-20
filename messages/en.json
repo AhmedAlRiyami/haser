@@ -25,7 +25,8 @@
     "getApiKey": "Get API key",
     "addManually": "Add manually",
     "perMonth": "/ mo",
-    "timesDetected": "× detected · last "
+    "timesDetected": "× detected · last ",
+    "noTransactionsThisMonth": "No transactions this month."
   },
   "transactions": {
     "title": "Transactions",

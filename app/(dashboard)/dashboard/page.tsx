@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Hash, RefreshCw } from "lucide-react";
 import type { Transaction } from "@/lib/db";
 import { createClient } from "@/lib/supabase";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
@@ -76,13 +77,15 @@ export default function DashboardPage() {
 
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
   const { fmt, currency } = useCurrency();
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
 
       {/* Month selector */}
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl text-foreground">Dashboard</h1>
+        <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={prevMonth}>
             <ChevronLeft className="h-4 w-4" />
@@ -107,7 +110,7 @@ export default function DashboardPage() {
           {/* Summary cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <SummaryCard
-              label="Total spent"
+              label={t("totalSpent")}
               value={fmt(summary.totalSpent, { decimals: 2 })}
               amount={summary.totalSpent}
               prefix={currency}
@@ -115,7 +118,7 @@ export default function DashboardPage() {
               icon={<TrendingDown className="h-4 w-4 text-destructive" />}
             />
             <SummaryCard
-              label="Total income"
+              label={t("totalIncome")}
               value={fmt(summary.totalIncome, { decimals: 2 })}
               amount={summary.totalIncome}
               prefix={currency}
@@ -123,22 +126,22 @@ export default function DashboardPage() {
               icon={<TrendingUp className="h-4 w-4 text-success" />}
             />
             <SummaryCard
-              label="Transactions"
+              label={t("transactions")}
               value={String(summary.transactionCount)}
               amount={summary.transactionCount}
               icon={<Hash className="h-4 w-4 text-muted-foreground" />}
-              sub={summary.biggestCategory ? `Top: ${summary.biggestCategory.icon} ${summary.biggestCategory.name}` : undefined}
+              sub={summary.biggestCategory ? `${t("topCategory")}${summary.biggestCategory.icon} ${summary.biggestCategory.name}` : undefined}
             />
           </div>
 
           {/* Charts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-border bg-card shadow-soft p-4">
-              <p className="text-sm font-medium text-foreground mb-3">Daily spending</p>
+              <p className="text-sm font-medium text-foreground mb-3">{t("dailySpending")}</p>
               <SpendingBarChart data={summary.dailyArray} currency={currency} />
             </div>
             <div className="rounded-2xl border border-border bg-card shadow-soft p-4">
-              <p className="text-sm font-medium text-foreground mb-3">By category</p>
+              <p className="text-sm font-medium text-foreground mb-3">{t("byCategory")}</p>
               <CategoryDonutChart data={summary.categories} currency={currency} />
             </div>
           </div>
@@ -146,7 +149,7 @@ export default function DashboardPage() {
           {/* Budget progress */}
           {summary.budgetProgress.length > 0 && (
             <div className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-4">
-              <p className="text-sm font-medium text-foreground">Budget progress</p>
+              <p className="text-sm font-medium text-foreground">{t("budgetProgress")}</p>
               <div className="space-y-4">
                 {summary.budgetProgress.map((b) => (
                   <div key={b.id} className="space-y-1">
@@ -165,9 +168,9 @@ export default function DashboardPage() {
           {subscriptions.length > 0 && (
             <div className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-foreground">Recurring charges</p>
+                <p className="text-sm font-medium text-foreground">{t("recurringCharges")}</p>
                 <span className="text-xs text-muted-foreground font-mono">
-                  {fmt(totalMonthly, { decimals: 2 })} / mo
+                  {fmt(totalMonthly, { decimals: 2 })} {t("perMonth")}
                 </span>
               </div>
               <div className="divide-y divide-border">
@@ -178,7 +181,7 @@ export default function DashboardPage() {
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-foreground truncate">{s.merchant}</p>
                         <p className="text-xs text-muted-foreground">
-                          {s.count}× detected · last {new Date(s.lastDate).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
+                          {s.count}{t("timesDetected")}{new Date(s.lastDate).toLocaleDateString(locale, { month: "short", day: "numeric" })}
                         </p>
                       </div>
                     </div>
@@ -192,7 +195,7 @@ export default function DashboardPage() {
               {subscriptions.length > 5 && (
                 <p className="text-xs text-muted-foreground text-center pt-1">
                   +{subscriptions.length - 5} more ·{" "}
-                  <a href="/transactions?recurring=true" className="text-accent-strong hover:underline">View all</a>
+                  <a href="/transactions?recurring=true" className="text-accent-strong hover:underline">{t("viewAll")}</a>
                 </p>
               )}
             </div>
@@ -201,11 +204,11 @@ export default function DashboardPage() {
           {/* Recent transactions */}
           <div className="rounded-2xl border border-border bg-card shadow-soft">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <p className="text-sm font-medium text-foreground">Recent transactions</p>
-              <Link href="/transactions" className="text-xs text-accent-strong hover:underline">View all</Link>
+              <p className="text-sm font-medium text-foreground">{t("recentTransactions")}</p>
+              <Link href="/transactions" className="text-xs text-accent-strong hover:underline">{t("viewAll")}</Link>
             </div>
             {recentTx.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-muted-foreground text-center">No transactions this month.</p>
+              <p className="px-4 py-6 text-sm text-muted-foreground text-center">{t("noTransactionsThisMonth")}</p>
             ) : (
               <div className="divide-y divide-border">
                 {recentTx.map((tx) => (
@@ -285,21 +288,22 @@ function SummaryCard({
 }
 
 function EmptyState() {
+  const t = useTranslations("dashboard");
   return (
     <div className="rounded-2xl border border-border bg-card shadow-soft p-12 text-center space-y-3">
-      <p className="text-foreground font-medium">No transactions yet</p>
+      <p className="text-foreground font-medium">{t("noTransactions")}</p>
       <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-        Set up your iPhone Shortcut to start sending transactions automatically, or add one manually.
+        {t("noTransactionsSub")}
       </p>
       <div className="flex items-center justify-center gap-3 pt-2">
         <Link href="/settings/api">
           <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-            Get API key
+            {t("getApiKey")}
           </Button>
         </Link>
         <Link href="/transactions/new">
           <Button size="sm" variant="outline" className="border-border">
-            Add manually
+            {t("addManually")}
           </Button>
         </Link>
       </div>

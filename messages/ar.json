@@ -25,7 +25,8 @@
     "getApiKey": "الحصول على مفتاح API",
     "addManually": "إضافة يدوياً",
     "perMonth": "/ شهر",
-    "timesDetected": "× مكتشفة · آخر "
+    "timesDetected": "× مكتشفة · آخر ",
+    "noTransactionsThisMonth": "لا توجد معاملات هذا الشهر."
   },
   "transactions": {
     "title": "المعاملات",

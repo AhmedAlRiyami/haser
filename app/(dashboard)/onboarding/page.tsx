@@ -12,10 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowRight, Check, Smartphone, Wallet, RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const TOTAL_STEPS = 4;
 
 export default function OnboardingPage() {
+  const t = useTranslations("onboarding");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -112,7 +115,7 @@ export default function OnboardingPage() {
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-2">
                 <Wallet className="h-6 w-6 text-accent-strong" />
               </div>
-              <h1 className="font-display text-2xl text-foreground">Welcome to Haser</h1>
+              <h1 className="font-display text-2xl text-foreground">{t("welcome")}</h1>
               <p className="text-sm text-muted-foreground">
                 Let's get your account set up in a few quick steps.
               </p>
@@ -120,7 +123,7 @@ export default function OnboardingPage() {
 
             <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-4">
               <div className="space-y-2">
-                <Label>Your name <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                <Label>{t("nameLabel")} <span className="text-muted-foreground font-normal">{t("nameOptional")}</span></Label>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -129,7 +132,7 @@ export default function OnboardingPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Currency</Label>
+                <Label>{t("currencyLabel")}</Label>
                 <Select value={currency} onValueChange={(v) => v && setCurrency(v)}>
                   <SelectTrigger className="bg-background border-border">
                     <SelectValue />
@@ -149,7 +152,7 @@ export default function OnboardingPage() {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={saveProfile}
             >
-              Continue <ArrowRight className="ml-1.5 h-4 w-4" />
+              {t("continue")} <ArrowRight className="ml-1.5 h-4 w-4" />
             </Button>
           </>
         )}
@@ -161,7 +164,7 @@ export default function OnboardingPage() {
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-2">
                 <Smartphone className="h-6 w-6 text-accent-strong" />
               </div>
-              <h1 className="font-display text-2xl text-foreground">Your API key</h1>
+              <h1 className="font-display text-2xl text-foreground">{t("apiKeyTitle")}</h1>
               <p className="text-sm text-muted-foreground">
                 This key connects your iPhone Shortcut to your Haser account.{" "}
                 <strong className="font-bold text-foreground">Copy it now</strong>. It won&apos;t be shown again.
@@ -195,7 +198,7 @@ export default function OnboardingPage() {
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-2">
                 <RefreshCw className="h-6 w-6 text-accent-strong" />
               </div>
-              <h1 className="font-display text-2xl text-foreground">Set up the Shortcut</h1>
+              <h1 className="font-display text-2xl text-foreground">{t("shortcutTitle")}</h1>
               <p className="text-sm text-muted-foreground">
                 Install the Haser Shortcut on your iPhone to automatically forward bank SMS to your account.
               </p>
@@ -227,7 +230,7 @@ export default function OnboardingPage() {
         {step === 4 && (
           <>
             <div className="text-center space-y-2">
-              <h1 className="font-display text-2xl text-foreground">Set your first budget</h1>
+              <h1 className="font-display text-2xl text-foreground">{t("budgetTitle")}</h1>
               <p className="text-sm text-muted-foreground">
                 Optional. Add a monthly limit for one category. You'll get an alert when you're close.
               </p>
@@ -249,7 +252,7 @@ export default function OnboardingPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Monthly limit ({currency})</Label>
+                <Label>{t("monthlyLimit")} ({currency})</Label>
                 <Input
                   type="number"
                   min="1"
@@ -267,14 +270,14 @@ export default function OnboardingPage() {
                 onClick={saveBudgetAndFinish}
                 disabled={saving}
               >
-                {saving ? "Saving…" : "Finish setup"}
+                {saving ? tc("saving") : t("finishSetup")}
               </Button>
               <Button
                 variant="ghost"
                 className="w-full text-muted-foreground hover:text-foreground"
                 onClick={finish}
               >
-                Skip, go to dashboard
+                {t("skipDashboard")}
               </Button>
             </div>
           </>
