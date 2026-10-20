@@ -201,7 +201,7 @@ function IncomingMessage() {
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 chrome-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">

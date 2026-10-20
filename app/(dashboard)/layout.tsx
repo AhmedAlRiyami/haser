@@ -18,7 +18,7 @@ export default async function DashboardLayout({
   if (!data?.claims?.sub) redirect("/login");
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Navbar />
       <main className="pb-20 md:pb-0">{children}</main>
     </div>

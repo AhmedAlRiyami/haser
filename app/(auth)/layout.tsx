@@ -7,7 +7,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
       {/* The old ambient blur blob has been dropped. Atmosphere is now a skin
           decision, carried by --page-wash on the body, so the flat skins stay
           flat instead of getting a glow they were not designed for. */}

@@ -86,7 +86,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4">
       {/* Step indicator */}
       <div className="flex items-center gap-2 mb-8">
         {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((s) => (
