@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   BarChart3,
@@ -35,108 +36,40 @@ const SAMPLE = {
   amount: "5.915",
   bars: [38, 52, 70, 45, 85, 62, 48, 74, 56, 90, 65, 42],
   categories: [
-    { name: "Food", share: 34, token: "var(--chart-1)" },
-    { name: "Fuel", share: 22, token: "var(--chart-2)" },
-    { name: "Shopping", share: 18, token: "var(--chart-3)" },
+    { key: "catFood", share: 34, token: "var(--chart-1)" },
+    { key: "catFuel", share: 22, token: "var(--chart-2)" },
+    { key: "catShopping", share: 18, token: "var(--chart-3)" },
   ],
 };
 
 const FEATURES = [
-  {
-    icon: MessageSquare,
-    title: "It reads the message, you do nothing",
-    body: "The moment your bank sends a transaction text, it shows up here, already sorted into a category.",
-  },
-  {
-    icon: Target,
-    title: "Budgets that warn you early",
-    body: "Set a monthly limit per category. Haser tells you at 80 percent, not after you have gone past it.",
-  },
-  {
-    icon: PieChart,
-    title: "Where it actually went",
-    body: "Category breakdowns that answer the question you had at the end of the month.",
-  },
-  {
-    icon: BarChart3,
-    title: "Patterns over time",
-    body: "Daily, weekly and monthly views, so a bad week looks different from a bad habit.",
-  },
-  {
-    icon: Smartphone,
-    title: "No app to install",
-    body: "An iPhone Shortcut forwards the messages. Your phone does the work it was already doing.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "No bank login, ever",
-    body: "Haser never asks for your banking credentials, because it never needs them.",
-  },
-];
+  { id: "f1", icon: MessageSquare },
+  { id: "f2", icon: Target },
+  { id: "f3", icon: PieChart },
+  { id: "f4", icon: BarChart3 },
+  { id: "f5", icon: Smartphone },
+  { id: "f6", icon: ShieldCheck },
+] as const;
 
-const STEPS = [
-  {
-    title: "Make an account",
-    body: "Email or Google. You get a personal API key on the way in.",
-  },
-  {
-    title: "Add the Shortcut",
-    body: "Paste your key into the iPhone Shortcut and let it run when a bank message arrives.",
-  },
-  {
-    title: "Stop thinking about it",
-    body: "Transactions land on their own. Categories, budgets and totals follow.",
-  },
-];
+const STEPS = ["s1", "s2", "s3"] as const;
 
 const ROADMAP = [
-  {
-    icon: Receipt,
-    title: "Receipts on transactions",
-    body: "Attach a photo and let it pull the total out for you.",
-    status: "Building now",
-  },
-  {
-    icon: Wallet,
-    title: "Savings goals",
-    body: "Put a number on what you are saving for and watch it fill.",
-    status: "Next up",
-  },
-  {
-    icon: CreditCard,
-    title: "Warranty reminders",
-    body: "Store a warranty date with a purchase and hear about it before it lapses.",
-    status: "Planned",
-  },
-];
+  { id: "r1", icon: Receipt },
+  { id: "r2", icon: Wallet },
+  { id: "r3", icon: CreditCard },
+] as const;
 
-const TESTIMONIALS = [
-  {
-    name: "Sara M.",
-    role: "Freelancer",
-    quote:
-      "I kept losing small purchases and forgetting subscriptions. I have not missed a transaction since I set this up.",
-  },
-  {
-    name: "Omar K.",
-    role: "Runs a small business",
-    quote:
-      "The budget warning caught me at 80 percent of my food budget. I had no idea I was close.",
-  },
-  {
-    name: "Layla A.",
-    role: "Student",
-    quote: "Setup took about two minutes and then it just kept working.",
-  },
-];
+const TESTIMONIALS = ["t1", "t2", "t3"] as const;
 
 /* A real preview built from the same tokens as the product, with sample
    figures, rather than a picture of a product that does not exist. */
-function SpendCard() {
+type T = Awaited<ReturnType<typeof getTranslations>>;
+
+function SpendCard({ t }: { t: T }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-elevated">
       <div className="border-b border-border p-5">
-        <p className="text-xs text-muted-foreground">Spent this month</p>
+        <p className="text-xs text-muted-foreground">{t("spentThisMonth")}</p>
         <p className="font-display tabular mt-1.5 text-3xl text-card-foreground">
           OMR{" "}
           <AnimatedNumber
@@ -146,12 +79,12 @@ function SpendCard() {
           />
         </p>
         <p className="mt-2 text-xs font-medium text-success">
-          {SAMPLE.change} less than last month
+          {t("lessThanLast", { pct: SAMPLE.change })}
         </p>
       </div>
 
       <div className="border-b border-border p-5">
-        <p className="mb-3 text-xs text-muted-foreground">Daily spending</p>
+        <p className="mb-3 text-xs text-muted-foreground">{t("dailySpending")}</p>
         <div className="flex h-16 items-end gap-1" role="presentation">
           {SAMPLE.bars.map((h, i) => (
             <div
@@ -170,10 +103,10 @@ function SpendCard() {
       </div>
 
       <div className="space-y-3 p-5">
-        {SAMPLE.categories.map(({ name, share, token }) => (
-          <div key={name} className="space-y-1.5">
+        {SAMPLE.categories.map(({ key, share, token }) => (
+          <div key={key} className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-card-foreground">{name}</span>
+              <span className="font-medium text-card-foreground">{t(key)}</span>
               <span className="tabular text-muted-foreground">{share}%</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
@@ -189,19 +122,19 @@ function SpendCard() {
   );
 }
 
-function IncomingMessage() {
+function IncomingMessage({ t }: { t: T }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
       <p className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
         <Check className="h-3.5 w-3.5" aria-hidden />
-        Added from a bank message
+        {t("addedFromMessage")}
       </p>
       <p className="mt-3 text-sm font-medium text-card-foreground">
         {SAMPLE.merchant}
       </p>
       <div className="mt-1 flex items-center justify-between">
         <span className="tabular text-xs text-muted-foreground">
-          Card ending {SAMPLE.card}
+          {t("cardEnding", { last4: SAMPLE.card })}
         </span>
         <span className="font-display tabular text-sm text-card-foreground">
           OMR{" "}
@@ -216,7 +149,8 @@ function IncomingMessage() {
   );
 }
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const t = await getTranslations("landing");
   return (
     <div className="min-h-screen text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 chrome-blur">
@@ -230,16 +164,16 @@ export default function LandingPage() {
 
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
             <a href="#features" className="transition-colors hover:text-foreground">
-              Features
+              {t("navFeatures")}
             </a>
             <a href="#how" className="transition-colors hover:text-foreground">
-              Setup
+              {t("navSetup")}
             </a>
             <a href="#upcoming" className="transition-colors hover:text-foreground">
-              Roadmap
+              {t("navRoadmap")}
             </a>
             <a href="#testimonials" className="transition-colors hover:text-foreground">
-              Reviews
+              {t("navReviews")}
             </a>
           </nav>
 
@@ -250,11 +184,11 @@ export default function LandingPage() {
               href="/login"
               className="hidden px-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
             >
-              Sign in
+              {t("signIn")}
             </Link>
             <Link href="/login">
               <Button size="sm" className="rounded-full">
-                Get started
+                {t("getStarted")}
               </Button>
             </Link>
           </div>
@@ -270,17 +204,16 @@ export default function LandingPage() {
               className="enter font-display text-[2.5rem] leading-[0.98] text-balance sm:text-[2.75rem] lg:text-5xl xl:text-[3.75rem]"
               style={{ "--enter-step": 0 } as React.CSSProperties}
             >
-              Your bank texts you.
+              {t("headlineA")}
               <br />
-              Haser keeps the books.
+              {t("headlineB")}
             </h1>
 
             <p
               className="enter mt-6 max-w-[48ch] text-lg leading-relaxed text-muted-foreground"
               style={{ "--enter-step": 1 } as React.CSSProperties}
             >
-              Haser reads the transaction messages your bank already sends, and
-              turns them into spending you can see.
+              {t("subtext")}
             </p>
 
             <div
@@ -292,7 +225,7 @@ export default function LandingPage() {
                   size="lg"
                   className="group h-12 rounded-full px-7 text-base shadow-glow"
                 >
-                  Get started
+                  {t("getStarted")}
                   <ArrowRight
                     className="ms-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
                     aria-hidden
@@ -303,7 +236,7 @@ export default function LandingPage() {
                 href="#how"
                 className="text-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-accent-strong hover:underline"
               >
-                See how the setup works
+                {t("seeSetup")}
               </a>
             </div>
           </div>
@@ -312,8 +245,8 @@ export default function LandingPage() {
             className="enter space-y-4"
             style={{ "--enter-step": 3 } as React.CSSProperties}
           >
-            <SpendCard />
-            <IncomingMessage />
+            <SpendCard t={t} />
+            <IncomingMessage t={t} />
           </div>
         </div>
       </section>
@@ -323,15 +256,15 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-6 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:gap-12">
           <span className="inline-flex items-center gap-2.5">
             <Lock className="h-4 w-4 text-accent-strong" aria-hidden />
-            Encrypted in transit and at rest
+            {t("trustEncrypted")}
           </span>
           <span className="inline-flex items-center gap-2.5">
             <ShieldCheck className="h-4 w-4 text-accent-strong" aria-hidden />
-            Row-level security on every query
+            {t("trustRls")}
           </span>
           <span className="inline-flex items-center gap-2.5">
             <Check className="h-4 w-4 text-accent-strong" aria-hidden />
-            No bank login required
+            {t("trustNoLogin")}
           </span>
         </div>
       </section>
@@ -341,13 +274,13 @@ export default function LandingPage() {
       <section id="features" className="scroll-mt-20">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
           <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
-            What Haser actually does
+            {t("featuresTitle")}
           </h2>
 
           <div className="mt-12 grid gap-4 md:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, body }, i) => (
+            {FEATURES.map(({ id, icon: Icon }, i) => (
               <div
-                key={title}
+                key={id}
                 className={`reveal rounded-2xl border border-border bg-card p-6 shadow-soft ${
                   i === 0 ? "md:col-span-2 md:row-span-2 md:p-8" : ""
                 }`}
@@ -364,19 +297,19 @@ export default function LandingPage() {
                     i === 0 ? "text-2xl md:text-3xl" : "text-base"
                   }`}
                 >
-                  {title}
+                  {t(`${id}t`)}
                 </h3>
                 <p
                   className={`mt-2 leading-relaxed text-muted-foreground ${
                     i === 0 ? "max-w-sm text-base" : "text-sm"
                   }`}
                 >
-                  {body}
+                  {t(`${id}b`)}
                 </p>
 
                 {i === 0 && (
                   <div className="mt-8 hidden md:block">
-                    <IncomingMessage />
+                    <IncomingMessage t={t} />
                   </div>
                 )}
               </div>
@@ -389,12 +322,12 @@ export default function LandingPage() {
       <section id="how" className="scroll-mt-20 border-t border-border/60 bg-card/40">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
           <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
-            Setting it up
+            {t("setupTitle")}
           </h2>
 
           <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-            {STEPS.map(({ title, body }, i) => (
-              <li key={title} className="reveal relative">
+            {STEPS.map((id, i) => (
+              <li key={id} className="reveal relative">
                 <span
                   className="font-display tabular block text-5xl text-accent-strong"
                   aria-hidden
@@ -402,10 +335,10 @@ export default function LandingPage() {
                   {i + 1}
                 </span>
                 <h3 className="font-display mt-4 text-lg text-foreground">
-                  {title}
+                  {t(`${id}t`)}
                 </h3>
                 <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                  {body}
+                  {t(`${id}b`)}
                 </p>
               </li>
             ))}
@@ -417,24 +350,24 @@ export default function LandingPage() {
       <section id="upcoming" className="scroll-mt-20 border-t border-border/60">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
           <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
-            What is coming next
+            {t("roadmapTitle")}
           </h2>
 
           <ul className="mt-12 divide-y divide-border border-y border-border">
-            {ROADMAP.map(({ icon: Icon, title, body, status }) => (
+            {ROADMAP.map(({ id, icon: Icon }) => (
               <li
-                key={title}
+                key={id}
                 className="reveal flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:gap-6"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
                   <Icon className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-medium text-foreground">{title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+                  <h3 className="font-medium text-foreground">{t(`${id}t`)}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{t(`${id}b`)}</p>
                 </div>
                 <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
-                  {status}
+                  {t(`${id}s`)}
                 </span>
               </li>
             ))}
@@ -449,42 +382,42 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
           <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
-            What people tell us
+            {t("reviewsTitle")}
           </h2>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
             <figure className="reveal rounded-2xl border border-border bg-card p-8 shadow-soft">
               <blockquote className="font-display text-xl leading-snug text-card-foreground md:text-2xl">
-                &ldquo;{TESTIMONIALS[0].quote}&rdquo;
+                &ldquo;{t("t1q")}&rdquo;
               </blockquote>
               <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
-                  {TESTIMONIALS[0].name[0]}
+                  {t("t1n").charAt(0)}
                 </span>
                 <span className="text-sm">
                   <span className="font-medium text-foreground">
-                    {TESTIMONIALS[0].name}
+                    {t("t1n")}
                   </span>
                   <span className="block text-xs text-muted-foreground">
-                    {TESTIMONIALS[0].role}
+                    {t("t1r")}
                   </span>
                 </span>
               </figcaption>
             </figure>
 
             <div className="grid gap-6">
-              {TESTIMONIALS.slice(1).map(({ name, role, quote }) => (
+              {TESTIMONIALS.slice(1).map((id) => (
                 <figure
-                  key={name}
+                  key={id}
                   className="reveal rounded-2xl border border-border bg-card p-6 shadow-soft"
                 >
                   <blockquote className="text-sm leading-relaxed text-card-foreground">
-                    &ldquo;{quote}&rdquo;
+                    &ldquo;{t(`${id}q`)}&rdquo;
                   </blockquote>
                   <figcaption className="mt-4 text-sm">
-                    <span className="font-medium text-foreground">{name}</span>
+                    <span className="font-medium text-foreground">{t(`${id}n`)}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {role}
+                      {t(`${id}r`)}
                     </span>
                   </figcaption>
                 </figure>
@@ -507,10 +440,10 @@ export default function LandingPage() {
             />
             <div className="relative mx-auto max-w-xl">
               <h2 className="font-display text-4xl text-primary-foreground md:text-5xl">
-                See where your money goes
+                {t("ctaTitle")}
               </h2>
               <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-primary-foreground/80">
-                Free to use, about two minutes to set up, and no bank login.
+                {t("ctaSub")}
               </p>
               <div className="mt-8">
                 <Link href="/login">
@@ -519,7 +452,7 @@ export default function LandingPage() {
                     variant="secondary"
                     className="group h-12 rounded-full px-8 text-base"
                   >
-                    Get started
+                    {t("getStarted")}
                     <ArrowRight
                       className="ms-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
                       aria-hidden
@@ -545,13 +478,13 @@ export default function LandingPage() {
           </p>
           <div className="flex items-center gap-6 text-xs text-muted-foreground">
             <a href="#" className="transition-colors hover:text-foreground">
-              Privacy
+              {t("privacy")}
             </a>
             <a href="#" className="transition-colors hover:text-foreground">
-              Terms
+              {t("terms")}
             </a>
             <a href="#" className="transition-colors hover:text-foreground">
-              Contact
+              {t("contact")}
             </a>
           </div>
         </div>
