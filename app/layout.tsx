@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Fraunces, Cairo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SkinProvider } from "@/components/theme/skin-provider";
@@ -43,11 +43,15 @@ const cairo = Cairo({
   preload: false,
 });
 
-export const metadata: Metadata = {
-  title: "Haser",
-  description:
-    "Haser reads your bank's transaction messages and turns them into spending you can actually see.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // The product is named حصر in Arabic, so the tab title and the description
+  // follow the locale rather than being pinned to the Latin spelling.
+  const t = await getTranslations("common");
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+  };
+}
 
 // Dynamic so the browser chrome matches whichever skin is actually active.
 // A static themeColor would pin every skin to one palette's background.

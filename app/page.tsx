@@ -152,6 +152,7 @@ function IncomingMessage({ t }: { t: T }) {
 
 export default async function LandingPage() {
   const t = await getTranslations("landing");
+  const tc = await getTranslations("common");
   return (
     <div className="min-h-screen text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 chrome-blur">
@@ -160,7 +161,7 @@ export default async function LandingPage() {
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
               ح
             </span>
-            <span className="font-display text-lg">Haser</span>
+            <span className="font-display text-lg">{tc("brand")}</span>
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
@@ -473,7 +474,7 @@ export default async function LandingPage() {
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
               ح
             </span>
-            <span className="text-sm font-medium">Haser</span>
+            <span className="text-sm font-medium">{tc("brand")}</span>
           </div>
           <p className="text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} Haser

@@ -11,12 +11,13 @@ import { LanguageToggle } from "@/components/ui/language-toggle";
 import { SkinSelect } from "@/components/theme/skin-select";
 
 function Logo() {
+  const tc = useTranslations("common");
   return (
     <span className="flex items-center gap-2">
       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-bold">
         ح
       </span>
-      <span className="font-semibold text-foreground text-base tracking-tight">Haser</span>
+      <span className="font-semibold text-foreground text-base tracking-tight">{tc("brand")}</span>
     </span>
   );
 }

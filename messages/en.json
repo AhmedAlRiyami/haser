@@ -88,7 +88,10 @@
     "skip": "Skip for now",
     "next": "Next",
     "done": "Done",
-    "per": "per"
+    "per": "per",
+    "brand": "Haser",
+    "metaTitle": "Haser",
+    "metaDescription": "Haser reads your bank's transaction messages and turns them into spending you can actually see."
   },
   "onboarding": {
     "welcome": "Welcome to Haser",
