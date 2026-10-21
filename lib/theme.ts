@@ -76,12 +76,11 @@ export function skinSurface(skin: Skin): { light: string; dark: string } {
 }
 
 /**
- * Classic is the default on purpose: it is the palette that shipped before
- * the redesign, so an existing user who never opens Settings sees the colours
- * they already know. Switch this to "wise" to make the redesign the default
- * once the other pages have been checked.
+ * Glass is the default. Classic held the slot while the redesigned pages were
+ * being checked; now that they have been, the new look is what a fresh
+ * visitor gets, and Classic remains available for anyone who prefers it.
  */
-export const DEFAULT_SKIN: Skin = "classic";
+export const DEFAULT_SKIN: Skin = "glass";
 
 const SKIN_IDS: readonly string[] = SKINS.map((s) => s.id);
 

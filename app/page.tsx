@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SkinSelect } from "@/components/theme/skin-select";
+import { LanguageToggle } from "@/components/ui/language-toggle";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 
 /**
@@ -179,6 +180,7 @@ export default async function LandingPage() {
 
           <div className="flex shrink-0 items-center gap-2">
             <SkinSelect className="hidden sm:inline-flex" />
+            <LanguageToggle />
             <ThemeToggle />
             <Link
               href="/login"

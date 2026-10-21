@@ -137,7 +137,7 @@
       },
       "glass": {
         "name": "Glass",
-        "description": "Frosted translucent panels over a soft colour wash."
+        "description": "Frosted translucent panels over a soft colour wash. The default."
       },
       "ember": {
         "name": "Ember",
@@ -153,7 +153,7 @@
       },
       "classic": {
         "name": "Classic",
-        "description": "The original Haser look, serif headings and all. Currently the default."
+        "description": "The original Haser look, serif headings and all."
       },
       "contrast": {
         "name": "High contrast",

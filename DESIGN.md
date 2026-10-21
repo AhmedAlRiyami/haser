@@ -7,9 +7,10 @@ Haser has two independent appearance axes, both set on `<html>`:
 | Mode | `class="dark"` | `next-themes` | light, dark, system |
 | Skin | `data-skin="..."` | `SkinProvider` | wise, teal, linear, stripe, classic, contrast |
 
-The default skin is `classic`, set in `lib/theme.ts`. That is deliberate: a
-user who never opens Settings keeps the palette that shipped before the
-redesign. Change `DEFAULT_SKIN` to `wise` to make the new design the default.
+The default skin is `glass`, set in `lib/theme.ts`, and the default locale is
+Arabic, set in `i18n/request.ts`. Classic held the default while the
+redesigned pages were being checked and remains available to anyone who
+prefers it.
 
 Every skin defines the same token contract for **both** modes, so a skin is a
 stylesheet block rather than a code path. Six skins times two modes is twelve
