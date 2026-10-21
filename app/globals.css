@@ -83,6 +83,15 @@
      only, never to scrolling content, where a backdrop filter forces a
      continuous GPU repaint. The glass skin raises it. */
   --surface-blur: 16px;
+  --display-leading-scale: 1;
+}
+
+:root[lang="ar"] {
+  --display-leading-scale: 1.32;
+  /* Negative tracking is a Latin display convention. Arabic letters join, so
+     tightening pulls the joins into each other rather than tightening the
+     line. Set on the token so it outranks the per-skin values. */
+  --display-tracking: 0;
 }
 
 /* `--accent-strong` is the brand colour at a value safe to put ON a surface
@@ -922,7 +931,7 @@
     font-family: var(--display-family);
     font-weight: var(--display-weight);
     letter-spacing: var(--display-tracking);
-    line-height: var(--display-leading);
+    line-height: calc(var(--display-leading) * var(--display-leading-scale));
   }
 
   .gradient-brand {
