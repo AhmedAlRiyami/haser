@@ -300,6 +300,18 @@
     "apiKey": "مفتاح API",
     "shortcutsApp": "الاختصارات",
     "haserTransaction": "Haser Transaction",
-    "textBox": "النص"
+    "textBox": "النص",
+    "step1Title": "١. ثبّت الاختصار",
+    "copyKey": "انسخ <b>مفتاح API</b> {location}",
+    "keyAbove": "من الأعلى",
+    "keyPrevious": "من الخطوة السابقة",
+    "downloadTap": "نزّل الاختصار ثم اضغط <b>إضافة الاختصار</b>",
+    "getShortcut": "احصل على اختصار Haser Transaction",
+    "openApp": "افتح تطبيق <b>الاختصارات</b>. ستجد <b>Haser Transaction</b> في مكتبتك. افتحه.",
+    "findText": "ابحث عن مربع <b>النص</b> الذي يحتوي <c>API_key</c>. احذفه والصق مفتاحك مكانه",
+    "step2Title": "٢. أعدّ الأتمتة",
+    "step2Body": "أنشئ أتمتة تشغّل الاختصار كلما وصلت رسالة من البنك، لتُلتقط المعاملات دون فتح أي شيء. هذا الفيديو القصير يوضّح الإعداد كاملاً:",
+    "altLibrary": "اختصار Haser Transaction في مكتبة تطبيق الاختصارات",
+    "altApiKey": "إجراء النص داخل الاختصار حيث يوضع مفتاح API"
   }
 }

@@ -300,6 +300,18 @@
     "apiKey": "API key",
     "shortcutsApp": "Shortcuts",
     "haserTransaction": "Haser Transaction",
-    "textBox": "Text"
+    "textBox": "Text",
+    "step1Title": "1. Install the shortcut",
+    "copyKey": "Copy your <b>API key</b> {location}",
+    "keyAbove": "above",
+    "keyPrevious": "from the previous step",
+    "downloadTap": "Download the shortcut, then tap <b>Add Shortcut</b>",
+    "getShortcut": "Get the Haser Transaction shortcut",
+    "openApp": "Open the <b>Shortcuts</b> app. You'll find <b>Haser Transaction</b> in your library. Open it.",
+    "findText": "Find the <b>Text</b> box that says <c>API_key</c>. Delete it and paste your key there",
+    "step2Title": "2. Set up the Automation",
+    "step2Body": "Create an automation that runs the shortcut whenever a bank message arrives, so transactions are captured without opening anything. This short video shows the whole setup:",
+    "altLibrary": "The Haser Transaction shortcut in the Shortcuts app library",
+    "altApiKey": "The Text action inside the shortcut where the API key goes"
   }
 }
