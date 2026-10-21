@@ -240,38 +240,38 @@ export default function InboxPage() {
                 {/* Editable draft */}
                 <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5 sm:col-span-2">
-                    <Label>Merchant</Label>
+                    <Label>{t("merchantLabel")}</Label>
                     <Input value={d.merchant} onChange={(e) => patchDraft(item.id, { merchant: e.target.value })} placeholder={t("merchantPlaceholder")} />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Amount</Label>
+                    <Label>{t("amountLabel")}</Label>
                     <Input inputMode="decimal" value={d.amount} onChange={(e) => patchDraft(item.id, { amount: e.target.value })} placeholder={t("amountPlaceholder")} />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Type</Label>
+                    <Label>{t("typeLabel")}</Label>
                     <Select value={d.type} onValueChange={(v) => { if (v) patchDraft(item.id, { type: v as "debit" | "credit" }); }}>
                       <SelectTrigger><SelectValue>{d.type === "debit" ? "Debit" : "Credit"}</SelectValue></SelectTrigger>
                       <SelectContent className="bg-card border-border">
-                        <SelectItem value="debit">Debit</SelectItem>
-                        <SelectItem value="credit">Credit</SelectItem>
+                        <SelectItem value="debit">{t("debitLabel")}</SelectItem>
+                        <SelectItem value="credit">{t("creditLabel")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Account</Label>
+                    <Label>{t("accountLabel")}</Label>
                     <Input value={d.account} onChange={(e) => patchDraft(item.id, { account: e.target.value })} placeholder={t("accountPlaceholder")} />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Date</Label>
+                    <Label>{t("dateLabel")}</Label>
                     <Input type="date" value={d.date} onChange={(e) => patchDraft(item.id, { date: e.target.value })} />
                   </div>
 
                   <div className="space-y-1.5 sm:col-span-2">
-                    <Label>Category</Label>
+                    <Label>{t("categoryLabel")}</Label>
                     <Select value={d.category_id} onValueChange={(v) => { if (v) patchDraft(item.id, { category_id: v }); }}>
                       <SelectTrigger>
                         <SelectValue>

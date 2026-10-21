@@ -210,7 +210,7 @@ export default function TransactionsPage() {
             title="Show recurring only"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Recurring</span>
+            <span className="hidden sm:inline">{t("recurringLabel")}</span>
           </button>
         </div>
       </div>
@@ -230,7 +230,7 @@ export default function TransactionsPage() {
           </div>
         ) : transactions.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
-            <p className="text-sm">No transactions match your filters.</p>
+            <p className="text-sm">{t("noMatch")}</p>
             {(search || type !== "all" || categoryId !== "all") && (
               <button
                 className="text-accent-strong text-sm mt-2 hover:underline"
@@ -258,10 +258,10 @@ export default function TransactionsPage() {
             <table className="hidden sm:table w-full text-sm table-fixed">
               <thead>
                 <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wide">
-                  <th className="px-4 py-3 text-left font-medium w-full">Merchant</th>
-                  <th className="px-4 py-3 text-left font-medium w-32">Category</th>
-                  <th className="px-4 py-3 text-right font-medium w-32">Amount</th>
-                  <th className="px-4 py-3 text-right font-medium hidden md:table-cell w-24">Date</th>
+                  <th className="px-4 py-3 text-left font-medium w-full">{t("merchantCol")}</th>
+                  <th className="px-4 py-3 text-left font-medium w-32">{t("categoryCol")}</th>
+                  <th className="px-4 py-3 text-right font-medium w-32">{t("amountCol")}</th>
+                  <th className="px-4 py-3 text-right font-medium hidden md:table-cell w-24">{t("dateCol")}</th>
                   <th className="w-12" />
                 </tr>
               </thead>
@@ -321,7 +321,7 @@ export default function TransactionsPage() {
         <div className="flex items-center gap-3">
           {/* Page size selector */}
           <div className="flex items-center gap-1.5">
-            <span className="hidden sm:inline text-xs">Show</span>
+            <span className="hidden sm:inline text-xs">{t("show")}</span>
             <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
               <SelectTrigger className="h-7 w-16 text-xs bg-card border-border">
                 <SelectValue>{pageSize}</SelectValue>
@@ -354,7 +354,7 @@ export default function TransactionsPage() {
       <Dialog open={!!pendingChange} onOpenChange={(o) => { if (!o) setPendingChange(null); }}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Apply category</DialogTitle>
+            <DialogTitle>{t("applyCategory")}</DialogTitle>
             <DialogDescription>
               {pendingChange && (
                 <>

@@ -26,7 +26,8 @@
     "addManually": "Add manually",
     "perMonth": "/ mo",
     "timesDetected": "× detected · last ",
-    "noTransactionsThisMonth": "No transactions this month."
+    "noTransactionsThisMonth": "No transactions this month.",
+    "loadFailed": "Failed to load data."
   },
   "transactions": {
     "title": "Transactions",
@@ -41,7 +42,15 @@
     "allAccounts": "All accounts",
     "recurring": "Recurring",
     "export": "Export",
-    "add": "Add"
+    "add": "Add",
+    "merchantCol": "Merchant",
+    "amountCol": "Amount",
+    "categoryCol": "Category",
+    "dateCol": "Date",
+    "applyCategory": "Apply category",
+    "recurringLabel": "Recurring",
+    "show": "Show",
+    "noMatch": "No transactions match your filters."
   },
   "budgets": {
     "title": "Budgets",
@@ -58,7 +67,8 @@
     "removeFailed": "Could not remove the budget.",
     "deleteLabel": "Remove budget",
     "subtitle": "Monthly limits and long-term installments",
-    "categoriesLink": "Categories"
+    "categoriesLink": "Categories",
+    "installmentsTitle": "Installments"
   },
   "settings": {
     "title": "Settings",
@@ -97,7 +107,11 @@
     "budgetSub": "Optional. Add a monthly limit for one category. You'll get an alert when you're close.",
     "monthlyLimit": "Monthly limit",
     "finishSetup": "Finish setup",
-    "skipDashboard": "Skip, go to dashboard"
+    "skipDashboard": "Skip, go to dashboard",
+    "apiKeyLabel": "API key",
+    "categoryLabel": "Category",
+    "copyItNow": "Copy it now",
+    "pickCategory": "Pick a category"
   },
   "appearance": {
     "title": "Appearance",
@@ -167,7 +181,15 @@
     "added": "Transaction added",
     "discardFailed": "Couldn't discard",
     "cleared": "Inbox cleared",
-    "allCaughtUp": "You're all caught up. No messages to review."
+    "allCaughtUp": "You're all caught up. No messages to review.",
+    "merchantLabel": "Merchant",
+    "amountLabel": "Amount",
+    "typeLabel": "Type",
+    "categoryLabel": "Category",
+    "accountLabel": "Account",
+    "dateLabel": "Date",
+    "debitLabel": "Debit",
+    "creditLabel": "Credit"
   },
   "categories": {
     "title": "Categories",
@@ -200,7 +222,9 @@
     "amountPlaceholder": "e.g. 12000",
     "zeroPlaceholder": "0",
     "delete": "Delete",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "pageTitle": "Installments",
+    "pageSubtitle": "Track loans, financing, and payment plans. Transactions in a linked category count toward progress automatically."
   },
   "newTransaction": {
     "title": "Add transaction",

@@ -167,13 +167,13 @@ export default function OnboardingPage() {
               <h1 className="font-display text-2xl text-foreground">{t("apiKeyTitle")}</h1>
               <p className="text-sm text-muted-foreground">
                 This key connects your iPhone Shortcut to your Haser account.{" "}
-                <strong className="font-bold text-foreground">Copy it now</strong>. It won&apos;t be shown again.
+                <strong className="font-bold text-foreground">{t("copyItNow")}</strong>. It won&apos;t be shown again.
               </p>
             </div>
 
             {apiKey ? (
               <div className="space-y-3">
-                <Label className="text-xs text-muted-foreground">API key</Label>
+                <Label className="text-xs text-muted-foreground">{t("apiKeyLabel")}</Label>
                 <ApiKeyDisplay apiKey={apiKey} />
               </div>
             ) : (
@@ -238,10 +238,10 @@ export default function OnboardingPage() {
 
             <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-4">
               <div className="space-y-2">
-                <Label>Category</Label>
+                <Label>{t("categoryLabel")}</Label>
                 <Select value={budgetCategoryId} onValueChange={(v) => v && setBudgetCategoryId(v)}>
                   <SelectTrigger className="bg-background border-border">
-                    <SelectValue placeholder="Pick a category" />
+                    <SelectValue placeholder={t("pickCategory")} />
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">
                     {categories.map((c) => (

@@ -102,7 +102,7 @@ export default function DashboardPage() {
       {loading ? (
         <DashboardSkeleton />
       ) : !summary ? (
-        <p className="text-muted-foreground text-sm">Failed to load data.</p>
+        <p className="text-muted-foreground text-sm">{t("loadFailed")}</p>
       ) : summary.transactionCount === 0 ? (
         <EmptyState />
       ) : (

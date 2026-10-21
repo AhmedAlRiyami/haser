@@ -26,7 +26,8 @@
     "addManually": "إضافة يدوياً",
     "perMonth": "/ شهر",
     "timesDetected": "× مكتشفة · آخر ",
-    "noTransactionsThisMonth": "لا توجد معاملات هذا الشهر."
+    "noTransactionsThisMonth": "لا توجد معاملات هذا الشهر.",
+    "loadFailed": "تعذّر تحميل البيانات."
   },
   "transactions": {
     "title": "المعاملات",
@@ -41,7 +42,15 @@
     "allAccounts": "جميع الحسابات",
     "recurring": "متكررة",
     "export": "تصدير",
-    "add": "إضافة"
+    "add": "إضافة",
+    "merchantCol": "التاجر",
+    "amountCol": "المبلغ",
+    "categoryCol": "الفئة",
+    "dateCol": "التاريخ",
+    "applyCategory": "تطبيق الفئة",
+    "recurringLabel": "متكررة",
+    "show": "عرض",
+    "noMatch": "لا توجد معاملات تطابق عوامل التصفية."
   },
   "budgets": {
     "title": "الميزانيات",
@@ -58,7 +67,8 @@
     "removeFailed": "تعذّرت إزالة الميزانية.",
     "deleteLabel": "إزالة الميزانية",
     "subtitle": "حدود شهرية وأقساط طويلة الأجل",
-    "categoriesLink": "الفئات"
+    "categoriesLink": "الفئات",
+    "installmentsTitle": "الأقساط"
   },
   "settings": {
     "title": "الإعدادات",
@@ -97,7 +107,11 @@
     "budgetSub": "اختياري. أضف حداً شهرياً لفئة واحدة، وستتلقى تنبيهاً عند الاقتراب.",
     "monthlyLimit": "الحد الشهري",
     "finishSetup": "إنهاء الإعداد",
-    "skipDashboard": "تخطي، انتقل للرئيسية"
+    "skipDashboard": "تخطي، انتقل للرئيسية",
+    "apiKeyLabel": "مفتاح API",
+    "categoryLabel": "الفئة",
+    "copyItNow": "انسخه الآن",
+    "pickCategory": "اختر فئة"
   },
   "appearance": {
     "title": "المظهر",
@@ -167,7 +181,15 @@
     "added": "تمت إضافة المعاملة",
     "discardFailed": "تعذّر التجاهل",
     "cleared": "تم تفريغ الوارد",
-    "allCaughtUp": "لا جديد. لا توجد رسائل للمراجعة."
+    "allCaughtUp": "لا جديد. لا توجد رسائل للمراجعة.",
+    "merchantLabel": "التاجر",
+    "amountLabel": "المبلغ",
+    "typeLabel": "النوع",
+    "categoryLabel": "الفئة",
+    "accountLabel": "الحساب",
+    "dateLabel": "التاريخ",
+    "debitLabel": "مدين",
+    "creditLabel": "دائن"
   },
   "categories": {
     "title": "الفئات",
@@ -200,7 +222,9 @@
     "amountPlaceholder": "مثال: 12000",
     "zeroPlaceholder": "0",
     "delete": "حذف",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "pageTitle": "الأقساط",
+    "pageSubtitle": "تابع القروض والتمويل وخطط السداد. تُحتسب المعاملات في الفئة المرتبطة ضمن التقدّم تلقائياً."
   },
   "newTransaction": {
     "title": "إضافة معاملة",
