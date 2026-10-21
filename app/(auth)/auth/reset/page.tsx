@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function ResetPasswordPage() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const supabase = createClient();
 
@@ -52,8 +54,8 @@ export default function ResetPasswordPage() {
         <div className="flex justify-center mb-2">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground text-lg font-bold">ح</span>
         </div>
-        <CardTitle className="text-xl">Set a new password</CardTitle>
-        <CardDescription>Choose a strong password for your account</CardDescription>
+        <CardTitle className="text-xl">{t("setNewPassword")}</CardTitle>
+        <CardDescription>{t("strongPassword")}</CardDescription>
       </CardHeader>
       <CardContent>
         {!sessionChecked ? (
@@ -70,12 +72,12 @@ export default function ResetPasswordPage() {
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="password">New password</Label>
+              <Label htmlFor="password">{t("newPassword")}</Label>
               <div className="relative">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="At least 8 characters"
+                  placeholder={t("minChars")}
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -95,11 +97,11 @@ export default function ResetPasswordPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirm">Confirm password</Label>
+              <Label htmlFor="confirm">{t("confirmPassword")}</Label>
               <Input
                 id="confirm"
                 type={showPassword ? "text" : "password"}
-                placeholder="Repeat your password"
+                placeholder={t("repeatPassword")}
                 autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}

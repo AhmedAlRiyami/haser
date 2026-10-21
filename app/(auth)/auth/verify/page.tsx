@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase";
@@ -9,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 function VerifyForm() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const params = useSearchParams();
   const phone = params.get("phone") ?? "";
@@ -42,7 +45,7 @@ function VerifyForm() {
   return (
     <form onSubmit={handleVerify} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="otp">Verification code</Label>
+        <Label htmlFor="otp">{t("verificationCode")}</Label>
         <Input
           id="otp"
           value={otp}
@@ -65,11 +68,12 @@ function VerifyForm() {
 }
 
 export default function VerifyPage() {
+  const t = useTranslations("auth");
   return (
     <Card className="w-full max-w-md border-border bg-card">
       <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-xl">Check your phone</CardTitle>
-        <CardDescription>Enter the 6-digit code we sent you</CardDescription>
+        <CardTitle className="text-xl">{t("checkPhone")}</CardTitle>
+        <CardDescription>{t("enterCode")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Suspense fallback={<div className="h-32" />}>

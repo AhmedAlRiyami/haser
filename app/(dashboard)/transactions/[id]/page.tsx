@@ -12,9 +12,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ArrowLeft, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 export default function TransactionDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = useTranslations("transactionDetail");
   const { id } = use(params);
   const router = useRouter();
   const [tx, setTx] = useState<Transaction | null>(null);
@@ -101,7 +103,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
     );
   }
 
-  if (!tx) return <div className="p-8 text-muted-foreground">Transaction not found.</div>;
+  if (!tx) return <div className="p-8 text-muted-foreground">{t("notFound")}</div>;
   const amount = fmt(Number(tx.amount), { decimals: 3 });
   const isCredit = tx.type === "credit";
 
@@ -136,7 +138,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label htmlFor="amount">Amount</Label>
+            <Label htmlFor="amount">{t("amount")}</Label>
             <Input
               id="amount"
               type="number"
@@ -152,7 +154,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
             )}
           </div>
           <div className="space-y-2">
-            <Label>Type</Label>
+            <Label>{t("type")}</Label>
             <Select value={txType} onValueChange={(v) => { if (v === "debit" || v === "credit") setTxType(v); }}>
               <SelectTrigger className="bg-card border-border">
                 <SelectValue />
@@ -166,17 +168,17 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="space-y-2">
-          <Label>Category</Label>
+          <Label>{t("category")}</Label>
           <Select value={categoryId ?? "none"} onValueChange={(v) => setCategoryId(v === "none" ? null : v)}>
             <SelectTrigger className="bg-card border-border">
-              <SelectValue placeholder="Select category">
+              <SelectValue placeholder={t("categoryPlaceholder")}>
                 {categoryId
                   ? <CategoryBadge category={categories.find((c) => c.id === categoryId)} />
                   : "Uncategorized"}
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
-              <SelectItem value="none">Uncategorized</SelectItem>
+              <SelectItem value="none">{t("uncategorized")}</SelectItem>
               {categories.map((c) => (
                 <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
               ))}
@@ -185,12 +187,12 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="note">Note</Label>
+          <Label htmlFor="note">{t("note")}</Label>
           <textarea
             id="note"
             className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
             rows={3}
-            placeholder="Add a note…"
+            placeholder={t("notePlaceholder")}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
@@ -217,7 +219,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button variant="ghost">Cancel</Button>
+                <Button variant="ghost">{t("cancel")}</Button>
                 <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
                   {deleting ? "Deleting…" : "Delete"}
                 </Button>
@@ -231,7 +233,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
       <Dialog open={showScopeDialog} onOpenChange={(open) => { if (!open) setShowScopeDialog(false); }}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Apply category</DialogTitle>
+            <DialogTitle>{t("applyCategory")}</DialogTitle>
             <DialogDescription>
               Change to{" "}
               <span className="font-medium text-foreground">

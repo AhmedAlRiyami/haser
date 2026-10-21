@@ -11,9 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/lib/supabase";
 import { toast } from "sonner";
 import { RefreshCw, Smartphone } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { CURRENCIES } from "@/lib/currency";
 
 export default function ApiKeyPage() {
+  const t = useTranslations("apiKey");
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [currency, setCurrency] = useState("OMR");
@@ -40,9 +42,9 @@ export default function ApiKeyPage() {
     });
     if (res.ok) {
       setCurrency(value);
-      toast.success("Currency updated.");
+      toast.success(t("currencyUpdated"));
     } else {
-      toast.error("Failed to update currency.");
+      toast.error(t("currencyFailed"));
     }
     setSavingCurrency(false);
   }
@@ -53,9 +55,9 @@ export default function ApiKeyPage() {
     if (res.ok) {
       const { api_key } = await res.json();
       setApiKey(api_key);
-      toast.success("New API key generated. Update your iPhone Shortcut.");
+      toast.success(t("keyGenerated"));
     } else {
-      toast.error("Failed to regenerate key. Try again.");
+      toast.error(t("keyFailed"));
     }
     setRegenerating(false);
     setDialogOpen(false);
@@ -64,17 +66,17 @@ export default function ApiKeyPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl text-foreground">API key</h1>
+        <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Used by your iPhone Shortcut to post transactions automatically
+          {t("subtitle")}
         </p>
       </div>
 
       {/* Currency */}
       <Card className="bg-card border-border">
         <CardHeader>
-          <CardTitle className="text-base">Currency</CardTitle>
-          <CardDescription>Used for all amounts across the dashboard</CardDescription>
+          <CardTitle className="text-base">{t("currency")}</CardTitle>
+          <CardDescription>{t("currencySub")}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -98,8 +100,8 @@ export default function ApiKeyPage() {
 
       <Card className="bg-card border-border">
         <CardHeader>
-          <CardTitle className="text-base">Your API key</CardTitle>
-          <CardDescription>Anyone with this key can post transactions to your account, so keep it secret</CardDescription>
+          <CardTitle className="text-base">{t("yourKey")}</CardTitle>
+          <CardDescription>{t("keySecret")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {loading ? (
@@ -112,7 +114,7 @@ export default function ApiKeyPage() {
                 hsr_{"•".repeat(48)}
               </p>
               <p className="text-xs text-muted-foreground mt-1.5">
-                The key is hidden for security. Regenerate below to reveal a new one.
+                {t("keyHidden")}
               </p>
             </div>
           )}
@@ -123,19 +125,19 @@ export default function ApiKeyPage() {
                 <Button variant="outline" size="sm" className="border-border text-muted-foreground hover:text-foreground" />
               }
             >
-              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Regenerate key
+              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> {t("regenerate")}
             </DialogTrigger>
             <DialogContent className="bg-card border-border">
               <DialogHeader>
-                <DialogTitle>Regenerate API key?</DialogTitle>
+                <DialogTitle>{t("regenerateTitle")}</DialogTitle>
                 <DialogDescription>
                   Your current key will be <strong>immediately invalidated</strong>. Your iPhone Shortcut will stop working until you update it with the new key.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button variant="ghost" onClick={() => setDialogOpen(false)}>Cancel</Button>
+                <Button variant="ghost" onClick={() => setDialogOpen(false)}>{t("cancel")}</Button>
                 <Button variant="destructive" onClick={regenerate} disabled={regenerating}>
-                  {regenerating ? "Regenerating…" : "Yes, regenerate"}
+                  {regenerating ? t("regenerating") : t("regenerateConfirm")}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -147,10 +149,10 @@ export default function ApiKeyPage() {
       <Card className="bg-card border-border">
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Smartphone className="h-4 w-4 text-accent-strong" /> iPhone Shortcut setup
+            <Smartphone className="h-4 w-4 text-accent-strong" /> {t("shortcutSetup")}
           </CardTitle>
           <CardDescription>
-            Two steps: install the shortcut with your API key, then add an automation so bank messages are sent to Haser automatically
+            {t("shortcutSetupSub")}
           </CardDescription>
         </CardHeader>
         <CardContent>

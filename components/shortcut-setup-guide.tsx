@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 /**
  * The iPhone Shortcut setup instructions — install the shortcut with the API
@@ -15,6 +16,7 @@ export function ShortcutSetupGuide({
   /** Where the reader finds their API key relative to this guide. */
   keyLocation?: "above" | "previous-step";
 }) {
+  const t = useTranslations("shortcut");
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // Auto-play the setup video (muted) when it scrolls into view; pause when
@@ -44,7 +46,7 @@ export function ShortcutSetupGuide({
             {keyLocation === "above" ? "above" : "from the previous step"}
           </li>
           <li>
-            Download the shortcut, then tap <strong className="text-foreground">Add Shortcut</strong>
+            Download the shortcut, then tap <strong className="text-foreground">{t("addShortcut")}</strong>
             <div className="mt-2">
               <a
                 href="https://www.icloud.com/shortcuts/fc71ab6de0a94696a67201d5a2c1170c"
@@ -75,7 +77,7 @@ export function ShortcutSetupGuide({
               height={2622}
               className="rounded-xl border border-border w-full h-auto"
             />
-            <figcaption className="text-xs text-center">The shortcut in your library</figcaption>
+            <figcaption className="text-xs text-center">{t("shortcutInLibrary")}</figcaption>
           </figure>
           <figure className="space-y-1.5">
             <Image
@@ -85,7 +87,7 @@ export function ShortcutSetupGuide({
               height={2622}
               className="rounded-xl border border-border w-full h-auto"
             />
-            <figcaption className="text-xs text-center">Paste your key in the Text box</figcaption>
+            <figcaption className="text-xs text-center">{t("pasteKey")}</figcaption>
           </figure>
         </div>
       </div>

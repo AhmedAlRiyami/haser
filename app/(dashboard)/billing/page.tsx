@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check, Zap, Lock, Crown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 type BillingData = {
@@ -64,6 +65,7 @@ function UsageBar({ count, limit, label }: { count: number; limit: number | null
 }
 
 export default function BillingPage() {
+  const t = useTranslations("billing");
   const [data, setData] = useState<BillingData | null>(null);
   const [loading, setLoading] = useState(true);
   const [upgrading, setUpgrading] = useState(false);
@@ -81,7 +83,7 @@ export default function BillingPage() {
 
   useEffect(() => {
     if (searchParams.get("success") === "1") {
-      toast.success("Welcome to Pro! Your plan has been activated.");
+      toast.success(t("welcomePro"));
     }
   }, [searchParams]);
 
@@ -114,8 +116,8 @@ export default function BillingPage() {
   return (
     <div className="p-4 md:p-8 max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="font-display text-2xl text-foreground">Billing</h1>
-        <p className="text-sm text-muted-foreground mt-1">Manage your plan and track usage</p>
+        <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
       </div>
 
       {loading ? (
@@ -124,7 +126,7 @@ export default function BillingPage() {
           <Skeleton className="h-24 rounded-2xl bg-muted" />
         </div>
       ) : !data ? (
-        <p className="text-muted-foreground text-sm">Failed to load billing data.</p>
+        <p className="text-muted-foreground text-sm">{t("loadFailed")}</p>
       ) : (
         <>
           {/* Current plan card */}
@@ -204,7 +206,7 @@ export default function BillingPage() {
           {/* Upgrade nudge for free users */}
           {!isPro && (
             <div className="rounded-2xl border border-dashed border-primary/30 bg-primary/5 p-5 space-y-3">
-              <p className="text-sm font-medium text-foreground">Unlock the full Haser experience</p>
+              <p className="text-sm font-medium text-foreground">{t("unlock")}</p>
               <ul className="space-y-1">
                 {PRO_FEATURES.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-xs text-muted-foreground">

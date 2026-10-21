@@ -3,6 +3,7 @@
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ function GoogleIcon() {
 }
 
 function LoginForm() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next") ?? "/dashboard";
@@ -135,11 +137,11 @@ function LoginForm() {
   }
 
   const heading: Record<Step, { title: string; description: string }> = {
-    email: { title: "Welcome to Haser", description: "Sign in or create an account" },
-    signin: { title: "Welcome back", description: "Enter your password to sign in" },
-    signup: { title: "Create your account", description: "Choose a password to get started" },
-    "reset-sent": { title: "Check your email", description: "We sent you a password reset link" },
-    "confirm-sent": { title: "Check your email", description: "One last step to activate your account" },
+    email: { title: t("emailTitle"), description: t("emailDesc") },
+    signin: { title: t("signinTitle"), description: t("signinDesc") },
+    signup: { title: t("signupTitle"), description: t("signupDesc") },
+    "reset-sent": { title: t("resetSentTitle"), description: t("resetSentDesc") },
+    "confirm-sent": { title: t("confirmSentTitle"), description: t("confirmSentDesc") },
   };
 
   const emailChip = (
@@ -194,12 +196,12 @@ function LoginForm() {
         {step === "email" && (
           <form onSubmit={handleContinue} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("email")}</Label>
               <Input
                 id="email"
                 name="email"
                 type="email"
-                placeholder="Enter your email"
+                placeholder={t("emailPlaceholder")}
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -214,13 +216,13 @@ function LoginForm() {
 
             <div className="flex items-center gap-3 py-1">
               <div className="h-px flex-1 bg-border" />
-              <span className="text-xs text-muted-foreground">or</span>
+              <span className="text-xs text-muted-foreground">{t("or")}</span>
               <div className="h-px flex-1 bg-border" />
             </div>
 
             <Button type="button" variant="outline" className="w-full border-border" onClick={handleGoogle} disabled={loading}>
               <GoogleIcon />
-              Continue with Google
+              {t("continueGoogle")}
             </Button>
           </form>
         )}
@@ -229,7 +231,7 @@ function LoginForm() {
           <form onSubmit={handleSignIn} className="space-y-4">
             {emailChip}
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("password")}</Label>
               {passwordInput("current-password", "Enter your password")}
               <button
                 type="button"
@@ -251,7 +253,7 @@ function LoginForm() {
           <form onSubmit={handleSignUp} className="space-y-4">
             {emailChip}
             <div className="space-y-2">
-              <Label htmlFor="password">Create a password</Label>
+              <Label htmlFor="password">{t("createPassword")}</Label>
               {passwordInput("new-password", "At least 8 characters")}
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
