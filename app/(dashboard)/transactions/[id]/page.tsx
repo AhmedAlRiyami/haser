@@ -220,15 +220,15 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
             </DialogTrigger>
             <DialogContent className="bg-card border-border">
               <DialogHeader>
-                <DialogTitle>Delete transaction?</DialogTitle>
+                <DialogTitle>{t("deleteTitle")}</DialogTitle>
                 <DialogDescription>
-                  This will permanently remove <strong>{tx.merchant}</strong> ({amount}) from your records.
+                  {t("deleteDesc", { merchant: tx.merchant, amount })}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <Button variant="ghost">{t("cancel")}</Button>
                 <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
-                  {deleting ? "Deleting…" : "Delete"}
+                  {deleting ? t("deleting") : t("delete")}
                 </Button>
               </DialogFooter>
             </DialogContent>

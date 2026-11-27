@@ -185,7 +185,7 @@ export default function InboxPage() {
       <div>
         <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Bank messages waiting to be confirmed. Nothing is added to your transactions until you approve it.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -205,7 +205,7 @@ export default function InboxPage() {
           {/* Bulk actions */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm text-muted-foreground">
-              {items.length} pending · {readyCount} ready to approve
+              {t("pendingSummary", { pending: items.length, ready: readyCount })}
             </span>
             <div className="flex gap-2">
               <Button
@@ -215,7 +215,7 @@ export default function InboxPage() {
                 onClick={approveAllReady}
               >
                 <CheckCheck className="h-4 w-4 mr-1" />
-                {bulk === "approve" ? "Approving…" : `Approve all ready (${readyCount})`}
+                {bulk === "approve" ? t("approving") : t("approveAllReady", { count: readyCount })}
               </Button>
               <Button
                 size="sm"
@@ -225,7 +225,7 @@ export default function InboxPage() {
                 onClick={discardAll}
               >
                 <Trash2 className="h-4 w-4 mr-1" />
-                {bulk === "discard" ? "Discarding…" : "Discard all"}
+                {bulk === "discard" ? t("discarding") : t("discardAll")}
               </Button>
             </div>
           </div>
@@ -244,7 +244,7 @@ export default function InboxPage() {
                     {item.missing_fields.length > 0 && (
                       <span className="inline-flex items-center gap-1 text-xs text-warning">
                         <AlertCircle className="h-3.5 w-3.5" />
-                        Check: {item.missing_fields.join(", ")}
+                        {t("checkFields", { fields: item.missing_fields.join(", ") })}
                       </span>
                     )}
                   </div>
@@ -278,7 +278,7 @@ export default function InboxPage() {
                   <div className="space-y-1.5">
                     <Label>{t("typeLabel")}</Label>
                     <Select value={d.type} onValueChange={(v) => { if (v) patchDraft(item.id, { type: v as "debit" | "credit" }); }}>
-                      <SelectTrigger><SelectValue>{d.type === "debit" ? "Debit" : "Credit"}</SelectValue></SelectTrigger>
+                      <SelectTrigger><SelectValue>{d.type === "debit" ? t("debitLabel") : t("creditLabel")}</SelectValue></SelectTrigger>
                       <SelectContent className="bg-card border-border">
                         <SelectItem value="debit">{t("debitLabel")}</SelectItem>
                         <SelectItem value="credit">{t("creditLabel")}</SelectItem>
@@ -301,14 +301,14 @@ export default function InboxPage() {
                     <Select value={d.category_id} onValueChange={(v) => { if (v) patchDraft(item.id, { category_id: v }); }}>
                       <SelectTrigger>
                         <SelectValue>
-                          {d.category_id === "none" ? "📦 Uncategorized" : (() => {
+                          {d.category_id === "none" ? `📦 ${t("uncategorized")}` : (() => {
                             const c = categories.find((c) => c.id === d.category_id);
-                            return c ? `${c.icon} ${c.name}` : "Select…";
+                            return c ? `${c.icon} ${c.name}` : t("selectPlaceholder");
                           })()}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="bg-card border-border">
-                        <SelectItem value="none">📦 Uncategorized</SelectItem>
+                        <SelectItem value="none">📦 {t("uncategorized")}</SelectItem>
                         {categories.map((c) => (
                           <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
                         ))}
@@ -324,11 +324,12 @@ export default function InboxPage() {
                     disabled={busy === item.id || bulk !== null}
                     onClick={() => approve(item)}
                   >
-                    <Check className="h-4 w-4 mr-1" /> Approve
+                    <Check className="h-4 w-4 mr-1" /> {t("approveLabel")}
                   </Button>
                   <Button
                     variant="outline"
                     className="border-border"
+                    aria-label={t("discardLabel")}
                     disabled={busy === item.id || bulk !== null}
                     onClick={() => discard(item.id)}
                   >

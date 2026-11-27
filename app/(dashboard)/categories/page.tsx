@@ -250,9 +250,9 @@ export default function CategoriesPage() {
           </DialogHeader>
 
           <div className="rounded-xl border border-warning/30 bg-warning/5 p-3 text-sm text-muted-foreground space-y-1">
-            <p className="font-medium text-foreground">What will happen:</p>
+            <p className="font-medium text-foreground">{t("whatWillHappen")}</p>
             <ul className="list-disc list-inside space-y-0.5 text-xs">
-              <li>All transactions linked to this category will be moved to <span className="font-medium text-foreground">📦 Other</span></li>
+              <li>{t("deleteMoveWarning")} <span className="font-medium text-foreground">📦 {t("otherCategory")}</span></li>
               <li>{t("deleteBudgetWarning")}</li>
               <li>{t("deleteRulesWarning")}</li>
             </ul>

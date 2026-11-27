@@ -193,7 +193,18 @@
     "dateLabel": "التاريخ",
     "debitLabel": "مدين",
     "creditLabel": "دائن",
-    "currencyLabel": "العملة"
+    "currencyLabel": "العملة",
+    "subtitle": "رسائل البنك في انتظار التأكيد. لا شيء يُضاف إلى معاملاتك قبل موافقتك.",
+    "pendingSummary": "{pending} في الانتظار · {ready} جاهزة للموافقة",
+    "approveAllReady": "وافق على الجاهزة ({count})",
+    "approving": "جارٍ الموافقة…",
+    "discardAll": "تجاهل الكل",
+    "discarding": "جارٍ التجاهل…",
+    "approveLabel": "موافقة",
+    "discardLabel": "تجاهل",
+    "uncategorized": "غير مصنّف",
+    "selectPlaceholder": "اختر…",
+    "checkFields": "تحقّق: {fields}"
   },
   "categories": {
     "title": "الفئات",
@@ -210,7 +221,10 @@
     "deleteBudgetWarning": "ستُزال أي ميزانية محدّدة لهذه الفئة",
     "deleteRulesWarning": "ستُلغى أي قواعد تاجر تستخدم هذه الفئة",
     "defaultLabel": "افتراضية",
-    "customLabel": "مخصّصة"
+    "customLabel": "مخصّصة",
+    "whatWillHappen": "ما سيحدث:",
+    "deleteMoveWarning": "ستُنقل كل المعاملات المرتبطة بهذه الفئة إلى",
+    "otherCategory": "أخرى"
   },
   "installments": {
     "active": "الأقساط النشطة",
@@ -287,7 +301,11 @@
     "cancel": "إلغاء",
     "notePlaceholder": "أضف ملاحظة…",
     "categoryPlaceholder": "اختر فئة",
-    "chargedAbroad": "خُصمت بعملة أجنبية، بدون تحويل"
+    "chargedAbroad": "خُصمت بعملة أجنبية، بدون تحويل",
+    "deleteTitle": "حذف المعاملة؟",
+    "deleteDesc": "سيُحذف {merchant} ({amount}) من سجلّك نهائياً.",
+    "deleting": "جارٍ الحذف…",
+    "delete": "حذف"
   },
   "apiKey": {
     "title": "مفتاح API",
@@ -342,7 +360,23 @@
     "repeatPassword": "أعد كتابة كلمة المرور",
     "checkPhone": "تحقّق من هاتفك",
     "verificationCode": "رمز التحقق",
-    "enterCode": "أدخل الرمز المكوّن من ٦ أرقام الذي أرسلناه إليك"
+    "enterCode": "أدخل الرمز المكوّن من ٦ أرقام الذي أرسلناه إليك",
+    "continueAction": "متابعة",
+    "checking": "جارٍ التحقق…",
+    "passwordPlaceholder": "أدخل كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "signIn": "تسجيل الدخول",
+    "signingIn": "جارٍ تسجيل الدخول…",
+    "createAccount": "إنشاء حساب",
+    "creatingAccount": "جارٍ إنشاء الحساب…",
+    "resetSentBody": "إن كان هناك حساب مرتبط بـ {email}، فرابط إعادة التعيين في الطريق إليك. الرابط ينتهي بعد مدة قصيرة.",
+    "confirmSentBody": "أرسلنا رابط تأكيد إلى {email}. اضغط عليه لتفعيل حسابك وتسجيل الدخول.",
+    "backToSignIn": "العودة لتسجيل الدخول",
+    "back": "رجوع",
+    "authFailed": "تعذّر تسجيل الدخول. قد يكون الرابط غير صالح أو منتهياً. حاول مرة أخرى.",
+    "genericError": "حدث خطأ ما. حاول مرة أخرى.",
+    "networkError": "خطأ في الشبكة. حاول مرة أخرى.",
+    "change": "تغيير"
   },
   "shortcut": {
     "addShortcut": "إضافة الاختصار",

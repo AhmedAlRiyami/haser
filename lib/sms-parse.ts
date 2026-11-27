@@ -128,8 +128,13 @@ export function detectCurrency(msg: string): string | null {
   return parseMoney(msg).currency;
 }
 
-/** Trim a raw capture down to a plausible merchant/payee, or null. */
-function cleanMerchant(raw: string): string | null {
+/**
+ * Trim a raw capture down to a plausible merchant/payee, or null.
+ *
+ * Shared with the template path (`applyTemplate`) so a learned format and a
+ * first-time message name the same shop the same way.
+ */
+export function cleanMerchant(raw: string): string | null {
   let m = raw.trim().replace(/\s{2,}/g, " ");
   m = m.split(/[.\n;،]/)[0];                           // sentence boundary
   // Stop at the next clause (incl. "from your a/c ..." in transfers and
@@ -137,8 +142,18 @@ function cleanMerchant(raw: string): string | null {
   m = m.split(/\s+(?:on|from|in\s+your|card|a\/c|acct|avl|bal|balance|ref|txn|using|dated|account)\b/i)[0];
   m = m.split(/(?:من|بطاقة|بتاريخ|رصيد|حساب)/)[0];
   m = m.split(/\s*\*{2,}/)[0];                          // masked card number
-  m = m.replace(/\s+\+?\d[\d\s]*\s+[A-Z]{2}\s*$/, "");  // terminal ref + country ("24241438 OM")
-  m = m.replace(/\s+\d[\d/.\-]*$/, "");                 // trailing number / date
+  // Trailing reference junk: a terminal or phone ref with any location codes
+  // after it ("24241438 OM", "+14152360599 CA USA"), or a bare ref or date.
+  // Only a run of 4+ digits goes — a shorter tail belongs to the name the bank
+  // truncated ("PRESS PO BOX 73 PC 100", "SPAR PO BOX 19, PC 100").
+  const dropRef = (tail: string) => (tail.replace(/\D/g, "").length >= 4 ? "" : tail);
+  m = m.replace(/\s+\+?\d[\d\s-]*(?:\s+[A-Z]{2,3}\b)*\s*$/, dropRef);
+  // A lone "+" is what's left when the template wildcarded the phone ref that
+  // followed it ("ANTHROPIC* CLAUDE SUB +14152360599" → "… SUB +"). Strip it
+  // before the trailing-number rule, which the "+" would otherwise shield
+  // ("BASE44 1270530785 +").
+  m = m.replace(/\s+\+$/, "");
+  m = m.replace(/\s+\d[\d/.\-]*$/, dropRef);            // bare ref / date
   m = m.replace(/[.،,;:<>«»\s]+$/, "").trim();          // incl. RTL-artifact angle brackets
   // POS merchants may lead with a terminal/site code ("062233-OMAN OIL-...");
   // drop the numeric prefix when real words follow.

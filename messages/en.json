@@ -193,7 +193,18 @@
     "dateLabel": "Date",
     "debitLabel": "Debit",
     "creditLabel": "Credit",
-    "currencyLabel": "Currency"
+    "currencyLabel": "Currency",
+    "subtitle": "Bank messages waiting to be confirmed. Nothing is added to your transactions until you approve it.",
+    "pendingSummary": "{pending} pending · {ready} ready to approve",
+    "approveAllReady": "Approve all ready ({count})",
+    "approving": "Approving…",
+    "discardAll": "Discard all",
+    "discarding": "Discarding…",
+    "approveLabel": "Approve",
+    "discardLabel": "Discard",
+    "uncategorized": "Uncategorized",
+    "selectPlaceholder": "Select…",
+    "checkFields": "Check: {fields}"
   },
   "categories": {
     "title": "Categories",
@@ -210,7 +221,10 @@
     "deleteBudgetWarning": "Any budget set for this category will be removed",
     "deleteRulesWarning": "Any merchant rules using this category will be cleared",
     "defaultLabel": "Default",
-    "customLabel": "Custom"
+    "customLabel": "Custom",
+    "whatWillHappen": "What will happen:",
+    "deleteMoveWarning": "All transactions linked to this category will be moved to",
+    "otherCategory": "Other"
   },
   "installments": {
     "active": "Active installments",
@@ -287,7 +301,11 @@
     "cancel": "Cancel",
     "notePlaceholder": "Add a note…",
     "categoryPlaceholder": "Select category",
-    "chargedAbroad": "Charged in a foreign currency, not converted"
+    "chargedAbroad": "Charged in a foreign currency, not converted",
+    "deleteTitle": "Delete transaction?",
+    "deleteDesc": "This will permanently remove {merchant} ({amount}) from your records.",
+    "deleting": "Deleting…",
+    "delete": "Delete"
   },
   "apiKey": {
     "title": "API key",
@@ -342,7 +360,23 @@
     "repeatPassword": "Repeat your password",
     "checkPhone": "Check your phone",
     "verificationCode": "Verification code",
-    "enterCode": "Enter the 6-digit code we sent you"
+    "enterCode": "Enter the 6-digit code we sent you",
+    "continueAction": "Continue",
+    "checking": "Checking…",
+    "passwordPlaceholder": "Enter your password",
+    "forgotPassword": "Forgot password?",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account…",
+    "resetSentBody": "If an account exists for {email}, a reset link is on its way. The link expires after a short time.",
+    "confirmSentBody": "We sent a confirmation link to {email}. Click it to activate your account and sign in.",
+    "backToSignIn": "Back to sign in",
+    "back": "Back",
+    "authFailed": "Authentication failed. Your link may be invalid or expired. Please try again.",
+    "genericError": "Something went wrong. Please try again.",
+    "networkError": "Network error. Please try again.",
+    "change": "Change"
   },
   "shortcut": {
     "addShortcut": "Add Shortcut",

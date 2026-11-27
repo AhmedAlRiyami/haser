@@ -37,7 +37,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(
     params.get("error") === "auth"
-      ? "Authentication failed. Your link may be invalid or expired. Please try again."
+      ? t("authFailed")
       : null
   );
 
@@ -60,13 +60,13 @@ function LoginForm() {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        setError(body?.error ?? "Something went wrong. Please try again.");
+        setError(body?.error ?? t("genericError"));
         return;
       }
       const { exists } = await res.json();
       setStep(exists ? "signin" : "signup");
     } catch {
-      setError("Network error. Please try again.");
+      setError(t("networkError"));
     } finally {
       setLoading(false);
     }
@@ -152,7 +152,7 @@ function LoginForm() {
         onClick={backToEmail}
         className="ml-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-accent-strong shrink-0"
       >
-        <Pencil className="h-3 w-3" /> Change
+        <Pencil className="h-3 w-3" /> {t("change")}
       </button>
     </div>
   );
@@ -211,7 +211,7 @@ function LoginForm() {
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
-              {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Checking…</> : "Continue"}
+              {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("checking")}</> : t("continueAction")}
             </Button>
 
             <div className="flex items-center gap-3 py-1">
@@ -232,19 +232,19 @@ function LoginForm() {
             {emailChip}
             <div className="space-y-2">
               <Label htmlFor="password">{t("password")}</Label>
-              {passwordInput("current-password", "Enter your password")}
+              {passwordInput("current-password", t("passwordPlaceholder"))}
               <button
                 type="button"
                 onClick={handleForgotPassword}
                 disabled={loading}
                 className="text-xs text-muted-foreground hover:text-accent-strong"
               >
-                Forgot password?
+                {t("forgotPassword")}
               </button>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
-              {loading ? "Signing in…" : "Sign in"}
+              {loading ? t("signingIn") : t("signIn")}
             </Button>
           </form>
         )}
@@ -254,11 +254,11 @@ function LoginForm() {
             {emailChip}
             <div className="space-y-2">
               <Label htmlFor="password">{t("createPassword")}</Label>
-              {passwordInput("new-password", "At least 8 characters")}
+              {passwordInput("new-password", t("minChars"))}
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
-              {loading ? "Creating account…" : "Create account"}
+              {loading ? t("creatingAccount") : t("createAccount")}
             </Button>
           </form>
         )}
@@ -266,11 +266,10 @@ function LoginForm() {
         {step === "reset-sent" && (
           <div className="space-y-4 text-center">
             <p className="text-sm text-muted-foreground">
-              If an account exists for <span className="text-foreground">{email}</span>, a reset link is on its way.
-              The link expires after a short time.
+              {t("resetSentBody", { email })}
             </p>
             <Button variant="outline" className="w-full border-border" onClick={backToEmail}>
-              Back to sign in
+              {t("backToSignIn")}
             </Button>
           </div>
         )}
@@ -278,11 +277,10 @@ function LoginForm() {
         {step === "confirm-sent" && (
           <div className="space-y-4 text-center">
             <p className="text-sm text-muted-foreground">
-              We sent a confirmation link to <span className="text-foreground">{email}</span>.
-              Click it to activate your account and sign in.
+              {t("confirmSentBody", { email })}
             </p>
             <Button variant="outline" className="w-full border-border" onClick={backToEmail}>
-              Back
+              {t("back")}
             </Button>
           </div>
         )}
