@@ -76,7 +76,7 @@ export default function DashboardPage() {
   }
 
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
-  const { fmt, currency } = useCurrency();
+  const { fmt, fmtTx, currency } = useCurrency();
   const t = useTranslations("dashboard");
   const locale = useLocale();
 
@@ -230,7 +230,7 @@ export default function DashboardPage() {
                     </div>
                     <span className={`font-mono text-sm font-medium ${tx.type === "credit" ? "text-success" : "text-foreground"}`}>
                       {tx.type === "credit" ? "+" : "-"}
-                      {fmt(Number(tx.amount), { decimals: 3 })}
+                      {fmtTx(Number(tx.amount), tx.currency)}
                     </span>
                   </Link>
                 ))}

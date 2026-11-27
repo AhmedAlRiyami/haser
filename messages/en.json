@@ -192,7 +192,8 @@
     "accountLabel": "Account",
     "dateLabel": "Date",
     "debitLabel": "Debit",
-    "creditLabel": "Credit"
+    "creditLabel": "Credit",
+    "currencyLabel": "Currency"
   },
   "categories": {
     "title": "Categories",
@@ -238,7 +239,29 @@
     "amountPlaceholder": "0.00",
     "notePlaceholder": "Optional note…",
     "merchantPlaceholder": "e.g. Starbucks",
-    "accountPlaceholder": "e.g. 1234"
+    "accountPlaceholder": "e.g. 1234",
+    "back": "Back",
+    "merchant": "Merchant",
+    "amount": "Amount",
+    "date": "Date",
+    "currency": "Currency",
+    "account": "Account (last 4 digits)",
+    "debitOption": "Debit (expense)",
+    "creditOption": "Credit (income)",
+    "save": "Save transaction",
+    "saving": "Saving…",
+    "saveFailed": "Couldn't save.",
+    "pasteTitle": "Paste a bank message",
+    "pasteHint": "Paste the message and we'll fill the fields for you. Check them before saving.",
+    "pastePlaceholder": "Paste the bank's message here, exactly as you received it…",
+    "pasteAction": "Extract details",
+    "pasteWorking": "Reading…",
+    "pasteClear": "Clear",
+    "pasteEmpty": "Paste the message first.",
+    "pasteFailed": "Couldn't read that message.",
+    "pasteNothing": "Nothing could be read from that message. Fill the fields in by hand.",
+    "pasteFilled": "Fields filled in. Check them before saving.",
+    "pasteMissing": "Not recognised: {fields}"
   },
   "export": {
     "title": "Export",
@@ -263,7 +286,8 @@
     "applyCategory": "Apply category",
     "cancel": "Cancel",
     "notePlaceholder": "Add a note…",
-    "categoryPlaceholder": "Select category"
+    "categoryPlaceholder": "Select category",
+    "chargedAbroad": "Charged in a foreign currency, not converted"
   },
   "apiKey": {
     "title": "API key",

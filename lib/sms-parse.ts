@@ -12,6 +12,8 @@ import { dayAtCurrentTime } from "@/lib/transaction-date";
 export type ParsedSms = {
   account: string | null;
   amount: number | null;
+  /** ISO code of the currency the amount was quoted in, null when unstated. */
+  currency: string | null;
   merchant: string | null;
   type: TxType | null;
   transactionDate: string | null; // ISO string
@@ -19,10 +21,24 @@ export type ParsedSms = {
   confidence: "high" | "low";
 };
 
-// Currency tokens that commonly sit next to the amount in Gulf bank SMS.
-const CURRENCY_TOKENS = [
-  "omr", "sar", "aed", "kwd", "bhd", "qar", "usd", "eur",
-  "ر.ع", "ر.س", "د.إ", "ريال", "درهم", "دينار",
+/**
+ * Currency tokens that commonly sit next to the amount in Gulf bank SMS,
+ * mapped to the ISO code they stand for. A card can be charged in a foreign
+ * currency ("used for USD 89.00 at ANTHROPIC"), so the token next to the
+ * amount is the only thing that says what the figure means — reading it as
+ * the account's own currency turns $89 into OMR 89.
+ *
+ * Bare Arabic unit words are deliberately mapped to null: "ريال" alone could
+ * be Omani, Saudi or Qatari, and guessing wrong is worse than falling back to
+ * the user's own currency. Only the unambiguous abbreviations resolve.
+ */
+const CURRENCY_TOKENS: ReadonlyArray<readonly [token: string, code: string | null]> = [
+  ["omr", "OMR"], ["sar", "SAR"], ["aed", "AED"], ["kwd", "KWD"],
+  ["bhd", "BHD"], ["qar", "QAR"], ["usd", "USD"], ["eur", "EUR"],
+  ["gbp", "GBP"], ["jod", "JOD"],
+  ["ر.ع", "OMR"], ["ر.س", "SAR"], ["د.إ", "AED"], ["د.ك", "KWD"],
+  ["د.ب", "BHD"], ["ر.ق", "QAR"], ["$", "USD"], ["€", "EUR"], ["£", "GBP"],
+  ["ريال", null], ["درهم", null], ["دينار", null], ["دولار", "USD"],
 ];
 
 // A money number: 1,234.567 / 1234.56 / 50 / .800 (sub-unit amounts may drop
@@ -54,15 +70,24 @@ function parseAccount(msg: string): string | null {
   return null;
 }
 
-/** Pick the amount: prefer a number adjacent to a currency token. */
-function parseAmount(msg: string): number | null {
+export type ParsedMoney = { amount: number | null; currency: string | null };
+
+/**
+ * Pick the amount, and the currency it was quoted in. Prefer a number adjacent
+ * to a currency token — that pairing is what tells OMR 7.921 apart from
+ * USD 89.00 on the same card. The amount still resolves without a token; the
+ * currency is then null and the caller falls back to the user's own.
+ */
+function parseMoney(msg: string): ParsedMoney {
   const lower = msg.toLowerCase();
 
   // 1. number immediately before/after a currency token. Take the EARLIEST
   //    such pair in the message: the transaction amount leads, the closing
   //    balance trails ("خصم 1.000 OMR ... رصيدك الحالي هو OMR 173.606").
-  let best: { index: number; value: number } | null = null;
-  for (const tok of CURRENCY_TOKENS) {
+  //    The balance is always quoted in the account's own currency, so reading
+  //    the earliest pair also keeps the foreign amount from being relabelled.
+  let best: { index: number; value: number; currency: string | null } | null = null;
+  for (const [tok, code] of CURRENCY_TOKENS) {
     const t = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     for (const re of [
       new RegExp(`${t}\\s*(${NUMBER})`),
@@ -70,22 +95,37 @@ function parseAmount(msg: string): number | null {
     ]) {
       const m = lower.match(re);
       if (m && m.index != null && (!best || m.index < best.index)) {
-        best = { index: m.index, value: toNumber(m[1]) };
+        best = { index: m.index, value: toNumber(m[1]), currency: code };
       }
     }
   }
-  if (best) return best.value;
+  if (best) return { amount: best.value, currency: best.currency };
 
   // 2. an explicit "amount"/"بمبلغ" label
   const labelled = msg.match(new RegExp(`(?:amount|بمبلغ|مبلغ)\\D{0,4}(${NUMBER})`, "i"));
-  if (labelled) return toNumber(labelled[1]);
+  if (labelled) return { amount: toNumber(labelled[1]), currency: null };
 
   // 3. fall back to the first decimal number that isn't a masked account
   const stripped = msg.replace(/(?:\*{2,}|x{2,}|×{2,})\s?\d{3,4}/gi, " ");
   const decimal = stripped.match(new RegExp(`(?<![\\d/.-])(\\d{1,3}(?:,\\d{3})*\\.\\d{1,3}|\\.\\d{1,3})(?![\\d/-])`));
-  if (decimal) return toNumber(decimal[1]);
+  if (decimal) return { amount: toNumber(decimal[1]), currency: null };
 
-  return null;
+  return { amount: null, currency: null };
+}
+
+function parseAmount(msg: string): number | null {
+  return parseMoney(msg).amount;
+}
+
+/**
+ * The currency the message's transaction amount is quoted in, or null when the
+ * message doesn't say unambiguously. Exported for the template path: a learned
+ * template wildcards the currency token (see `escapeLiteral` in
+ * `sms-template.ts`), so it matches a USD message as readily as an OMR one and
+ * cannot report which it read.
+ */
+export function detectCurrency(msg: string): string | null {
+  return parseMoney(msg).currency;
 }
 
 /** Trim a raw capture down to a plausible merchant/payee, or null. */
@@ -168,6 +208,7 @@ function parseDate(msg: string): string | null {
 
 export type ParsedTransfer = {
   amount: number;
+  currency: string | null;
   fromAccount: string;
   toAccount: string;
   transactionDate: string; // ISO string
@@ -185,7 +226,7 @@ export function parseSelfTransfer(message: string, receivedAt?: string | null): 
   );
   if (!m) return null;
 
-  const amount = parseAmount(message);
+  const { amount, currency } = parseMoney(message);
   if (amount == null || amount <= 0) return null;
 
   const fromAccount = m[1].replace(/[.,;:]+$/, "").toUpperCase();
@@ -198,12 +239,12 @@ export function parseSelfTransfer(message: string, receivedAt?: string | null): 
     : new Date().toISOString();
   const transactionDate = parseDate(message) ?? fallback;
 
-  return { amount, fromAccount, toAccount, transactionDate };
+  return { amount, currency, fromAccount, toAccount, transactionDate };
 }
 
 export function parseSms(message: string, receivedAt?: string | null): ParsedSms {
   const account = parseAccount(message);
-  const amount = parseAmount(message);
+  const { amount, currency } = parseMoney(message);
   const merchant = parseMerchant(message);
   const type = classifyType(message);
 
@@ -224,6 +265,7 @@ export function parseSms(message: string, receivedAt?: string | null): ParsedSms
   return {
     account,
     amount,
+    currency,
     merchant,
     type,
     transactionDate,

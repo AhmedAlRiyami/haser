@@ -14,6 +14,7 @@
 import { createHash } from "crypto";
 import { classifyType, type TxType } from "@/lib/classify-type";
 import { dayAtCurrentTime } from "@/lib/transaction-date";
+import { detectCurrency } from "@/lib/sms-parse";
 
 type Group = "amount" | "account" | "merchant" | "date";
 type Span = { start: number; len: number; group: Group };
@@ -172,6 +173,7 @@ export function deriveTemplate(
 
 export type AppliedTemplate = {
   amount: number;
+  currency: string | null;
   merchant: string;
   account: string;
   type: TxType;
@@ -220,5 +222,10 @@ export function applyTemplate(
       : new Date().toISOString();
   }
 
-  return { amount, merchant: merchant.slice(0, 60), account, type, date };
+  // The pattern itself can't carry the currency: `escapeLiteral` wildcards the
+  // short ALL-CAPS token, so one template matches "used for OMR 7.921" and
+  // "used for USD 89.00" alike. Read it from the message instead.
+  const currency = detectCurrency(msg);
+
+  return { amount, currency, merchant: merchant.slice(0, 60), account, type, date };
 }

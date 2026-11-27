@@ -11,6 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Check, CheckCheck, Trash2, Inbox as InboxIcon, AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { notifyInboxChanged } from "@/lib/inbox-events";
+import { useCurrency } from "@/lib/hooks/use-currency";
+import { CURRENCIES } from "@/lib/currency";
+import { detectCurrency } from "@/lib/sms-parse";
 
 // Local editable copy of a queued item's fields.
 type Draft = {
@@ -20,6 +24,7 @@ type Draft = {
   account: string;
   date: string; // YYYY-MM-DD
   category_id: string; // "none" or a uuid
+  currency: string; // ISO code, or "" to accept the user's own
 };
 
 // Card label: the sender if the message carried one, otherwise the time it
@@ -45,6 +50,10 @@ function toDraft(item: SmsInbox): Draft {
     account: item.account ?? "",
     date: (item.transaction_date ?? new Date().toISOString()).slice(0, 10),
     category_id: item.category_id ?? "none",
+    // Read from the message itself (the queue stores no currency column).
+    // Blank when it named none — the server then records the user's own,
+    // which is what every row did before the parser read tokens.
+    currency: (item.raw_message ? detectCurrency(item.raw_message) : null) ?? "",
   };
 }
 
@@ -56,6 +65,7 @@ export default function InboxPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [bulk, setBulk] = useState<"approve" | "discard" | null>(null);
+  const { currency: userCurrency } = useCurrency();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -81,6 +91,9 @@ export default function InboxPage() {
 
   function removeItem(id: string) {
     setItems((prev) => prev.filter((i) => i.id !== id));
+    // Tell the navbar badge: this page never changes the pathname, so nothing
+    // else would prompt it to recount.
+    notifyInboxChanged();
   }
 
   // Shared with bulk approve — sends the PATCH, returns whether it succeeded.
@@ -95,6 +108,7 @@ export default function InboxPage() {
         account: d.account.trim(),
         date: d.date,
         category_id: d.category_id === "none" ? null : d.category_id,
+        ...(d.currency ? { currency: d.currency } : {}),
       }),
     });
     if (res.ok) removeItem(itemId);
@@ -247,6 +261,18 @@ export default function InboxPage() {
                   <div className="space-y-1.5">
                     <Label>{t("amountLabel")}</Label>
                     <Input inputMode="decimal" value={d.amount} onChange={(e) => patchDraft(item.id, { amount: e.target.value })} placeholder={t("amountPlaceholder")} />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label>{t("currencyLabel")}</Label>
+                    <Select value={d.currency || userCurrency} onValueChange={(v) => { if (v) patchDraft(item.id, { currency: v }); }}>
+                      <SelectTrigger><SelectValue>{d.currency || userCurrency}</SelectValue></SelectTrigger>
+                      <SelectContent className="bg-card border-border">
+                        {CURRENCIES.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>{c.code} · {c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   <div className="space-y-1.5">

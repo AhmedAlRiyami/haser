@@ -192,7 +192,8 @@
     "accountLabel": "الحساب",
     "dateLabel": "التاريخ",
     "debitLabel": "مدين",
-    "creditLabel": "دائن"
+    "creditLabel": "دائن",
+    "currencyLabel": "العملة"
   },
   "categories": {
     "title": "الفئات",
@@ -238,7 +239,29 @@
     "amountPlaceholder": "0.00",
     "notePlaceholder": "ملاحظة اختيارية…",
     "merchantPlaceholder": "مثال: ستاربكس",
-    "accountPlaceholder": "مثال: 1234"
+    "accountPlaceholder": "مثال: 1234",
+    "back": "رجوع",
+    "merchant": "الجهة",
+    "amount": "المبلغ",
+    "date": "التاريخ",
+    "currency": "العملة",
+    "account": "الحساب (آخر ٤ أرقام)",
+    "debitOption": "مدين (مصروف)",
+    "creditOption": "دائن (دخل)",
+    "save": "حفظ المعاملة",
+    "saving": "جارٍ الحفظ…",
+    "saveFailed": "تعذّر الحفظ.",
+    "pasteTitle": "ألصق رسالة البنك",
+    "pasteHint": "ألصق نص الرسالة وسنملأ الحقول عنك. راجعها قبل الحفظ.",
+    "pastePlaceholder": "الصق هنا نص الرسالة كما وصلتك من البنك…",
+    "pasteAction": "استخرج البيانات",
+    "pasteWorking": "جارٍ القراءة…",
+    "pasteClear": "مسح",
+    "pasteEmpty": "ألصق نص الرسالة أولاً.",
+    "pasteFailed": "تعذّرت قراءة الرسالة.",
+    "pasteNothing": "ما قدرنا نستخرج شيئاً من هذه الرسالة. املأ الحقول يدوياً.",
+    "pasteFilled": "تم ملء الحقول. راجعها قبل الحفظ.",
+    "pasteMissing": "لم نتعرّف على: {fields}"
   },
   "export": {
     "title": "تصدير",
@@ -263,7 +286,8 @@
     "applyCategory": "تطبيق الفئة",
     "cancel": "إلغاء",
     "notePlaceholder": "أضف ملاحظة…",
-    "categoryPlaceholder": "اختر فئة"
+    "categoryPlaceholder": "اختر فئة",
+    "chargedAbroad": "خُصمت بعملة أجنبية، بدون تحويل"
   },
   "apiKey": {
     "title": "مفتاح API",

@@ -70,7 +70,7 @@ export default function TransactionsPage() {
   useEffect(() => { fetchTransactions(); }, [fetchTransactions]);
 
   const totalPages = Math.ceil(total / pageSize);
-  const { fmt } = useCurrency();
+  const { fmtTx } = useCurrency();
   const t = useTranslations("transactions");
 
   // Called when the user picks a category in the list — opens the dialog
@@ -118,7 +118,7 @@ export default function TransactionsPage() {
     const color = tx.type === "credit" ? "text-success" : "text-foreground";
     return (
       <span className={`font-mono ${color}`}>
-        {sign}{fmt(Number(tx.amount), { decimals: 3 })}
+        {sign}{fmtTx(Number(tx.amount), tx.currency)}
       </span>
     );
   }

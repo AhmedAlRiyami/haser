@@ -29,7 +29,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showScopeDialog, setShowScopeDialog] = useState(false);
-  const { fmt } = useCurrency();
+  const { fmtTx, isForeign } = useCurrency();
 
   useEffect(() => {
     const supabase = createClient();
@@ -104,7 +104,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   }
 
   if (!tx) return <div className="p-8 text-muted-foreground">{t("notFound")}</div>;
-  const amount = fmt(Number(tx.amount), { decimals: 3 });
+  const amount = fmtTx(Number(tx.amount), tx.currency);
   const isCredit = tx.type === "credit";
 
   return (
@@ -122,9 +122,16 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
               {new Date(tx.transaction_date).toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
             </p>
           </div>
-          <p className={`text-xl font-mono font-semibold ${isCredit ? "text-success" : "text-foreground"}`}>
-            {isCredit ? "+" : "-"}{amount}
-          </p>
+          <div className="text-end">
+            <p className={`text-xl font-mono font-semibold ${isCredit ? "text-success" : "text-foreground"}`}>
+              {isCredit ? "+" : "-"}{amount}
+            </p>
+            {/* A card used abroad is billed in the merchant's currency. Say so
+                rather than let the figure read as the account's own. */}
+            {isForeign(tx.currency) && (
+              <p className="text-xs text-muted-foreground mt-0.5">{t("chargedAbroad")}</p>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-3 text-sm text-muted-foreground pt-1 border-t border-border">

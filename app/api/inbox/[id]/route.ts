@@ -4,6 +4,7 @@ import { dbAdmin } from "@/lib/db";
 import { resolveCategoryId } from "@/lib/resolve-category";
 import { resolveIntakeDate } from "@/lib/transaction-date";
 import { deriveTemplate } from "@/lib/sms-template";
+import { detectCurrency } from "@/lib/sms-parse";
 import { detectRecurring } from "@/lib/recurring";
 import { checkBudgetAlert } from "@/lib/budget-alert";
 import { sendBudgetAlertEmail } from "@/lib/email";
@@ -17,6 +18,9 @@ const approveSchema = z.object({
   type: z.enum(["debit", "credit"]),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$/),
   category_id: z.string().uuid().nullable().optional(),
+  // ISO code the reviewer confirmed. Omitted → the user's own currency, which
+  // is what every row recorded before the parser learned to read the token.
+  currency: z.string().regex(/^[A-Za-z]{3}$/).optional(),
 });
 
 async function getAuthUser(request: NextRequest) {
@@ -59,6 +63,21 @@ export async function PATCH(
 
   const { account, amount, merchant, type, date, category_id } = parsed.data;
 
+  // A foreign-currency charge keeps the currency the bank quoted. The queued
+  // row holds no currency of its own — the raw message is still here until
+  // this approval purges it, so read the token straight from it. Only when
+  // the message named none does the account holder's own currency apply.
+  let currency = parsed.data.currency?.toUpperCase()
+    ?? (item.raw_message ? detectCurrency(item.raw_message) ?? undefined : undefined);
+  if (!currency) {
+    const { data: profile } = await dbAdmin
+      .from("users")
+      .select("currency")
+      .eq("id", user.id)
+      .maybeSingle();
+    currency = profile?.currency ?? "OMR";
+  }
+
   // If the reviewer didn't override the category, resolve it from the merchant.
   const categoryId = category_id !== undefined
     ? category_id
@@ -91,6 +110,7 @@ export async function PATCH(
         user_id: user.id,
         account,
         amount,
+        currency,
         merchant,
         type,
         category_id: categoryId ?? null,

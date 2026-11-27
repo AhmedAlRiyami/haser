@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { onInboxChanged } from "@/lib/inbox-events";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase";
 import { LayoutDashboard, List, PieChart, Settings, LogOut, Inbox, CreditCard } from "lucide-react";
@@ -37,14 +38,22 @@ export function Navbar() {
     { href: "/settings", label: t("settings"), mobileLabel: t("settings"), icon: Settings },
   ];
 
-  useEffect(() => {
+  const refreshCount = useCallback(() => {
     let active = true;
-    fetch("/api/inbox")
+    fetch("/api/inbox?countOnly=1")
       .then((r) => (r.ok ? r.json() : { count: 0 }))
       .then((json) => { if (active) setReviewCount(json.count ?? 0); })
       .catch(() => {});
     return () => { active = false; };
-  }, [pathname]);
+  }, []);
+
+  // Refetch on navigation…
+  useEffect(() => refreshCount(), [pathname, refreshCount]);
+
+  // …and whenever the queue itself changes. Approving happens on /inbox, so
+  // the pathname never changes and navigation alone would leave the badge
+  // showing a queue the user has already cleared.
+  useEffect(() => onInboxChanged(refreshCount), [refreshCount]);
 
   async function logout() {
     const supabase = createClient();

@@ -32,12 +32,17 @@ export async function POST(request: NextRequest) {
 
   const { data: user, error: userError } = await dbAdmin
     .from("users")
-    .select("id")
+    .select("id, currency")
     .eq("api_key_hash", hashApiKey(apiKey))
     .single();
   if (userError || !user) {
     return NextResponse.json({ error: "Invalid API key" }, { status: 401 });
   }
+
+  // The currency to record when the message doesn't state one. Never a blanket
+  // assumption about the figure: only the fallback for a message that gave no
+  // token to read.
+  const userCurrency: string = user.currency ?? "OMR";
 
   let body: { message?: unknown; sender?: unknown; receivedAt?: unknown };
   try {
@@ -87,6 +92,7 @@ export async function POST(request: NextRequest) {
     const base = {
       user_id: user.id,
       amount: transfer.amount,
+      currency: transfer.currency ?? userCurrency,
       category_id: transferCat?.id ?? null,
       is_transfer: true,
       source: "sms",
@@ -173,6 +179,7 @@ export async function POST(request: NextRequest) {
           user_id: user.id,
           account: applied.account,
           amount: applied.amount,
+          currency: applied.currency ?? userCurrency,
           merchant: applied.merchant,
           type: applied.type,
           category_id: categoryId ?? null,
@@ -290,6 +297,7 @@ export async function POST(request: NextRequest) {
         user_id: user.id,
         account: parsed.account,
         amount: parsed.amount,
+        currency: parsed.currency ?? userCurrency,
         merchant: parsed.merchant,
         type: parsed.type,
         category_id: categoryId ?? null,
