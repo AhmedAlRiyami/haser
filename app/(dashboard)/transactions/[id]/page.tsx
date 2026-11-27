@@ -13,10 +13,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 export default function TransactionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const t = useTranslations("transactionDetail");
+  const catName = useCategoryName();
   const { id } = use(params);
   const router = useRouter();
   const [tx, setTx] = useState<Transaction | null>(null);
@@ -187,7 +189,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
             <SelectContent className="bg-card border-border">
               <SelectItem value="none">{t("uncategorized")}</SelectItem>
               {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
               ))}
             </SelectContent>
           </Select>

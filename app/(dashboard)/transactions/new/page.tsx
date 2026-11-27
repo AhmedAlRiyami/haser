@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, ClipboardPaste, Wand2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { toast } from "sonner";
 
 type ParseResult = {
@@ -27,6 +28,7 @@ type ParseResult = {
 
 export default function NewTransactionPage() {
   const t = useTranslations("newTransaction");
+  const catName = useCategoryName();
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -245,7 +247,7 @@ export default function NewTransactionPage() {
                   <SelectContent className="bg-card border-border">
                     <SelectItem value="none">{t("uncategorized")}</SelectItem>
                     {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                      <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

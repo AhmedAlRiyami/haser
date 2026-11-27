@@ -15,6 +15,7 @@ import { notifyInboxChanged } from "@/lib/inbox-events";
 import { useCurrency } from "@/lib/hooks/use-currency";
 import { CURRENCIES } from "@/lib/currency";
 import { detectCurrency } from "@/lib/sms-parse";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 
 // Local editable copy of a queued item's fields.
 type Draft = {
@@ -59,6 +60,12 @@ function toDraft(item: SmsInbox): Draft {
 
 export default function InboxPage() {
   const t = useTranslations("inbox");
+  const catName = useCategoryName();
+  // missing_fields holds parser identifiers ("merchant"), so each needs its
+  // own label rather than being printed raw.
+  const fieldLabel = (f: string) =>
+    ({ amount: t("fieldAmount"), merchant: t("fieldMerchant"),
+       account: t("fieldAccount"), type: t("fieldType") } as Record<string, string>)[f] ?? f;
   const [items, setItems] = useState<SmsInbox[]>([]);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [categories, setCategories] = useState<Category[]>([]);
@@ -238,17 +245,17 @@ export default function InboxPage() {
                 {/* Raw SMS */}
                 <div className="px-4 py-3 bg-secondary/50 border-b border-border">
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-xs font-medium text-muted-foreground">
+                    <span dir="auto" className="text-xs font-medium text-muted-foreground">
                       {cardLabel(item)}
                     </span>
                     {item.missing_fields.length > 0 && (
                       <span className="inline-flex items-center gap-1 text-xs text-warning">
                         <AlertCircle className="h-3.5 w-3.5" />
-                        {t("checkFields", { fields: item.missing_fields.join(", ") })}
+                        {t("checkFields", { fields: item.missing_fields.map(fieldLabel).join("، ") })}
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-foreground whitespace-pre-wrap break-words">{item.raw_message}</p>
+                  <p dir="auto" className="text-sm text-foreground whitespace-pre-wrap break-words">{item.raw_message}</p>
                 </div>
 
                 {/* Editable draft */}
@@ -303,14 +310,14 @@ export default function InboxPage() {
                         <SelectValue>
                           {d.category_id === "none" ? `📦 ${t("uncategorized")}` : (() => {
                             const c = categories.find((c) => c.id === d.category_id);
-                            return c ? `${c.icon} ${c.name}` : t("selectPlaceholder");
+                            return c ? `${c.icon} ${catName(c.name)}` : t("selectPlaceholder");
                           })()}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="bg-card border-border">
                         <SelectItem value="none">📦 {t("uncategorized")}</SelectItem>
                         {categories.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                          <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>

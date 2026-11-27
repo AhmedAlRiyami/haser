@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Trash2, AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 
 const DEFAULT_COLORS = [
   "#6366F1", "#8B5CF6", "#EC4899", "#EF4444", "#F59E0B",
@@ -29,6 +30,7 @@ const POPULAR_ICONS = [
 
 export default function CategoriesPage() {
   const t = useTranslations("categories");
+  const catName = useCategoryName();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -239,11 +241,10 @@ export default function CategoriesPage() {
             <DialogDescription>
               {deleteTarget && (
                 <>
-                  Are you sure you want to delete{" "}
-                  <span className="font-medium text-foreground">
-                    {deleteTarget.icon} {deleteTarget.name}
-                  </span>
-                  ?
+                  {t.rich("confirmDelete", {
+                    category: `${deleteTarget.icon} ${catName(deleteTarget.name)}`,
+                    b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                  })}
                 </>
               )}
             </DialogDescription>
@@ -291,6 +292,7 @@ function CategoryRow({
   canDelete: boolean;
 }) {
   const t = useTranslations("categories");
+  const catName = useCategoryName();
   return (
     <div className="group rounded-2xl border border-border bg-card shadow-soft p-4 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
@@ -301,7 +303,7 @@ function CategoryRow({
           {category.icon}
         </span>
         <div>
-          <p className="font-medium text-foreground">{category.name}</p>
+          <p className="font-medium text-foreground">{catName(category.name)}</p>
           <p className="text-xs text-muted-foreground">
             {category.is_default ? t("defaultLabel") : t("customLabel")}
           </p>

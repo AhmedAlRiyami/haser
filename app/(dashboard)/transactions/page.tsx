@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Download, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { useCurrency } from "@/lib/hooks/use-currency";
 import { useRef } from "react";
 
@@ -72,6 +73,7 @@ export default function TransactionsPage() {
   const totalPages = Math.ceil(total / pageSize);
   const { fmtTx } = useCurrency();
   const t = useTranslations("transactions");
+  const catName = useCategoryName();
 
   // Called when the user picks a category in the list — opens the dialog
   // asking whether to apply just to this transaction or always for the merchant.
@@ -180,7 +182,7 @@ export default function TransactionsPage() {
             <SelectContent className="bg-card border-border">
               <SelectItem value="all">{t("allCategories")}</SelectItem>
               {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -289,7 +291,7 @@ export default function TransactionsPage() {
                         <SelectContent className="bg-card border-border">
                           <SelectItem value="none">📦 Uncategorized</SelectItem>
                           {categories.map((c) => (
-                            <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                            <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>

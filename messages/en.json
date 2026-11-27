@@ -68,7 +68,11 @@
     "deleteLabel": "Remove budget",
     "subtitle": "Monthly limits and long-term installments",
     "categoriesLink": "Categories",
-    "installmentsTitle": "Installments"
+    "installmentsTitle": "Installments",
+    "set": "Set",
+    "noBudgets": "You haven't set any budgets yet.",
+    "removeBudget": "Remove budget",
+    "spentOf": "of"
   },
   "settings": {
     "title": "Settings",
@@ -204,7 +208,11 @@
     "discardLabel": "Discard",
     "uncategorized": "Uncategorized",
     "selectPlaceholder": "Select…",
-    "checkFields": "Check: {fields}"
+    "checkFields": "Check: {fields}",
+    "fieldAmount": "amount",
+    "fieldMerchant": "merchant",
+    "fieldAccount": "account",
+    "fieldType": "type"
   },
   "categories": {
     "title": "Categories",
@@ -224,7 +232,8 @@
     "customLabel": "Custom",
     "whatWillHappen": "What will happen:",
     "deleteMoveWarning": "All transactions linked to this category will be moved to",
-    "otherCategory": "Other"
+    "otherCategory": "Other",
+    "confirmDelete": "Are you sure you want to delete <b>{category}</b>?"
   },
   "installments": {
     "active": "Active installments",
@@ -466,5 +475,16 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "contact": "Contact"
+  },
+  "defaultCategories": {
+    "bills": "Bills",
+    "carFuel": "Car Fuel",
+    "entertainment": "Entertainment",
+    "food": "Food",
+    "healthcare": "Healthcare",
+    "other": "Other",
+    "ownAccounts": "Own Accounts",
+    "salary": "Salary",
+    "shopping": "Shopping"
   }
 }

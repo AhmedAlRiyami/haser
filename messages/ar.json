@@ -68,7 +68,11 @@
     "deleteLabel": "إزالة الميزانية",
     "subtitle": "حدود شهرية وأقساط طويلة الأجل",
     "categoriesLink": "الفئات",
-    "installmentsTitle": "الأقساط"
+    "installmentsTitle": "الأقساط",
+    "set": "تحديد",
+    "noBudgets": "لم تحدّد أي ميزانية بعد.",
+    "removeBudget": "إزالة الميزانية",
+    "spentOf": "من"
   },
   "settings": {
     "title": "الإعدادات",
@@ -204,7 +208,11 @@
     "discardLabel": "تجاهل",
     "uncategorized": "غير مصنّف",
     "selectPlaceholder": "اختر…",
-    "checkFields": "تحقّق: {fields}"
+    "checkFields": "تحقّق: {fields}",
+    "fieldAmount": "المبلغ",
+    "fieldMerchant": "التاجر",
+    "fieldAccount": "الحساب",
+    "fieldType": "النوع"
   },
   "categories": {
     "title": "الفئات",
@@ -224,7 +232,8 @@
     "customLabel": "مخصّصة",
     "whatWillHappen": "ما سيحدث:",
     "deleteMoveWarning": "ستُنقل كل المعاملات المرتبطة بهذه الفئة إلى",
-    "otherCategory": "أخرى"
+    "otherCategory": "أخرى",
+    "confirmDelete": "متأكد أنك تريد حذف <b>{category}</b>؟"
   },
   "installments": {
     "active": "الأقساط النشطة",
@@ -466,5 +475,16 @@
     "privacy": "الخصوصية",
     "terms": "الشروط",
     "contact": "تواصل معنا"
+  },
+  "defaultCategories": {
+    "bills": "فواتير",
+    "carFuel": "وقود",
+    "entertainment": "ترفيه",
+    "food": "طعام",
+    "healthcare": "صحة",
+    "other": "أخرى",
+    "ownAccounts": "حساباتي",
+    "salary": "راتب",
+    "shopping": "تسوّق"
   }
 }

@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trash2, Tag } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 type CategoryWithSpend = Category & {
@@ -21,6 +22,7 @@ type CategoryWithSpend = Category & {
 
 export default function BudgetsPage() {
   const t = useTranslations("budgets");
+  const catName = useCategoryName();
   const [categories, setCategories] = useState<CategoryWithSpend[]>([]);
   const [loading, setLoading] = useState(true);
   const [inputs, setInputs] = useState<Record<string, string>>({});
@@ -147,7 +149,7 @@ export default function BudgetsPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-lg">{c.icon}</span>
-                  <span className="font-medium text-foreground">{c.name}</span>
+                  <span className="font-medium text-foreground">{catName(c.name)}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1">
@@ -167,7 +169,7 @@ export default function BudgetsPage() {
                   <button
                     onClick={() => c.budget && deleteBudget(c.budget.id)}
                     className="text-muted-foreground hover:text-destructive transition-colors p-1"
-                    aria-label="Remove budget"
+                    aria-label={t("removeBudget")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -182,7 +184,7 @@ export default function BudgetsPage() {
       {/* No budgets yet */}
       {categoriesWithBudget.length === 0 && (
         <div className="rounded-2xl border border-border bg-card shadow-soft p-8 text-center text-muted-foreground">
-          <p className="text-sm">You haven&apos;t set any budgets yet.</p>
+          <p className="text-sm">{t("noBudgets")}</p>
           <p className="text-xs mt-1">{t("setBudgetSub")}</p>
         </div>
       )}
@@ -195,7 +197,7 @@ export default function BudgetsPage() {
             <div key={c.id} className="rounded-2xl border border-border bg-card shadow-soft p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-lg">{c.icon}</span>
-                <span className="font-medium text-foreground">{c.name}</span>
+                <span className="font-medium text-foreground">{catName(c.name)}</span>
               </div>
               <div className="flex items-center gap-1">
                 <Input
@@ -209,7 +211,7 @@ export default function BudgetsPage() {
                 />
                 <Button size="sm" className="h-8 bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
                   onClick={() => saveBudget(c.id)} disabled={saving[c.id] || !inputs[c.id]}>
-                  {saving[c.id] ? "…" : "Set"}
+                  {saving[c.id] ? "…" : t("set")}
                 </Button>
               </div>
             </div>

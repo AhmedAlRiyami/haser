@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Trash2, CheckCircle2, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 type Installment = {
@@ -34,6 +35,7 @@ type Installment = {
 
 export function InstallmentsSection() {
   const t = useTranslations("installments");
+  const catName = useCategoryName();
   const [items, setItems] = useState<Installment[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -201,7 +203,7 @@ export function InstallmentsSection() {
                 <div className="min-w-0">
                   <p className="font-medium text-foreground truncate">{inst.name}</p>
                   {inst.category && (
-                    <p className="text-xs text-muted-foreground truncate">via {inst.category.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">via {catName(inst.category.name)}</p>
                   )}
                 </div>
                 {isDone && (

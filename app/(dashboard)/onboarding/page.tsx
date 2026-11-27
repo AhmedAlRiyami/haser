@@ -13,11 +13,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowRight, Check, Smartphone, Wallet, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 
 const TOTAL_STEPS = 4;
 
 export default function OnboardingPage() {
   const t = useTranslations("onboarding");
+  const catName = useCategoryName();
   const tc = useTranslations("common");
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -245,7 +247,7 @@ export default function OnboardingPage() {
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">
                     {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                      <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
