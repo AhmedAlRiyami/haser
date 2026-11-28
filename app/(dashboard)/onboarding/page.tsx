@@ -180,7 +180,9 @@ export default function OnboardingPage() {
               </div>
             ) : (
               <div className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground text-center">
-                Key already revealed. Find it under <strong className="text-foreground">Settings → API Key</strong>.
+                {t.rich("keyRevealed", {
+                  b: (chunks) => <strong className="text-foreground">{chunks}</strong>,
+                })}
               </div>
             )}
 

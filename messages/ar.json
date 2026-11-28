@@ -135,7 +135,8 @@
     "skipForNow": "تخطَّ الآن",
     "budgetHelp": "اختياري. أضف حداً شهرياً لفئة واحدة، وسيصلك تنبيه عند اقترابك منه.",
     "next": "التالي",
-    "doneNext": "تم، التالي"
+    "doneNext": "تم، التالي",
+    "keyRevealed": "تم عرض المفتاح مسبقاً. تجده في <b>الإعدادات ← مفتاح API</b>."
   },
   "appearance": {
     "title": "المظهر",
@@ -299,7 +300,8 @@
     "errCreateFailed": "تعذّر الإنشاء",
     "newShort": "جديد",
     "viaCategory": "عبر",
-    "categoryHelp": "كل عملية خصم في هذه الفئة ستُحتسب ضمن التقدّم."
+    "categoryHelp": "كل عملية خصم في هذه الفئة ستُحتسب ضمن التقدّم.",
+    "noneSub": "تابع قرضاً أو تمويلاً أو أي خطة سداد على مدى الوقت."
   },
   "newTransaction": {
     "title": "إضافة معاملة",
@@ -367,7 +369,10 @@
     "deleteTitle": "حذف المعاملة؟",
     "deleteDesc": "سيُحذف {merchant} ({amount}) من سجلّك نهائياً.",
     "deleting": "جارٍ الحذف…",
-    "delete": "حذف"
+    "delete": "حذف",
+    "amountAboveZero": "أدخل مبلغاً أكبر من ٠.",
+    "typeDebit": "خصم (صرف)",
+    "typeCredit": "إيداع (دخل)"
   },
   "apiKey": {
     "title": "مفتاح API",

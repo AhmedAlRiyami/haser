@@ -186,7 +186,7 @@ export function InstallmentsSection() {
       {items.length === 0 && (
         <div className="rounded-2xl border border-border bg-card shadow-soft p-8 text-center text-muted-foreground">
           <p className="text-sm">{t("none")}</p>
-          <p className="text-xs mt-1">Track a loan, financing, or any payment plan over time.</p>
+          <p className="text-xs mt-1">{t("noneSub")}</p>
         </div>
       )}
 

@@ -135,7 +135,8 @@
     "skipForNow": "Skip for now",
     "budgetHelp": "Optional. Add a monthly limit for one category. You'll get an alert when you're close.",
     "next": "Next",
-    "doneNext": "Done, next"
+    "doneNext": "Done, next",
+    "keyRevealed": "Key already revealed. Find it under <b>Settings → API Key</b>."
   },
   "appearance": {
     "title": "Appearance",
@@ -299,7 +300,8 @@
     "errCreateFailed": "Failed to create",
     "newShort": "New",
     "viaCategory": "via",
-    "categoryHelp": "Every debit transaction in this category will count toward progress."
+    "categoryHelp": "Every debit transaction in this category will count toward progress.",
+    "noneSub": "Track a loan, financing, or any payment plan over time."
   },
   "newTransaction": {
     "title": "Add transaction",
@@ -367,7 +369,10 @@
     "deleteTitle": "Delete transaction?",
     "deleteDesc": "This will permanently remove {merchant} ({amount}) from your records.",
     "deleting": "Deleting…",
-    "delete": "Delete"
+    "delete": "Delete",
+    "amountAboveZero": "Enter an amount above 0.",
+    "typeDebit": "Debit (money out)",
+    "typeCredit": "Credit (money in)"
   },
   "apiKey": {
     "title": "API key",

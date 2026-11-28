@@ -159,7 +159,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
               className="bg-card border-border font-mono"
             />
             {!amountValid && (
-              <p className="text-xs text-destructive">Enter an amount above 0.</p>
+              <p className="text-xs text-destructive">{t("amountAboveZero")}</p>
             )}
           </div>
           <div className="space-y-2">
@@ -169,8 +169,8 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-card border-border">
-                <SelectItem value="debit">Debit (money out)</SelectItem>
-                <SelectItem value="credit">Credit (money in)</SelectItem>
+                <SelectItem value="debit">{t("typeDebit")}</SelectItem>
+                <SelectItem value="credit">{t("typeCredit")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
