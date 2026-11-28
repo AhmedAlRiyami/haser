@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 
 export default function ResetPasswordPage() {
   const t = useTranslations("auth");
+  const tc = useTranslations("common");
   const router = useRouter();
   const supabase = createClient();
 
@@ -34,7 +35,7 @@ export default function ResetPasswordPage() {
   async function handleReset(e: React.FormEvent) {
     e.preventDefault();
     if (password !== confirm) {
-      setError("Passwords do not match.");
+      setError(t("passwordsMismatch"));
       return;
     }
     setLoading(true);
@@ -63,10 +64,10 @@ export default function ResetPasswordPage() {
         ) : !hasSession ? (
           <div className="space-y-4 text-center">
             <p className="text-sm text-destructive">
-              This reset link is invalid or has expired.
+              {t("resetInvalid")}
             </p>
             <Button variant="outline" className="w-full border-border" onClick={() => router.push("/login")}>
-              Back to sign in
+              {tc("backToSignIn")}
             </Button>
           </div>
         ) : (
@@ -89,7 +90,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("hidePassword") : t("showPassword")}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -111,7 +112,7 @@ export default function ResetPasswordPage() {
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
-              {loading ? "Updating…" : "Update password"}
+              {loading ? t("updating") : t("updatePassword")}
             </Button>
           </form>
         )}

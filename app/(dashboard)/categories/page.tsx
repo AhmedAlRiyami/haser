@@ -30,6 +30,7 @@ const POPULAR_ICONS = [
 
 export default function CategoriesPage() {
   const t = useTranslations("categories");
+  const tc = useTranslations("common");
   const catName = useCategoryName();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -236,7 +237,7 @@ export default function CategoriesPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-warning" />
-              Delete category?
+              {t("deleteTitle")}
             </DialogTitle>
             <DialogDescription>
               {deleteTarget && (
@@ -265,7 +266,7 @@ export default function CategoriesPage() {
               className="flex-1 border-border"
               onClick={() => setDeleteTarget(null)}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"

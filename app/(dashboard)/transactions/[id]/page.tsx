@@ -249,7 +249,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
                 {categoryId ? (categories.find((c) => c.id === categoryId)?.name ?? "category") : "Uncategorized"}
               </span>
               {" "}for <span className="font-mono text-foreground">{tx.merchant}</span>.
-              How should this apply?
+              {t("howApply")}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2">
@@ -257,14 +257,14 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => doSave(true)}
             >
-              Always for this merchant
+              {t("alwaysThisMerchant")}
             </Button>
             <Button
               variant="outline"
               className="w-full border-border"
               onClick={() => doSave(false)}
             >
-              Just this transaction
+              {t("justThisTransaction")}
             </Button>
           </div>
         </DialogContent>

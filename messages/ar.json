@@ -53,7 +53,11 @@
     "show": "عرض",
     "noMatch": "لا توجد معاملات تطابق عوامل التصفية.",
     "recurringOnly": "عرض المتكررة فقط",
-    "deleteAria": "حذف المعاملة"
+    "deleteAria": "حذف المعاملة",
+    "alwaysThisMerchant": "دائماً لهذا التاجر",
+    "justThisTransaction": "هذه المعاملة فقط",
+    "resetFilters": "إعادة ضبط عوامل التصفية",
+    "howApply": "كيف تريد تطبيق هذا؟"
   },
   "budgets": {
     "title": "الميزانيات",
@@ -101,7 +105,8 @@
     "metaDescription": "يقرأ حصر رسائل المعاملات من بنكك ويحوّلها إلى إنفاق تراه بوضوح.",
     "close": "إغلاق",
     "toggleTheme": "تبديل المظهر",
-    "copyApiKey": "نسخ مفتاح API"
+    "copyApiKey": "نسخ مفتاح API",
+    "backToSignIn": "العودة لتسجيل الدخول"
   },
   "onboarding": {
     "welcome": "مرحباً بك في حصر",
@@ -124,7 +129,11 @@
     "apiKeyLabel": "مفتاح API",
     "categoryLabel": "الفئة",
     "copyItNow": "انسخه الآن",
-    "pickCategory": "اختر فئة"
+    "pickCategory": "اختر فئة",
+    "intro": "لنجهّز حسابك في خطوات سريعة.",
+    "shortcutHelp": "ثبّت اختصار حصر على الآيفون ليحوّل رسائل البنك تلقائياً إلى حسابك.",
+    "skipForNow": "تخطَّ الآن",
+    "budgetHelp": "اختياري. أضف حداً شهرياً لفئة واحدة، وسيصلك تنبيه عند اقترابك منه."
   },
   "appearance": {
     "title": "المظهر",
@@ -239,7 +248,8 @@
     "whatWillHappen": "ما سيحدث:",
     "deleteMoveWarning": "ستُنقل كل المعاملات المرتبطة بهذه الفئة إلى",
     "otherCategory": "أخرى",
-    "confirmDelete": "متأكد أنك تريد حذف <b>{category}</b>؟"
+    "confirmDelete": "متأكد أنك تريد حذف <b>{category}</b>؟",
+    "deleteTitle": "حذف الفئة؟"
   },
   "installments": {
     "active": "الأقساط النشطة",
@@ -285,7 +295,8 @@
     "errPaidExceeds": "المدفوع سابقاً لا يمكن أن يتجاوز الإجمالي",
     "errCreateFailed": "تعذّر الإنشاء",
     "newShort": "جديد",
-    "viaCategory": "عبر"
+    "viaCategory": "عبر",
+    "categoryHelp": "كل عملية خصم في هذه الفئة ستُحتسب ضمن التقدّم."
   },
   "newTransaction": {
     "title": "إضافة معاملة",
@@ -335,7 +346,8 @@
     "to": "إلى",
     "generating": "جارٍ التجهيز…",
     "downloadCsv": "تنزيل CSV",
-    "downloadPdf": "تنزيل PDF"
+    "downloadPdf": "تنزيل PDF",
+    "footnote": "يشمل التصدير كل المعاملات في الفترة المحددة، مرتّبة حسب التاريخ."
   },
   "transactionDetail": {
     "notFound": "لم يتم العثور على المعاملة.",
@@ -380,7 +392,30 @@
     "subtitle": "إدارة خطتك ومتابعة الاستخدام",
     "loadFailed": "تعذّر تحميل بيانات الفوترة.",
     "unlock": "افتح تجربة حصر كاملة",
-    "welcomePro": "أهلاً بك في Pro! تم تفعيل خطتك."
+    "welcomePro": "أهلاً بك في Pro! تم تفعيل خطتك.",
+    "proName": "حصر برو",
+    "freeName": "الخطة المجانية",
+    "renews": "يتجدد في {date}",
+    "opening": "جارٍ الفتح…",
+    "manage": "إدارة",
+    "redirecting": "جارٍ التحويل…",
+    "redirectingCheckout": "جارٍ التحويل إلى الدفع…",
+    "upgrade": "الترقية إلى برو",
+    "usageThisMonth": "الاستخدام هذا الشهر",
+    "usageTransactions": "المعاملات",
+    "usageSms": "التأكيد التلقائي للرسائل",
+    "checkoutFailed": "تعذّر بدء عملية الدفع",
+    "portalFailed": "تعذّر فتح صفحة الاشتراك",
+    "proUnlimitedTx": "معاملات بلا حدود",
+    "proUnlimitedSms": "تأكيد تلقائي بلا حدود للرسائل",
+    "proExport": "تصدير CSV و PDF",
+    "proBudgetAlerts": "تنبيهات الميزانية",
+    "proRecurring": "كشف المصاريف المتكررة والاشتراكات",
+    "freeTx": "١٠٠ معاملة / شهر",
+    "freeSms": "٥٠ تأكيد تلقائي / شهر",
+    "freeNoExport": "بدون تصدير",
+    "freeNoBudgetAlerts": "بدون تنبيهات ميزانية",
+    "freeNoRecurring": "بدون كشف للمصاريف المتكررة"
   },
   "auth": {
     "emailTitle": "أهلاً بك في حصر",
@@ -423,7 +458,13 @@
     "authFailed": "تعذّر تسجيل الدخول. قد يكون الرابط غير صالح أو منتهياً. حاول مرة أخرى.",
     "genericError": "حدث خطأ ما. حاول مرة أخرى.",
     "networkError": "خطأ في الشبكة. حاول مرة أخرى.",
-    "change": "تغيير"
+    "change": "تغيير",
+    "passwordsMismatch": "كلمتا المرور غير متطابقتين.",
+    "resetInvalid": "رابط إعادة التعيين غير صالح أو انتهت صلاحيته.",
+    "hidePassword": "إخفاء كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "updating": "جارٍ التحديث…",
+    "updatePassword": "تحديث كلمة المرور"
   },
   "shortcut": {
     "addShortcut": "إضافة الاختصار",

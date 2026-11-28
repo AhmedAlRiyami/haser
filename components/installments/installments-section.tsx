@@ -333,7 +333,7 @@ export function InstallmentsSection() {
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                Every debit transaction in this category will count toward progress.
+                {t("categoryHelp")}
               </p>
             </div>
 

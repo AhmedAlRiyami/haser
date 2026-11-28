@@ -238,7 +238,7 @@ export default function TransactionsPage() {
                 className="text-accent-strong text-sm mt-2 hover:underline"
                 onClick={() => { setSearch(""); setSearchInput(""); setType("all"); setCategoryId("all"); setPage(1); }}
               >
-                Reset filters
+                {t("resetFilters")}
               </button>
             )}
           </div>
@@ -367,7 +367,7 @@ export default function TransactionsPage() {
                       : "Uncategorized"}
                   </span>
                   {" "}for <span className="font-mono text-foreground">{pendingChange.merchant}</span>.
-                  How should this apply?
+                  {t("howApply")}
                 </>
               )}
             </DialogDescription>
@@ -377,14 +377,14 @@ export default function TransactionsPage() {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => applyCategoryChange(true)}
             >
-              Always for this merchant
+              {t("alwaysThisMerchant")}
             </Button>
             <Button
               variant="outline"
               className="w-full border-border"
               onClick={() => applyCategoryChange(false)}
             >
-              Just this transaction
+              {t("justThisTransaction")}
             </Button>
           </div>
         </DialogContent>

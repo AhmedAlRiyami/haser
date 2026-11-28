@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check, Zap, Lock, Crown } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 type BillingData = {
@@ -23,21 +23,24 @@ type BillingData = {
   };
 };
 
+// Keys, not sentences: the list is rendered inside the component, where a
+// translator is in scope. A module constant is evaluated once at import and
+// could not follow the chosen language.
 const PRO_FEATURES = [
-  "Unlimited transactions",
-  "Unlimited SMS auto-confirms",
-  "CSV & PDF export",
-  "Budget alerts",
-  "Recurring / subscription detection",
-];
+  "proUnlimitedTx",
+  "proUnlimitedSms",
+  "proExport",
+  "proBudgetAlerts",
+  "proRecurring",
+] as const;
 
 const FREE_LIMITS = [
-  "100 transactions / month",
-  "50 SMS auto-confirms / month",
-  "No export",
-  "No budget alerts",
-  "No recurring detection",
-];
+  "freeTx",
+  "freeSms",
+  "freeNoExport",
+  "freeNoBudgetAlerts",
+  "freeNoRecurring",
+] as const;
 
 function UsageBar({ count, limit, label }: { count: number; limit: number | null; label: string }) {
   const pct = limit === null ? 0 : Math.min(100, Math.round((count / limit) * 100));
@@ -66,6 +69,7 @@ function UsageBar({ count, limit, label }: { count: number; limit: number | null
 
 export default function BillingPage() {
   const t = useTranslations("billing");
+  const locale = useLocale();
   const [data, setData] = useState<BillingData | null>(null);
   const [loading, setLoading] = useState(true);
   const [upgrading, setUpgrading] = useState(false);
@@ -94,7 +98,7 @@ export default function BillingPage() {
     if (json.url) {
       window.location.href = json.url;
     } else {
-      toast.error(json.error ?? "Failed to start checkout");
+      toast.error(json.error ?? t("checkoutFailed"));
       setUpgrading(false);
     }
   }
@@ -106,7 +110,7 @@ export default function BillingPage() {
     if (json.url) {
       window.location.href = json.url;
     } else {
-      toast.error(json.error ?? "Failed to open billing portal");
+      toast.error(json.error ?? t("portalFailed"));
       setManaging(false);
     }
   }
@@ -140,11 +144,11 @@ export default function BillingPage() {
                 )}
                 <div>
                   <p className="text-lg font-semibold text-foreground">
-                    {isPro ? "Haser Pro" : "Free Plan"}
+                    {isPro ? t("proName") : t("freeName")}
                   </p>
                   {isPro && data.currentPeriodEnd && (
                     <p className="text-xs text-muted-foreground">
-                      Renews {new Date(data.currentPeriodEnd).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+                      {t("renews", { date: new Date(data.currentPeriodEnd).toLocaleDateString(locale === "ar" ? "ar-OM" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) })}
                     </p>
                   )}
                 </div>
@@ -157,7 +161,7 @@ export default function BillingPage() {
                   onClick={manageSubscription}
                   disabled={managing}
                 >
-                  {managing ? "Opening…" : "Manage"}
+                  {managing ? t("opening") : t("manage")}
                 </Button>
               ) : (
                 <Button
@@ -166,7 +170,7 @@ export default function BillingPage() {
                   onClick={upgrade}
                   disabled={upgrading}
                 >
-                  {upgrading ? "Redirecting…" : "Upgrade to Pro"}
+                  {upgrading ? t("redirecting") : t("upgrade")}
                 </Button>
               )}
             </div>
@@ -180,7 +184,7 @@ export default function BillingPage() {
                   ) : (
                     <Lock className="h-3.5 w-3.5 text-muted-foreground shrink-0 opacity-50" />
                   )}
-                  <span className={isPro ? "text-foreground" : "text-muted-foreground"}>{f}</span>
+                  <span className={isPro ? "text-foreground" : "text-muted-foreground"}>{t(f)}</span>
                 </div>
               ))}
             </div>
@@ -189,15 +193,15 @@ export default function BillingPage() {
           {/* Usage this month */}
           <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <p className="text-sm font-medium text-foreground">
-              Usage this month
+              {t("usageThisMonth")}
             </p>
             <UsageBar
-              label="Transactions"
+              label={t("usageTransactions")}
               count={data.usage.transactions.count}
               limit={isPro ? null : data.usage.transactions.limit}
             />
             <UsageBar
-              label="SMS auto-confirms"
+              label={t("usageSms")}
               count={data.usage.sms.count}
               limit={isPro ? null : data.usage.sms.limit}
             />
@@ -210,7 +214,7 @@ export default function BillingPage() {
               <ul className="space-y-1">
                 {PRO_FEATURES.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Check className="h-3 w-3 text-accent-strong shrink-0" /> {f}
+                    <Check className="h-3 w-3 text-accent-strong shrink-0" /> {t(f)}
                   </li>
                 ))}
               </ul>
@@ -219,7 +223,7 @@ export default function BillingPage() {
                 onClick={upgrade}
                 disabled={upgrading}
               >
-                {upgrading ? "Redirecting to checkout…" : "Upgrade to Pro"}
+                {upgrading ? t("redirectingCheckout") : t("upgrade")}
               </Button>
             </div>
           )}

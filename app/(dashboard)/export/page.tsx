@@ -126,7 +126,7 @@ export default function ExportPage() {
       </div>
 
       <p className="text-xs text-muted-foreground text-center">
-        Exports include all transactions in the selected date range sorted by date.
+        {t("footnote")}
       </p>
     </div>
   );

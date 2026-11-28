@@ -53,7 +53,11 @@
     "show": "Show",
     "noMatch": "No transactions match your filters.",
     "recurringOnly": "Show recurring only",
-    "deleteAria": "Delete transaction"
+    "deleteAria": "Delete transaction",
+    "alwaysThisMerchant": "Always for this merchant",
+    "justThisTransaction": "Just this transaction",
+    "resetFilters": "Reset filters",
+    "howApply": "How should this apply?"
   },
   "budgets": {
     "title": "Budgets",
@@ -101,7 +105,8 @@
     "metaDescription": "Haser reads your bank's transaction messages and turns them into spending you can actually see.",
     "close": "Close",
     "toggleTheme": "Toggle theme",
-    "copyApiKey": "Copy API key"
+    "copyApiKey": "Copy API key",
+    "backToSignIn": "Back to sign in"
   },
   "onboarding": {
     "welcome": "Welcome to Haser",
@@ -124,7 +129,11 @@
     "apiKeyLabel": "API key",
     "categoryLabel": "Category",
     "copyItNow": "Copy it now",
-    "pickCategory": "Pick a category"
+    "pickCategory": "Pick a category",
+    "intro": "Let's get your account set up in a few quick steps.",
+    "shortcutHelp": "Install the Haser Shortcut on your iPhone to automatically forward bank SMS to your account.",
+    "skipForNow": "Skip for now",
+    "budgetHelp": "Optional. Add a monthly limit for one category. You'll get an alert when you're close."
   },
   "appearance": {
     "title": "Appearance",
@@ -239,7 +248,8 @@
     "whatWillHappen": "What will happen:",
     "deleteMoveWarning": "All transactions linked to this category will be moved to",
     "otherCategory": "Other",
-    "confirmDelete": "Are you sure you want to delete <b>{category}</b>?"
+    "confirmDelete": "Are you sure you want to delete <b>{category}</b>?",
+    "deleteTitle": "Delete category?"
   },
   "installments": {
     "active": "Active installments",
@@ -285,7 +295,8 @@
     "errPaidExceeds": "Already paid cannot exceed total",
     "errCreateFailed": "Failed to create",
     "newShort": "New",
-    "viaCategory": "via"
+    "viaCategory": "via",
+    "categoryHelp": "Every debit transaction in this category will count toward progress."
   },
   "newTransaction": {
     "title": "Add transaction",
@@ -335,7 +346,8 @@
     "to": "To",
     "generating": "Generating…",
     "downloadCsv": "Download CSV",
-    "downloadPdf": "Download PDF"
+    "downloadPdf": "Download PDF",
+    "footnote": "Exports include all transactions in the selected date range sorted by date."
   },
   "transactionDetail": {
     "notFound": "Transaction not found.",
@@ -380,7 +392,30 @@
     "subtitle": "Manage your plan and track usage",
     "loadFailed": "Failed to load billing data.",
     "unlock": "Unlock the full Haser experience",
-    "welcomePro": "Welcome to Pro! Your plan has been activated."
+    "welcomePro": "Welcome to Pro! Your plan has been activated.",
+    "proName": "Haser Pro",
+    "freeName": "Free Plan",
+    "renews": "Renews {date}",
+    "opening": "Opening…",
+    "manage": "Manage",
+    "redirecting": "Redirecting…",
+    "redirectingCheckout": "Redirecting to checkout…",
+    "upgrade": "Upgrade to Pro",
+    "usageThisMonth": "Usage this month",
+    "usageTransactions": "Transactions",
+    "usageSms": "SMS auto-confirms",
+    "checkoutFailed": "Failed to start checkout",
+    "portalFailed": "Failed to open billing portal",
+    "proUnlimitedTx": "Unlimited transactions",
+    "proUnlimitedSms": "Unlimited SMS auto-confirms",
+    "proExport": "CSV & PDF export",
+    "proBudgetAlerts": "Budget alerts",
+    "proRecurring": "Recurring / subscription detection",
+    "freeTx": "100 transactions / month",
+    "freeSms": "50 SMS auto-confirms / month",
+    "freeNoExport": "No export",
+    "freeNoBudgetAlerts": "No budget alerts",
+    "freeNoRecurring": "No recurring detection"
   },
   "auth": {
     "emailTitle": "Welcome to Haser",
@@ -423,7 +458,13 @@
     "authFailed": "Authentication failed. Your link may be invalid or expired. Please try again.",
     "genericError": "Something went wrong. Please try again.",
     "networkError": "Network error. Please try again.",
-    "change": "Change"
+    "change": "Change",
+    "passwordsMismatch": "Passwords do not match.",
+    "resetInvalid": "This reset link is invalid or has expired.",
+    "hidePassword": "Hide password",
+    "showPassword": "Show password",
+    "updating": "Updating…",
+    "updatePassword": "Update password"
   },
   "shortcut": {
     "addShortcut": "Add Shortcut",

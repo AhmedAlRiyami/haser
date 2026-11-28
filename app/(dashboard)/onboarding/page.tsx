@@ -119,7 +119,7 @@ export default function OnboardingPage() {
               </div>
               <h1 className="font-display text-2xl text-foreground">{t("welcome")}</h1>
               <p className="text-sm text-muted-foreground">
-                Let's get your account set up in a few quick steps.
+                {t("intro")}
               </p>
             </div>
 
@@ -202,7 +202,7 @@ export default function OnboardingPage() {
               </div>
               <h1 className="font-display text-2xl text-foreground">{t("shortcutTitle")}</h1>
               <p className="text-sm text-muted-foreground">
-                Install the Haser Shortcut on your iPhone to automatically forward bank SMS to your account.
+                {t("shortcutHelp")}
               </p>
             </div>
 
@@ -222,7 +222,7 @@ export default function OnboardingPage() {
                 className="w-full text-muted-foreground hover:text-foreground text-sm"
                 onClick={() => setStep(4)}
               >
-                Skip for now
+                {t("skipForNow")}
               </Button>
             </div>
           </>
@@ -234,7 +234,7 @@ export default function OnboardingPage() {
             <div className="text-center space-y-2">
               <h1 className="font-display text-2xl text-foreground">{t("budgetTitle")}</h1>
               <p className="text-sm text-muted-foreground">
-                Optional. Add a monthly limit for one category. You'll get an alert when you're close.
+                {t("budgetHelp")}
               </p>
             </div>
 
