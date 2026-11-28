@@ -70,9 +70,9 @@ export function InstallmentsSection() {
     const totalNum = parseFloat(editTotal);
     const remainingNum = parseFloat(editRemaining);
 
-    if (!totalNum || totalNum <= 0) return setEditError("Total amount must be greater than 0");
-    if (isNaN(remainingNum) || remainingNum < 0) return setEditError("Remaining cannot be negative");
-    if (remainingNum > totalNum) return setEditError("Remaining cannot exceed the total amount");
+    if (!totalNum || totalNum <= 0) return setEditError(t("errTotalPositive"));
+    if (isNaN(remainingNum) || remainingNum < 0) return setEditError(t("errRemainingNegative"));
+    if (remainingNum > totalNum) return setEditError(t("errRemainingExceeds"));
 
     // Remaining = total − already_paid − tracked transactions, so editing
     // Remaining means solving for already_paid with the tracked part fixed.
@@ -93,7 +93,7 @@ export function InstallmentsSection() {
 
     if (!res.ok) {
       const err = await res.json().catch(() => null);
-      setEditError(err?.error ?? "Failed to save");
+      setEditError(err?.error ?? t("errSaveFailed"));
       return;
     }
     setEditTarget(null);
@@ -118,10 +118,10 @@ export function InstallmentsSection() {
     const totalNum = parseFloat(total);
     const paidNum = parseFloat(alreadyPaid || "0");
 
-    if (!name.trim()) return setError("Name is required");
-    if (!totalNum || totalNum <= 0) return setError("Total amount must be greater than 0");
-    if (paidNum < 0) return setError("Already paid cannot be negative");
-    if (paidNum > totalNum) return setError("Already paid cannot exceed total");
+    if (!name.trim()) return setError(t("errNameRequired"));
+    if (!totalNum || totalNum <= 0) return setError(t("errTotalPositive"));
+    if (paidNum < 0) return setError(t("errPaidNegative"));
+    if (paidNum > totalNum) return setError(t("errPaidExceeds"));
 
     setSaving(true);
     const res = await fetch("/api/installments", {
@@ -137,7 +137,7 @@ export function InstallmentsSection() {
 
     if (!res.ok) {
       const err = await res.json();
-      setError(err.error ?? "Failed to create");
+      setError(err.error ?? t("errCreateFailed"));
       setSaving(false);
       return;
     }
@@ -214,14 +214,14 @@ export function InstallmentsSection() {
                 <button
                   onClick={() => openEdit(inst)}
                   className="text-muted-foreground hover:text-foreground transition-colors p-1"
-                  aria-label="Edit installment"
+                  aria-label={t("editAria")}
                 >
                   <Pencil className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setDeleteTarget(inst)}
                   className="text-muted-foreground hover:text-destructive transition-colors p-1"
-                  aria-label="Delete installment"
+                  aria-label={t("deleteAria")}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -230,11 +230,14 @@ export function InstallmentsSection() {
 
             <div className="space-y-1">
               <div className="flex items-baseline justify-between text-xs">
-                <span className="font-mono text-foreground">
+                {/* Each figure is its own bidi isolate, so "OMR 1,200.000"
+                    keeps its own direction instead of being reordered by the
+                    Arabic around it. */}
+                <bdi className="font-mono text-foreground">
                   {fmt(inst.total_paid, { decimals: 3 })}
-                </span>
+                </bdi>
                 <span className="text-muted-foreground">
-                  of <span className="font-mono">{fmt(Number(inst.total_amount), { decimals: 3 })}</span>
+                  {t("paidOf")} <bdi className="font-mono">{fmt(Number(inst.total_amount), { decimals: 3 })}</bdi>
                 </span>
               </div>
               <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
@@ -245,10 +248,10 @@ export function InstallmentsSection() {
               </div>
               <div className="flex items-baseline justify-between text-xs">
                 <span className={isDone ? "text-success font-medium" : "text-muted-foreground"}>
-                  {isDone ? "Paid in full" : `${Math.round(inst.pct)}%`}
+                  {isDone ? t("paidInFull") : `${Math.round(inst.pct)}%`}
                 </span>
                 <span className="text-muted-foreground">
-                  {isDone ? "" : <>Remaining: <span className="font-mono text-foreground">{fmt(inst.remaining, { decimals: 3 })}</span></>}
+                  {isDone ? "" : <>{t("remainingLabel")} <bdi className="font-mono text-foreground">{fmt(inst.remaining, { decimals: 3 })}</bdi></>}
                 </span>
               </div>
             </div>
@@ -293,7 +296,7 @@ export function InstallmentsSection() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="inst-paid">Already paid (optional)</Label>
+              <Label htmlFor="inst-paid">{t("alreadyPaid")}</Label>
               <Input
                 id="inst-paid"
                 type="number"
@@ -305,7 +308,7 @@ export function InstallmentsSection() {
                 className="bg-card border-border font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                If you&apos;ve been paying before tracking, enter what you&apos;ve paid so far.
+                {t("alreadyPaidHint")}
               </p>
             </div>
 
@@ -315,17 +318,17 @@ export function InstallmentsSection() {
                 <SelectTrigger className="bg-card border-border">
                   <SelectValue>
                     {categoryId === "none"
-                      ? "None (manual tracking only)"
+                      ? t("categoryNone")
                       : (() => {
                           const c = categories.find((x) => x.id === categoryId);
-                          return c ? `${c.icon} ${c.name}` : "Select category";
+                          return c ? `${c.icon} ${catName(c.name)}` : t("categorySelect");
                         })()}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="bg-card border-border">
-                  <SelectItem value="none">None (manual tracking only)</SelectItem>
+                  <SelectItem value="none">{t("categoryNone")}</SelectItem>
                   {categories.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                    <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -341,7 +344,7 @@ export function InstallmentsSection() {
               onClick={handleAdd}
               disabled={saving}
             >
-              {saving ? "Creating…" : "Create installment"}
+              {saving ? t("creating") : t("create")}
             </Button>
           </div>
         </DialogContent>
@@ -355,9 +358,12 @@ export function InstallmentsSection() {
             <DialogDescription>
               {editTarget && (
                 <>
-                  Adjust the totals for <span className="font-medium text-foreground">{editTarget.name}</span>.
+                  {t.rich("editDesc", {
+                    name: editTarget.name,
+                    b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                  })}
                   {editTarget.tracked_from_tx > 0 && (
-                    <> {fmt(editTarget.tracked_from_tx, { decimals: 3 })} is tracked from transactions and stays counted.</>
+                    <> {t("editDescTracked", { amount: fmt(editTarget.tracked_from_tx, { decimals: 3 }) })}</>
                   )}
                 </>
               )}
@@ -390,7 +396,7 @@ export function InstallmentsSection() {
                 className="bg-card border-border font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                What&apos;s still left to pay. The paid-so-far figure is worked out from this.
+                {t("remainingHint")}
               </p>
             </div>
 
@@ -401,7 +407,7 @@ export function InstallmentsSection() {
               onClick={handleEditSave}
               disabled={editSaving}
             >
-              {editSaving ? "Saving…" : "Save changes"}
+              {editSaving ? t("saving") : t("saveChanges")}
             </Button>
           </div>
         </DialogContent>
@@ -411,12 +417,14 @@ export function InstallmentsSection() {
       <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>Delete installment?</DialogTitle>
+            <DialogTitle>{t("deleteTitle")}</DialogTitle>
             <DialogDescription>
               {deleteTarget && (
                 <>
-                  This removes <span className="font-medium text-foreground">{deleteTarget.name}</span>.
-                  Your transactions stay intact. Only the installment tracker is removed.
+                  {t.rich("deleteDesc", {
+                    name: deleteTarget.name,
+                    b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                  })}
                 </>
               )}
             </DialogDescription>
