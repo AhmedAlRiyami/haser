@@ -51,7 +51,9 @@
     "applyCategory": "تطبيق الفئة",
     "recurringLabel": "متكررة",
     "show": "عرض",
-    "noMatch": "لا توجد معاملات تطابق عوامل التصفية."
+    "noMatch": "لا توجد معاملات تطابق عوامل التصفية.",
+    "recurringOnly": "عرض المتكررة فقط",
+    "deleteAria": "حذف المعاملة"
   },
   "budgets": {
     "title": "الميزانيات",
@@ -88,7 +90,7 @@
     "delete": "حذف",
     "edit": "تعديل",
     "add": "إضافة",
-    "loading": "جاري التحميل…",
+    "loading": "جارٍ التحميل",
     "saving": "جاري الحفظ…",
     "skip": "تخطي الآن",
     "next": "التالي",
@@ -96,7 +98,10 @@
     "per": "لكل",
     "brand": "حصر",
     "metaTitle": "حصر",
-    "metaDescription": "يقرأ حصر رسائل المعاملات من بنكك ويحوّلها إلى إنفاق تراه بوضوح."
+    "metaDescription": "يقرأ حصر رسائل المعاملات من بنكك ويحوّلها إلى إنفاق تراه بوضوح.",
+    "close": "إغلاق",
+    "toggleTheme": "تبديل المظهر",
+    "copyApiKey": "نسخ مفتاح API"
   },
   "onboarding": {
     "welcome": "مرحباً بك في حصر",
@@ -326,7 +331,11 @@
     "pdf": "PDF",
     "pdfSub": "تقرير منسّق، جاهز للطباعة",
     "failedConnection": "فشل التصدير. تحقّق من اتصالك.",
-    "failedRetry": "فشل التصدير. حاول مرة أخرى."
+    "failedRetry": "فشل التصدير. حاول مرة أخرى.",
+    "to": "إلى",
+    "generating": "جارٍ التجهيز…",
+    "downloadCsv": "تنزيل CSV",
+    "downloadPdf": "تنزيل PDF"
   },
   "transactionDetail": {
     "notFound": "لم يتم العثور على المعاملة.",
@@ -514,6 +523,7 @@
     "other": "أخرى",
     "ownAccounts": "حساباتي",
     "salary": "راتب",
-    "shopping": "تسوّق"
+    "shopping": "تسوّق",
+    "uncategorized": "غير مصنّف"
   }
 }

@@ -67,7 +67,7 @@ export default function ExportPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="to">To</Label>
+              <Label htmlFor="to">{t("to")}</Label>
               <Input
                 id="to"
                 type="date"
@@ -97,8 +97,8 @@ export default function ExportPage() {
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             disabled={loading !== null}
           >
-            {loading === "csv" ? "Generating…" : (
-              <><Download className="h-3.5 w-3.5 mr-1" /> Download CSV</>
+            {loading === "csv" ? t("generating") : (
+              <><Download className="h-3.5 w-3.5 me-1" /> {t("downloadCsv")}</>
             )}
           </Button>
         </button>
@@ -118,8 +118,8 @@ export default function ExportPage() {
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             disabled={loading !== null}
           >
-            {loading === "pdf" ? "Generating…" : (
-              <><Download className="h-3.5 w-3.5 mr-1" /> Download PDF</>
+            {loading === "pdf" ? t("generating") : (
+              <><Download className="h-3.5 w-3.5 me-1" /> {t("downloadPdf")}</>
             )}
           </Button>
         </button>

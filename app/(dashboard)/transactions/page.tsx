@@ -209,7 +209,7 @@ export default function TransactionsPage() {
                 ? "bg-primary/10 border-primary text-accent-strong"
                 : "bg-card border-border text-muted-foreground hover:text-foreground"
             }`}
-            title="Show recurring only"
+            title={t("recurringOnly")}
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t("recurringLabel")}</span>
@@ -302,7 +302,7 @@ export default function TransactionsPage() {
                     </td>
                     <td className="px-2 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       <button
-                        aria-label="Delete transaction"
+                        aria-label={t("deleteAria")}
                         onClick={() => deleteTransaction(tx.id)}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive transition-all"
                       >
@@ -405,6 +405,7 @@ function SwipeableTxCard({
   amount: React.ReactNode;
   onDelete: () => void;
 }) {
+  const t = useTranslations("transactions");
   const [offset, setOffset] = useState(0);
   const startX = useRef(0);
   const dragging = useRef(false);
@@ -447,7 +448,7 @@ function SwipeableTxCard({
           opaque to hide it, which stopped being true for skins with
           translucent surfaces, leaving a red block across every row. */}
       <button
-        aria-label="Delete transaction"
+        aria-label={t("deleteAria")}
         onClick={onDelete}
         aria-hidden={offset === 0}
         tabIndex={offset === 0 ? -1 : 0}

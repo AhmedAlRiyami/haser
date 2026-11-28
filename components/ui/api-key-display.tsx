@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 export function ApiKeyDisplay({ apiKey }: { apiKey: string }) {
+  const t = useTranslations("common");
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -35,7 +37,7 @@ export function ApiKeyDisplay({ apiKey }: { apiKey: string }) {
         variant="ghost"
         className="shrink-0 h-7 px-2 text-xs"
         onClick={copy}
-        aria-label="Copy API key"
+        aria-label={t("copyApiKey")}
       >
         {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
       </Button>

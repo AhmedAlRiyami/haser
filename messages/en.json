@@ -51,7 +51,9 @@
     "applyCategory": "Apply category",
     "recurringLabel": "Recurring",
     "show": "Show",
-    "noMatch": "No transactions match your filters."
+    "noMatch": "No transactions match your filters.",
+    "recurringOnly": "Show recurring only",
+    "deleteAria": "Delete transaction"
   },
   "budgets": {
     "title": "Budgets",
@@ -88,7 +90,7 @@
     "delete": "Delete",
     "edit": "Edit",
     "add": "Add",
-    "loading": "Loading…",
+    "loading": "Loading",
     "saving": "Saving…",
     "skip": "Skip for now",
     "next": "Next",
@@ -96,7 +98,10 @@
     "per": "per",
     "brand": "Haser",
     "metaTitle": "Haser",
-    "metaDescription": "Haser reads your bank's transaction messages and turns them into spending you can actually see."
+    "metaDescription": "Haser reads your bank's transaction messages and turns them into spending you can actually see.",
+    "close": "Close",
+    "toggleTheme": "Toggle theme",
+    "copyApiKey": "Copy API key"
   },
   "onboarding": {
     "welcome": "Welcome to Haser",
@@ -326,7 +331,11 @@
     "pdf": "PDF",
     "pdfSub": "Formatted report, print-ready",
     "failedConnection": "Export failed. Check your connection.",
-    "failedRetry": "Export failed. Please try again."
+    "failedRetry": "Export failed. Please try again.",
+    "to": "To",
+    "generating": "Generating…",
+    "downloadCsv": "Download CSV",
+    "downloadPdf": "Download PDF"
   },
   "transactionDetail": {
     "notFound": "Transaction not found.",
@@ -514,6 +523,7 @@
     "other": "Other",
     "ownAccounts": "Own Accounts",
     "salary": "Salary",
-    "shopping": "Shopping"
+    "shopping": "Shopping",
+    "uncategorized": "Uncategorized"
   }
 }
