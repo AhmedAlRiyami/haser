@@ -187,7 +187,7 @@ export default function DashboardPage() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0 ml-3">
+                    <div className="flex items-center gap-2 shrink-0 ms-3">
                       <RefreshCw className="h-3 w-3 text-muted-foreground opacity-50" />
                       <span className="font-mono text-sm text-foreground">{fmt(s.lastAmount, { decimals: 2 })}</span>
                     </div>

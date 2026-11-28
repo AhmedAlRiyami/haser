@@ -133,7 +133,9 @@
     "intro": "Let's get your account set up in a few quick steps.",
     "shortcutHelp": "Install the Haser Shortcut on your iPhone to automatically forward bank SMS to your account.",
     "skipForNow": "Skip for now",
-    "budgetHelp": "Optional. Add a monthly limit for one category. You'll get an alert when you're close."
+    "budgetHelp": "Optional. Add a monthly limit for one category. You'll get an alert when you're close.",
+    "next": "Next",
+    "doneNext": "Done, next"
   },
   "appearance": {
     "title": "Appearance",
@@ -249,7 +251,8 @@
     "deleteMoveWarning": "All transactions linked to this category will be moved to",
     "otherCategory": "Other",
     "confirmDelete": "Are you sure you want to delete <b>{category}</b>?",
-    "deleteTitle": "Delete category?"
+    "deleteTitle": "Delete category?",
+    "newShort": "New"
   },
   "installments": {
     "active": "Active installments",

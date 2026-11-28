@@ -121,7 +121,7 @@ export default function CategoriesPage() {
           className="bg-primary text-primary-foreground hover:bg-primary/90"
           onClick={() => { setShowAdd(true); setAddError(null); }}
         >
-          <Plus className="h-4 w-4 mr-1" /> New
+          <Plus className="h-4 w-4 me-1" /> {t("newShort")}
         </Button>
       </div>
 

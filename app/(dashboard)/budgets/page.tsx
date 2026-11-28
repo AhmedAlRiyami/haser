@@ -127,7 +127,7 @@ export default function BudgetsPage() {
         </div>
         <Link href="/categories">
           <Button size="sm" variant="outline" className="border-border">
-            <Tag className="h-4 w-4 mr-1" /> {t("categoriesLink")}
+            <Tag className="h-4 w-4 me-1" /> {t("categoriesLink")}
           </Button>
         </Link>
       </div>

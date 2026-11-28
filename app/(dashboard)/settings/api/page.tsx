@@ -125,7 +125,7 @@ export default function ApiKeyPage() {
                 <Button variant="outline" size="sm" className="border-border text-muted-foreground hover:text-foreground" />
               }
             >
-              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> {t("regenerate")}
+              <RefreshCw className="h-3.5 w-3.5 me-1.5" /> {t("regenerate")}
             </DialogTrigger>
             <DialogContent className="bg-card border-border">
               <DialogHeader>

@@ -221,7 +221,7 @@ export default function InboxPage() {
                 disabled={bulk !== null || busy !== null || readyCount === 0}
                 onClick={approveAllReady}
               >
-                <CheckCheck className="h-4 w-4 mr-1" />
+                <CheckCheck className="h-4 w-4 me-1" />
                 {bulk === "approve" ? t("approving") : t("approveAllReady", { count: readyCount })}
               </Button>
               <Button
@@ -231,7 +231,7 @@ export default function InboxPage() {
                 disabled={bulk !== null || busy !== null}
                 onClick={discardAll}
               >
-                <Trash2 className="h-4 w-4 mr-1" />
+                <Trash2 className="h-4 w-4 me-1" />
                 {bulk === "discard" ? t("discarding") : t("discardAll")}
               </Button>
             </div>
@@ -331,7 +331,7 @@ export default function InboxPage() {
                     disabled={busy === item.id || bulk !== null}
                     onClick={() => approve(item)}
                   >
-                    <Check className="h-4 w-4 mr-1" /> {t("approveLabel")}
+                    <Check className="h-4 w-4 me-1" /> {t("approveLabel")}
                   </Button>
                   <Button
                     variant="outline"

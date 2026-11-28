@@ -83,7 +83,7 @@ export function Navbar() {
                   <Icon className="h-4 w-4" />
                   {label}
                   {href === "/inbox" && reviewCount > 0 && (
-                    <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                    <span className="ms-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
                       {reviewCount}
                     </span>
                   )}

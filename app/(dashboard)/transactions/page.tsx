@@ -133,12 +133,12 @@ export default function TransactionsPage() {
         <div className="flex items-center gap-2">
           <Link href="/export">
             <Button size="sm" variant="outline" className="border-border">
-              <Download className="h-4 w-4 mr-1" /> {t("export")}
+              <Download className="h-4 w-4 me-1" /> {t("export")}
             </Button>
           </Link>
           <Link href="/transactions/new">
             <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-              <Plus className="h-4 w-4 mr-1" /> {t("add")}
+              <Plus className="h-4 w-4 me-1" /> {t("add")}
             </Button>
           </Link>
         </div>
@@ -161,7 +161,7 @@ export default function TransactionsPage() {
 
           <Select value={type} onValueChange={(v) => { if (v) { setType(v); setPage(1); } }}>
             <SelectTrigger className="w-36 shrink-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">{t("type")}:</span>
+              <span className="text-sm text-muted-foreground me-1">{t("type")}:</span>
               <SelectValue>{type === "all" ? t("allTypes") : type === "debit" ? t("debit") : t("credit")}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
@@ -176,7 +176,7 @@ export default function TransactionsPage() {
         <div className="flex gap-3">
           <Select value={categoryId} onValueChange={(v) => { if (v) { setCategoryId(v); setPage(1); } }}>
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">{t("category")}:</span>
+              <span className="text-sm text-muted-foreground me-1">{t("category")}:</span>
               <SelectValue>{categoryId === "all" ? t("allCategories") : (categories.find((c) => c.id === categoryId)?.name ?? "—")}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
@@ -189,7 +189,7 @@ export default function TransactionsPage() {
 
           <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">{t("account")}:</span>
+              <span className="text-sm text-muted-foreground me-1">{t("account")}:</span>
               <SelectValue>{account === "all" ? t("allAccounts") : <span className="font-mono text-xs truncate">{account}</span>}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">

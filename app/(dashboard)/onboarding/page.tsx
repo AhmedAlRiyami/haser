@@ -154,7 +154,7 @@ export default function OnboardingPage() {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={saveProfile}
             >
-              {t("continue")} <ArrowRight className="ml-1.5 h-4 w-4" />
+              {t("continue")} <ArrowRight className="ms-1.5 h-4 w-4" />
             </Button>
           </>
         )}
@@ -188,7 +188,7 @@ export default function OnboardingPage() {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => setStep(3)}
             >
-              Next <ArrowRight className="ml-1.5 h-4 w-4" />
+              {t("next")} <ArrowRight className="ms-1.5 h-4 w-4" />
             </Button>
           </>
         )}
@@ -215,7 +215,7 @@ export default function OnboardingPage() {
                 className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                 onClick={() => setStep(4)}
               >
-                Done, next <ArrowRight className="ml-1.5 h-4 w-4" />
+                {t("doneNext")} <ArrowRight className="ms-1.5 h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
