@@ -178,7 +178,7 @@ export function InstallmentsSection() {
           className="h-8 bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
           onClick={() => { setShowAdd(true); setError(null); }}
         >
-          <Plus className="h-3.5 w-3.5 mr-1" /> New
+          <Plus className="h-3.5 w-3.5 me-1" /> {t("newShort")}
         </Button>
       </div>
 
@@ -203,7 +203,7 @@ export function InstallmentsSection() {
                 <div className="min-w-0">
                   <p className="font-medium text-foreground truncate">{inst.name}</p>
                   {inst.category && (
-                    <p className="text-xs text-muted-foreground truncate">via {catName(inst.category.name)}</p>
+                    <p className="text-xs text-muted-foreground truncate">{t("viaCategory")} {catName(inst.category.name)}</p>
                   )}
                 </div>
                 {isDone && (

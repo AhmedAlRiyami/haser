@@ -278,7 +278,9 @@
     "errNameRequired": "Name is required",
     "errPaidNegative": "Already paid cannot be negative",
     "errPaidExceeds": "Already paid cannot exceed total",
-    "errCreateFailed": "Failed to create"
+    "errCreateFailed": "Failed to create",
+    "newShort": "New",
+    "viaCategory": "via"
   },
   "newTransaction": {
     "title": "Add transaction",

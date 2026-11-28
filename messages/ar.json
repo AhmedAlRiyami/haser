@@ -278,7 +278,9 @@
     "errNameRequired": "الاسم مطلوب",
     "errPaidNegative": "المدفوع سابقاً لا يمكن أن يكون سالباً",
     "errPaidExceeds": "المدفوع سابقاً لا يمكن أن يتجاوز الإجمالي",
-    "errCreateFailed": "تعذّر الإنشاء"
+    "errCreateFailed": "تعذّر الإنشاء",
+    "newShort": "جديد",
+    "viaCategory": "عبر"
   },
   "newTransaction": {
     "title": "إضافة معاملة",
