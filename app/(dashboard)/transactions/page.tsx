@@ -343,7 +343,7 @@ export default function TransactionsPage() {
               <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <span className="text-xs min-w-[4rem] text-center">{page} / {totalPages}</span>
+              <bdi className="text-xs min-w-[4rem] text-center">{page} / {totalPages}</bdi>
               <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
                 <ChevronRight className="h-4 w-4" />
               </Button>

@@ -51,9 +51,13 @@ function UsageBar({ count, limit, label }: { count: number; limit: number | null
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted-foreground">{label}</span>
-        <span className={`font-mono font-medium ${isOver ? "text-destructive" : isWarning ? "text-amber-500" : "text-foreground"}`}>
+        {/* "0 / 100" is two number runs either side of a neutral slash, so on
+            an RTL page the algorithm swaps them and the bar reads "100 / 0" —
+            the count used out of nothing. The isolate keeps the pair in the
+            order written. */}
+        <bdi className={`font-mono font-medium ${isOver ? "text-destructive" : isWarning ? "text-amber-500" : "text-foreground"}`}>
           {count}{limit !== null ? ` / ${limit}` : " / ∞"}
-        </span>
+        </bdi>
       </div>
       {limit !== null && (
         <div className="h-2 rounded-full bg-secondary overflow-hidden">
