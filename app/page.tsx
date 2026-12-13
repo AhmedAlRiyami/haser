@@ -33,7 +33,7 @@ const SAMPLE = {
   total: "1,247.500",
   change: "12%",
   merchant: "TAJ HYPERMARKET",
-  card: "0018",
+  card: "0033",
   amount: "5.915",
   bars: [38, 52, 70, 45, 85, 62, 48, 74, 56, 90, 65, 42],
   categories: [

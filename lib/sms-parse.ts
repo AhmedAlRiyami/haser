@@ -51,7 +51,7 @@ function toNumber(raw: string): number {
 
 /**
  * Account / card as the bank shows it. Preserve the masked token verbatim
- * (e.g. `304XXXXXXXX0018`, `402211******1234`, `****0018`) rather than reducing
+ * (e.g. `200XXXXXXXX0033`, `402211******1234`, `****0033`) rather than reducing
  * it to the last four digits. Falls back to a generic mask only when the SMS
  * gives bare labelled digits with no mask of its own.
  */
@@ -83,7 +83,7 @@ function parseMoney(msg: string): ParsedMoney {
 
   // 1. number immediately before/after a currency token. Take the EARLIEST
   //    such pair in the message: the transaction amount leads, the closing
-  //    balance trails ("خصم 1.000 OMR ... رصيدك الحالي هو OMR 173.606").
+  //    balance trails ("خصم 1.000 OMR ... رصيدك الحالي هو OMR 210.450").
   //    The balance is always quoted in the account's own currency, so reading
   //    the earliest pair also keeps the foreign amount from being relabelled.
   let best: { index: number; value: number; currency: string | null } | null = null;
@@ -231,7 +231,7 @@ export type ParsedTransfer = {
 
 /**
  * Transfer between the user's own accounts: "OMR 155.000 is debited from your
- * A/C 0304XXXXXXXX0026 and credited to your A/C 0304XXXXXXXX0018 on
+ * A/C 0200XXXXXXXX0022 and credited to your A/C 0200XXXXXXXX0033 on
  * 01/08/2026 18:47:34." Both sides are the user's, so this is neither spending
  * nor income — the caller records a linked debit + credit pair instead.
  */

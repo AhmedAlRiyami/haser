@@ -6,9 +6,9 @@ import { extractWithLocalModel } from "../lib/ai-extract";
 
 const samples = [
   // A shape the regex struggles with: no "at/to/from" merchant marker
-  "Dear customer, OMR 4.500 debited card ****0018 SPINNEYS MUSCAT 12/07/2026. Avl bal OMR 231.400",
+  "Dear customer, OMR 4.500 debited card ****0033 SPINNEYS MUSCAT 12/07/2026. Avl bal OMR 98.750",
   // Arabic credit
-  "تم إيداع مبلغ 850.000 ر.ع في حساب ****3321 راتب شهر يوليو بتاريخ 2026-07-01",
+  "تم إيداع مبلغ 850.000 ر.ع في حساب ****4455 راتب شهر يوليو بتاريخ 2026-07-01",
 ];
 
 async function main() {

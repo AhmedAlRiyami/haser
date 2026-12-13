@@ -65,7 +65,7 @@ function findAmountSpan(msg: string, amount: number): Span | null {
 }
 
 function findAccountSpan(msg: string, account: string): Span | null {
-  // Prefer locating the full masked token (e.g. 304XXXXXXXX0018) so the
+  // Prefer locating the full masked token (e.g. 200XXXXXXXX0033) so the
   // template captures the whole account as the bank formats it.
   if (/[*x×•·]/i.test(account)) {
     const idx = msg.toUpperCase().indexOf(account.toUpperCase());
