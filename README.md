@@ -98,7 +98,7 @@ haser/
 
 - **Hashed API keys.** SMS API keys are random 256-bit tokens stored only as SHA-256 hashes. The key is shown once when it is created.
 - **Key regeneration and revocation.** Users can regenerate their key at any time, which invalidates the old one, and admins can revoke a user's key.
-- **Row-level security.** RLS is enabled on every table. Server routes use the service-role key, which is never sent to the browser.
+- **Row-level security.** RLS is enabled on every table. With the public anon key a user can read only their own rows (plus shared defaults) and change only rows they own; the `users` table, which holds the admin flag, is read-only. All writes go through server routes using the service-role key, which is never sent to the browser.
 - **Input validation.** Request bodies are validated with Zod schemas before they reach the database.
 - **Route protection.** `proxy.ts` redirects signed-out visitors away from app pages, and every `/api/admin/*` route checks the admin flag.
 

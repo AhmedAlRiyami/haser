@@ -1,12 +1,13 @@
 -- Migration 000: Base schema for a new Supabase project.
 --
--- A snapshot of the production `public` schema after migrations 001-010:
--- tables, constraints, indexes, row-level security policies and the global
--- default categories. Earlier tables were created through Prisma and the
--- Supabase dashboard, so 001-010 alone cannot build a database from scratch.
+-- A snapshot of the production `public` schema after every numbered migration
+-- (currently 001-011): tables, constraints, indexes, row-level security
+-- policies and the global default categories. Earlier tables were created
+-- through Prisma and the Supabase dashboard, so the numbered migrations alone
+-- cannot build a database from scratch.
 --
--- On a NEW project, run this file only, then any migration numbered above 010.
--- Do not run 001-010 on a new project: their changes are already included here.
+-- On a NEW project, run this file only. The numbered migrations are the
+-- history of the production database and are already included here.
 -- See migrations/README.md.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -188,7 +189,9 @@ CREATE TABLE usage (
 
 -- ------------------------------------------------- row-level security ----
 -- Server routes use the service-role client, which bypasses these policies.
--- They guard any query made with the public anon key and a user session.
+-- Queries made with the public anon key only ever read, so users can read their
+-- own rows (plus default categories and global templates) and change only rows
+-- they own. The users table is read-only to them: see 011_tighten_rls_policies.sql.
 ALTER TABLE users                    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE categories               ENABLE ROW LEVEL SECURITY;
 ALTER TABLE transactions             ENABLE ROW LEVEL SECURITY;
@@ -202,17 +205,20 @@ ALTER TABLE notification_preferences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE subscriptions            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE usage                    ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "own user row" ON users
-  FOR ALL USING (id = auth.uid()) WITH CHECK (id = auth.uid());
 CREATE POLICY "users_select_own" ON users
   FOR SELECT USING (auth.uid() = id);
-CREATE POLICY "users_update_own" ON users
-  FOR UPDATE USING (auth.uid() = id);
-CREATE POLICY "users_insert_trigger" ON users
-  FOR INSERT WITH CHECK (true);
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON users FROM anon, authenticated;
 
-CREATE POLICY "own or global categories" ON categories
-  FOR ALL USING (user_id = auth.uid() OR is_default = true) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "read own or default categories" ON categories
+  FOR SELECT USING (user_id = auth.uid() OR is_default = true);
+CREATE POLICY "insert own categories" ON categories
+  FOR INSERT WITH CHECK (user_id = auth.uid() AND is_default = false);
+CREATE POLICY "update own categories" ON categories
+  FOR UPDATE USING (user_id = auth.uid() AND is_default = false)
+  WITH CHECK (user_id = auth.uid() AND is_default = false);
+CREATE POLICY "delete own categories" ON categories
+  FOR DELETE USING (user_id = auth.uid() AND is_default = false);
+REVOKE TRUNCATE ON categories FROM anon, authenticated;
 
 CREATE POLICY "own transactions" ON transactions
   FOR ALL USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
@@ -232,8 +238,15 @@ CREATE POLICY "Users manage own installments" ON installments
 CREATE POLICY "user_isolation" ON sms_inbox
   FOR ALL USING (user_id = auth.uid());
 
-CREATE POLICY "user_isolation" ON sms_templates
-  FOR ALL USING (user_id = auth.uid() OR user_id IS NULL);
+CREATE POLICY "read own or global templates" ON sms_templates
+  FOR SELECT USING (user_id = auth.uid() OR user_id IS NULL);
+CREATE POLICY "insert own templates" ON sms_templates
+  FOR INSERT WITH CHECK (user_id = auth.uid());
+CREATE POLICY "update own templates" ON sms_templates
+  FOR UPDATE USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "delete own templates" ON sms_templates
+  FOR DELETE USING (user_id = auth.uid());
+REVOKE TRUNCATE ON sms_templates FROM anon, authenticated;
 
 CREATE POLICY "user_isolation" ON notification_preferences
   FOR ALL USING (user_id = auth.uid());
