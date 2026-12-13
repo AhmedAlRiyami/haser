@@ -4,7 +4,7 @@ import { Geist, Geist_Mono, Fraunces, Cairo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SkinProvider } from "@/components/theme/skin-provider";
 import { SKIN_COOKIE, isSkin, resolveSkin, skinSurface } from "@/lib/theme";
 import "./globals.css";
