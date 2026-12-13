@@ -1,6 +1,6 @@
 /**
  * Data access layer using Supabase JS client.
- * Authoritative type registry for all DB tables. See SCHEMA.md for the full schema.
+ * Authoritative type registry for all DB tables. See migrations/000_base_schema.sql for the full schema.
  */
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
