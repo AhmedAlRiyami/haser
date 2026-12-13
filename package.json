@@ -2,10 +2,21 @@
   "name": "haser",
   "version": "0.1.0",
   "private": true,
+  "description": "Bilingual (Arabic/English) personal finance tracker that turns bank SMS messages into categorized transactions.",
+  "author": "Ahmed Al Riyami",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AhmedAlRiyami/haser.git"
+  },
+  "homepage": "https://haser.vercel.app",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -40,6 +51,10 @@
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.2.6",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
