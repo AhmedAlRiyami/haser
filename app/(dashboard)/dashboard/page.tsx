@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Hash, RefreshCw } from "lucide-react";
 import type { Transaction } from "@/lib/db";
-import { createClient } from "@/lib/supabase";
 import { useLocale, useTranslations } from "next-intl";
 import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { AnimatedNumber } from "@/components/ui/animated-number";
@@ -197,7 +196,7 @@ export default function DashboardPage() {
               {subscriptions.length > 5 && (
                 <p className="text-xs text-muted-foreground text-center pt-1">
                   +{subscriptions.length - 5} more ·{" "}
-                  <a href="/transactions?recurring=true" className="text-accent-strong hover:underline">{t("viewAll")}</a>
+                  <Link href="/transactions?recurring=true" className="text-accent-strong hover:underline">{t("viewAll")}</Link>
                 </p>
               )}
             </div>
