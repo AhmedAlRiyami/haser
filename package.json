@@ -4,6 +4,7 @@
   "private": true,
   "description": "Bilingual (Arabic/English) personal finance tracker that turns bank SMS messages into categorized transactions.",
   "author": "Ahmed Al Riyami",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AhmedAlRiyami/haser.git"

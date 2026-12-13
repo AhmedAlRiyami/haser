@@ -170,3 +170,7 @@ From the [enhancement plan](docs/ENHANCEMENT_PLAN.md):
 ## Author
 
 **Ahmed Al Riyami**: [LinkedIn](https://www.linkedin.com/in/ahmdalriyami) · [GitHub](https://github.com/AhmedAlRiyami)
+
+## License
+
+[MIT](LICENSE)
