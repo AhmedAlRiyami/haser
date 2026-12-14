@@ -27,7 +27,8 @@
     "perMonth": "/ mo",
     "timesDetected": "× detected · last ",
     "noTransactionsThisMonth": "No transactions this month.",
-    "loadFailed": "Failed to load data."
+    "loadFailed": "Failed to load data.",
+    "noSpendingData": "No spending data"
   },
   "transactions": {
     "title": "Transactions",
@@ -50,7 +51,13 @@
     "applyCategory": "Apply category",
     "recurringLabel": "Recurring",
     "show": "Show",
-    "noMatch": "No transactions match your filters."
+    "noMatch": "No transactions match your filters.",
+    "recurringOnly": "Show recurring only",
+    "deleteAria": "Delete transaction",
+    "alwaysThisMerchant": "Always for this merchant",
+    "justThisTransaction": "Just this transaction",
+    "resetFilters": "Reset filters",
+    "howApply": "How should this apply?"
   },
   "budgets": {
     "title": "Budgets",
@@ -68,7 +75,11 @@
     "deleteLabel": "Remove budget",
     "subtitle": "Monthly limits and long-term installments",
     "categoriesLink": "Categories",
-    "installmentsTitle": "Installments"
+    "installmentsTitle": "Installments",
+    "set": "Set",
+    "noBudgets": "You haven't set any budgets yet.",
+    "removeBudget": "Remove budget",
+    "spentOf": "of"
   },
   "settings": {
     "title": "Settings",
@@ -83,7 +94,7 @@
     "delete": "Delete",
     "edit": "Edit",
     "add": "Add",
-    "loading": "Loading…",
+    "loading": "Loading",
     "saving": "Saving…",
     "skip": "Skip for now",
     "next": "Next",
@@ -91,7 +102,11 @@
     "per": "per",
     "brand": "Haser",
     "metaTitle": "Haser",
-    "metaDescription": "Haser reads your bank's transaction messages and turns them into spending you can actually see."
+    "metaDescription": "Haser reads your bank's transaction messages and turns them into spending you can actually see.",
+    "close": "Close",
+    "toggleTheme": "Toggle theme",
+    "copyApiKey": "Copy API key",
+    "backToSignIn": "Back to sign in"
   },
   "onboarding": {
     "welcome": "Welcome to Haser",
@@ -114,7 +129,14 @@
     "apiKeyLabel": "API key",
     "categoryLabel": "Category",
     "copyItNow": "Copy it now",
-    "pickCategory": "Pick a category"
+    "pickCategory": "Pick a category",
+    "intro": "Let's get your account set up in a few quick steps.",
+    "shortcutHelp": "Install the Haser Shortcut on your iPhone to automatically forward bank SMS to your account.",
+    "skipForNow": "Skip for now",
+    "budgetHelp": "Optional. Add a monthly limit for one category. You'll get an alert when you're close.",
+    "next": "Next",
+    "doneNext": "Done, next",
+    "keyRevealed": "Key already revealed. Find it under <b>Settings → API Key</b>."
   },
   "appearance": {
     "title": "Appearance",
@@ -192,7 +214,23 @@
     "accountLabel": "Account",
     "dateLabel": "Date",
     "debitLabel": "Debit",
-    "creditLabel": "Credit"
+    "creditLabel": "Credit",
+    "currencyLabel": "Currency",
+    "subtitle": "Bank messages waiting to be confirmed. Nothing is added to your transactions until you approve it.",
+    "pendingSummary": "{pending} pending · {ready} ready to approve",
+    "approveAllReady": "Approve all ready ({count})",
+    "approving": "Approving…",
+    "discardAll": "Discard all",
+    "discarding": "Discarding…",
+    "approveLabel": "Approve",
+    "discardLabel": "Discard",
+    "uncategorized": "Uncategorized",
+    "selectPlaceholder": "Select…",
+    "checkFields": "Check: {fields}",
+    "fieldAmount": "amount",
+    "fieldMerchant": "merchant",
+    "fieldAccount": "account",
+    "fieldType": "type"
   },
   "categories": {
     "title": "Categories",
@@ -209,7 +247,13 @@
     "deleteBudgetWarning": "Any budget set for this category will be removed",
     "deleteRulesWarning": "Any merchant rules using this category will be cleared",
     "defaultLabel": "Default",
-    "customLabel": "Custom"
+    "customLabel": "Custom",
+    "whatWillHappen": "What will happen:",
+    "deleteMoveWarning": "All transactions linked to this category will be moved to",
+    "otherCategory": "Other",
+    "confirmDelete": "Are you sure you want to delete <b>{category}</b>?",
+    "deleteTitle": "Delete category?",
+    "newShort": "New"
   },
   "installments": {
     "active": "Active installments",
@@ -227,7 +271,37 @@
     "delete": "Delete",
     "cancel": "Cancel",
     "pageTitle": "Installments",
-    "pageSubtitle": "Track loans, financing, and payment plans. Transactions in a linked category count toward progress automatically."
+    "pageSubtitle": "Track loans, financing, and payment plans. Transactions in a linked category count toward progress automatically.",
+    "editAria": "Edit installment",
+    "deleteAria": "Delete installment",
+    "paidOf": "of",
+    "paidInFull": "Paid in full",
+    "remainingLabel": "Remaining:",
+    "alreadyPaid": "Already paid (optional)",
+    "alreadyPaidHint": "If you've been paying before tracking, enter what you've paid so far.",
+    "categoryNone": "None (manual tracking only)",
+    "categorySelect": "Select category",
+    "creating": "Creating…",
+    "create": "Create installment",
+    "remainingHint": "What's still left to pay. The paid-so-far figure is worked out from this.",
+    "saving": "Saving…",
+    "saveChanges": "Save changes",
+    "editDesc": "Adjust the totals for <b>{name}</b>.",
+    "editDescTracked": "{amount} is tracked from transactions and stays counted.",
+    "deleteTitle": "Delete installment?",
+    "deleteDesc": "This removes <b>{name}</b>. Your transactions stay intact. Only the installment tracker is removed.",
+    "errTotalPositive": "Total amount must be greater than 0",
+    "errRemainingNegative": "Remaining cannot be negative",
+    "errRemainingExceeds": "Remaining cannot exceed the total amount",
+    "errSaveFailed": "Failed to save",
+    "errNameRequired": "Name is required",
+    "errPaidNegative": "Already paid cannot be negative",
+    "errPaidExceeds": "Already paid cannot exceed total",
+    "errCreateFailed": "Failed to create",
+    "newShort": "New",
+    "viaCategory": "via",
+    "categoryHelp": "Every debit transaction in this category will count toward progress.",
+    "noneSub": "Track a loan, financing, or any payment plan over time."
   },
   "newTransaction": {
     "title": "Add transaction",
@@ -238,7 +312,29 @@
     "amountPlaceholder": "0.00",
     "notePlaceholder": "Optional note…",
     "merchantPlaceholder": "e.g. Starbucks",
-    "accountPlaceholder": "e.g. 1234"
+    "accountPlaceholder": "e.g. 1234",
+    "back": "Back",
+    "merchant": "Merchant",
+    "amount": "Amount",
+    "date": "Date",
+    "currency": "Currency",
+    "account": "Account (last 4 digits)",
+    "debitOption": "Debit (expense)",
+    "creditOption": "Credit (income)",
+    "save": "Save transaction",
+    "saving": "Saving…",
+    "saveFailed": "Couldn't save.",
+    "pasteTitle": "Paste a bank message",
+    "pasteHint": "Paste the message and we'll fill the fields for you. Check them before saving.",
+    "pastePlaceholder": "Paste the bank's message here, exactly as you received it…",
+    "pasteAction": "Extract details",
+    "pasteWorking": "Reading…",
+    "pasteClear": "Clear",
+    "pasteEmpty": "Paste the message first.",
+    "pasteFailed": "Couldn't read that message.",
+    "pasteNothing": "Nothing could be read from that message. Fill the fields in by hand.",
+    "pasteFilled": "Fields filled in. Check them before saving.",
+    "pasteMissing": "Not recognised: {fields}"
   },
   "export": {
     "title": "Export",
@@ -251,7 +347,12 @@
     "pdf": "PDF",
     "pdfSub": "Formatted report, print-ready",
     "failedConnection": "Export failed. Check your connection.",
-    "failedRetry": "Export failed. Please try again."
+    "failedRetry": "Export failed. Please try again.",
+    "to": "To",
+    "generating": "Generating…",
+    "downloadCsv": "Download CSV",
+    "downloadPdf": "Download PDF",
+    "footnote": "Exports include all transactions in the selected date range sorted by date."
   },
   "transactionDetail": {
     "notFound": "Transaction not found.",
@@ -263,7 +364,15 @@
     "applyCategory": "Apply category",
     "cancel": "Cancel",
     "notePlaceholder": "Add a note…",
-    "categoryPlaceholder": "Select category"
+    "categoryPlaceholder": "Select category",
+    "chargedAbroad": "Charged in a foreign currency, not converted",
+    "deleteTitle": "Delete transaction?",
+    "deleteDesc": "This will permanently remove {merchant} ({amount}) from your records.",
+    "deleting": "Deleting…",
+    "delete": "Delete",
+    "amountAboveZero": "Enter an amount above 0.",
+    "typeDebit": "Debit (money out)",
+    "typeCredit": "Credit (money in)"
   },
   "apiKey": {
     "title": "API key",
@@ -291,7 +400,30 @@
     "subtitle": "Manage your plan and track usage",
     "loadFailed": "Failed to load billing data.",
     "unlock": "Unlock the full Haser experience",
-    "welcomePro": "Welcome to Pro! Your plan has been activated."
+    "welcomePro": "Welcome to Pro! Your plan has been activated.",
+    "proName": "Haser Pro",
+    "freeName": "Free Plan",
+    "renews": "Renews {date}",
+    "opening": "Opening…",
+    "manage": "Manage",
+    "redirecting": "Redirecting…",
+    "redirectingCheckout": "Redirecting to checkout…",
+    "upgrade": "Upgrade to Pro",
+    "usageThisMonth": "Usage this month",
+    "usageTransactions": "Transactions",
+    "usageSms": "SMS auto-confirms",
+    "checkoutFailed": "Failed to start checkout",
+    "portalFailed": "Failed to open billing portal",
+    "proUnlimitedTx": "Unlimited transactions",
+    "proUnlimitedSms": "Unlimited SMS auto-confirms",
+    "proExport": "CSV & PDF export",
+    "proBudgetAlerts": "Budget alerts",
+    "proRecurring": "Recurring / subscription detection",
+    "freeTx": "100 transactions / month",
+    "freeSms": "50 SMS auto-confirms / month",
+    "freeNoExport": "No export",
+    "freeNoBudgetAlerts": "No budget alerts",
+    "freeNoRecurring": "No recurring detection"
   },
   "auth": {
     "emailTitle": "Welcome to Haser",
@@ -318,7 +450,29 @@
     "repeatPassword": "Repeat your password",
     "checkPhone": "Check your phone",
     "verificationCode": "Verification code",
-    "enterCode": "Enter the 6-digit code we sent you"
+    "enterCode": "Enter the 6-digit code we sent you",
+    "continueAction": "Continue",
+    "checking": "Checking…",
+    "passwordPlaceholder": "Enter your password",
+    "forgotPassword": "Forgot password?",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account…",
+    "resetSentBody": "If an account exists for {email}, a reset link is on its way. The link expires after a short time.",
+    "confirmSentBody": "We sent a confirmation link to {email}. Click it to activate your account and sign in.",
+    "backToSignIn": "Back to sign in",
+    "back": "Back",
+    "authFailed": "Authentication failed. Your link may be invalid or expired. Please try again.",
+    "genericError": "Something went wrong. Please try again.",
+    "networkError": "Network error. Please try again.",
+    "change": "Change",
+    "passwordsMismatch": "Passwords do not match.",
+    "resetInvalid": "This reset link is invalid or has expired.",
+    "hidePassword": "Hide password",
+    "showPassword": "Show password",
+    "updating": "Updating…",
+    "updatePassword": "Update password"
   },
   "shortcut": {
     "addShortcut": "Add Shortcut",
@@ -408,5 +562,17 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "contact": "Contact"
+  },
+  "defaultCategories": {
+    "bills": "Bills",
+    "carFuel": "Car Fuel",
+    "entertainment": "Entertainment",
+    "food": "Food",
+    "healthcare": "Healthcare",
+    "other": "Other",
+    "ownAccounts": "Own Accounts",
+    "salary": "Salary",
+    "shopping": "Shopping",
+    "uncategorized": "Uncategorized"
   }
 }

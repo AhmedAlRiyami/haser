@@ -11,6 +11,7 @@ const manualSchema = z.object({
   account: z.string().default("manual"),
   category_id: z.string().uuid().nullable().optional(),
   note: z.string().nullable().optional(),
+  currency: z.string().regex(/^[A-Za-z]{3}$/).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -30,12 +31,24 @@ export async function POST(request: NextRequest) {
 
   const { merchant, amount, date, type, account, category_id, note } = parsed.data;
 
+  // Omitted → the account holder's own currency (the column's old behaviour).
+  let currency = parsed.data.currency?.toUpperCase();
+  if (!currency) {
+    const { data: profile } = await dbAdmin
+      .from("users")
+      .select("currency")
+      .eq("id", user.id)
+      .maybeSingle();
+    currency = profile?.currency ?? "OMR";
+  }
+
   const { data, error } = await dbAdmin
     .from("transactions")
     .insert({
       user_id: user.id,
       account,
       amount,
+      currency,
       merchant,
       type,
       category_id: category_id ?? null,

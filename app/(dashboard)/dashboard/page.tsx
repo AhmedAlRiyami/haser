@@ -12,6 +12,7 @@ import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Hash, RefreshCw } 
 import type { Transaction } from "@/lib/db";
 import { createClient } from "@/lib/supabase";
 import { useLocale, useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
@@ -76,8 +77,9 @@ export default function DashboardPage() {
   }
 
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
-  const { fmt, currency } = useCurrency();
+  const { fmt, fmtTx, currency } = useCurrency();
   const t = useTranslations("dashboard");
+  const catName = useCategoryName();
   const locale = useLocale();
 
   return (
@@ -130,7 +132,7 @@ export default function DashboardPage() {
               value={String(summary.transactionCount)}
               amount={summary.transactionCount}
               icon={<Hash className="h-4 w-4 text-muted-foreground" />}
-              sub={summary.biggestCategory ? `${t("topCategory")}${summary.biggestCategory.icon} ${summary.biggestCategory.name}` : undefined}
+              sub={summary.biggestCategory ? `${t("topCategory")}${summary.biggestCategory.icon} ${catName(summary.biggestCategory.name)}` : undefined}
             />
           </div>
 
@@ -155,7 +157,7 @@ export default function DashboardPage() {
                   <div key={b.id} className="space-y-1">
                     <div className="flex items-center gap-2 text-sm text-foreground">
                       <span>{b.category?.icon}</span>
-                      <span>{b.category?.name}</span>
+                      <span>{catName(b.category?.name)}</span>
                     </div>
                     <BudgetProgress spent={b.spent} limit={b.limit} currency={currency} />
                   </div>
@@ -185,7 +187,7 @@ export default function DashboardPage() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0 ml-3">
+                    <div className="flex items-center gap-2 shrink-0 ms-3">
                       <RefreshCw className="h-3 w-3 text-muted-foreground opacity-50" />
                       <span className="font-mono text-sm text-foreground">{fmt(s.lastAmount, { decimals: 2 })}</span>
                     </div>
@@ -230,7 +232,7 @@ export default function DashboardPage() {
                     </div>
                     <span className={`font-mono text-sm font-medium ${tx.type === "credit" ? "text-success" : "text-foreground"}`}>
                       {tx.type === "credit" ? "+" : "-"}
-                      {fmt(Number(tx.amount), { decimals: 3 })}
+                      {fmtTx(Number(tx.amount), tx.currency)}
                     </span>
                   </Link>
                 ))}

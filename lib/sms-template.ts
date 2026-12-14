@@ -14,6 +14,7 @@
 import { createHash } from "crypto";
 import { classifyType, type TxType } from "@/lib/classify-type";
 import { dayAtCurrentTime } from "@/lib/transaction-date";
+import { cleanMerchant, detectCurrency } from "@/lib/sms-parse";
 
 type Group = "amount" | "account" | "merchant" | "date";
 type Span = { start: number; len: number; group: Group };
@@ -172,6 +173,7 @@ export function deriveTemplate(
 
 export type AppliedTemplate = {
   amount: number;
+  currency: string | null;
   merchant: string;
   account: string;
   type: TxType;
@@ -198,13 +200,13 @@ export function applyTemplate(
   const amount = num(amountMatch[0]);
   if (!amount || amount <= 0) return null;
 
-  // Same cleanup the parser applies: drop a glued terminal/site code prefix
-  // and trailing punctuation / RTL-artifact angle brackets.
-  const merchant = (groups.merchant ?? "")
-    .trim()
-    .replace(/^[\d\s-]+(?=[A-Za-z؀-ۿ])/, "")
-    .replace(/[.،,;:<>«»\s]+$/, "");
-  if (merchant.length < 2) return null;
+  // The very cleanup the heuristic parser applies, not a weaker copy of it: a
+  // capture group ends wherever the next literal begins, so it keeps the ref
+  // numbers and phone-ref remnants ("BASE44 1270530785 +") that cleanMerchant
+  // knows to drop. Returning null here is the safe outcome — the message goes
+  // to review instead of being auto-confirmed under a one-off name.
+  const merchant = cleanMerchant(groups.merchant ?? "");
+  if (!merchant || merchant.length < 2) return null;
 
   const accountRaw = (groups.account ?? "").trim();
   if (accountRaw.replace(/\D/g, "").length < 3) return null;
@@ -220,5 +222,10 @@ export function applyTemplate(
       : new Date().toISOString();
   }
 
-  return { amount, merchant: merchant.slice(0, 60), account, type, date };
+  // The pattern itself can't carry the currency: `escapeLiteral` wildcards the
+  // short ALL-CAPS token, so one template matches "used for OMR 7.921" and
+  // "used for USD 89.00" alike. Read it from the message instead.
+  const currency = detectCurrency(msg);
+
+  return { amount, currency, merchant: merchant.slice(0, 60), account, type, date };
 }

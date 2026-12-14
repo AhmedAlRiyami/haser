@@ -27,7 +27,8 @@
     "perMonth": "/ شهر",
     "timesDetected": "× مكتشفة · آخر ",
     "noTransactionsThisMonth": "لا توجد معاملات هذا الشهر.",
-    "loadFailed": "تعذّر تحميل البيانات."
+    "loadFailed": "تعذّر تحميل البيانات.",
+    "noSpendingData": "لا يوجد إنفاق لعرضه"
   },
   "transactions": {
     "title": "المعاملات",
@@ -50,7 +51,13 @@
     "applyCategory": "تطبيق الفئة",
     "recurringLabel": "متكررة",
     "show": "عرض",
-    "noMatch": "لا توجد معاملات تطابق عوامل التصفية."
+    "noMatch": "لا توجد معاملات تطابق عوامل التصفية.",
+    "recurringOnly": "عرض المتكررة فقط",
+    "deleteAria": "حذف المعاملة",
+    "alwaysThisMerchant": "دائماً لهذا التاجر",
+    "justThisTransaction": "هذه المعاملة فقط",
+    "resetFilters": "إعادة ضبط عوامل التصفية",
+    "howApply": "كيف تريد تطبيق هذا؟"
   },
   "budgets": {
     "title": "الميزانيات",
@@ -68,7 +75,11 @@
     "deleteLabel": "إزالة الميزانية",
     "subtitle": "حدود شهرية وأقساط طويلة الأجل",
     "categoriesLink": "الفئات",
-    "installmentsTitle": "الأقساط"
+    "installmentsTitle": "الأقساط",
+    "set": "تحديد",
+    "noBudgets": "لم تحدّد أي ميزانية بعد.",
+    "removeBudget": "إزالة الميزانية",
+    "spentOf": "من"
   },
   "settings": {
     "title": "الإعدادات",
@@ -83,7 +94,7 @@
     "delete": "حذف",
     "edit": "تعديل",
     "add": "إضافة",
-    "loading": "جاري التحميل…",
+    "loading": "جارٍ التحميل",
     "saving": "جاري الحفظ…",
     "skip": "تخطي الآن",
     "next": "التالي",
@@ -91,7 +102,11 @@
     "per": "لكل",
     "brand": "حصر",
     "metaTitle": "حصر",
-    "metaDescription": "يقرأ حصر رسائل المعاملات من بنكك ويحوّلها إلى إنفاق تراه بوضوح."
+    "metaDescription": "يقرأ حصر رسائل المعاملات من بنكك ويحوّلها إلى إنفاق تراه بوضوح.",
+    "close": "إغلاق",
+    "toggleTheme": "تبديل المظهر",
+    "copyApiKey": "نسخ مفتاح API",
+    "backToSignIn": "العودة لتسجيل الدخول"
   },
   "onboarding": {
     "welcome": "مرحباً بك في حصر",
@@ -114,7 +129,14 @@
     "apiKeyLabel": "مفتاح API",
     "categoryLabel": "الفئة",
     "copyItNow": "انسخه الآن",
-    "pickCategory": "اختر فئة"
+    "pickCategory": "اختر فئة",
+    "intro": "لنجهّز حسابك في خطوات سريعة.",
+    "shortcutHelp": "ثبّت اختصار حصر على الآيفون ليحوّل رسائل البنك تلقائياً إلى حسابك.",
+    "skipForNow": "تخطَّ الآن",
+    "budgetHelp": "اختياري. أضف حداً شهرياً لفئة واحدة، وسيصلك تنبيه عند اقترابك منه.",
+    "next": "التالي",
+    "doneNext": "تم، التالي",
+    "keyRevealed": "تم عرض المفتاح مسبقاً. تجده في <b>الإعدادات ← مفتاح API</b>."
   },
   "appearance": {
     "title": "المظهر",
@@ -192,7 +214,23 @@
     "accountLabel": "الحساب",
     "dateLabel": "التاريخ",
     "debitLabel": "مدين",
-    "creditLabel": "دائن"
+    "creditLabel": "دائن",
+    "currencyLabel": "العملة",
+    "subtitle": "رسائل البنك في انتظار التأكيد. لا شيء يُضاف إلى معاملاتك قبل موافقتك.",
+    "pendingSummary": "{pending} في الانتظار · {ready} جاهزة للموافقة",
+    "approveAllReady": "وافق على الجاهزة ({count})",
+    "approving": "جارٍ الموافقة…",
+    "discardAll": "تجاهل الكل",
+    "discarding": "جارٍ التجاهل…",
+    "approveLabel": "موافقة",
+    "discardLabel": "تجاهل",
+    "uncategorized": "غير مصنّف",
+    "selectPlaceholder": "اختر…",
+    "checkFields": "تحقّق: {fields}",
+    "fieldAmount": "المبلغ",
+    "fieldMerchant": "التاجر",
+    "fieldAccount": "الحساب",
+    "fieldType": "النوع"
   },
   "categories": {
     "title": "الفئات",
@@ -209,7 +247,13 @@
     "deleteBudgetWarning": "ستُزال أي ميزانية محدّدة لهذه الفئة",
     "deleteRulesWarning": "ستُلغى أي قواعد تاجر تستخدم هذه الفئة",
     "defaultLabel": "افتراضية",
-    "customLabel": "مخصّصة"
+    "customLabel": "مخصّصة",
+    "whatWillHappen": "ما سيحدث:",
+    "deleteMoveWarning": "ستُنقل كل المعاملات المرتبطة بهذه الفئة إلى",
+    "otherCategory": "أخرى",
+    "confirmDelete": "متأكد أنك تريد حذف <b>{category}</b>؟",
+    "deleteTitle": "حذف الفئة؟",
+    "newShort": "جديد"
   },
   "installments": {
     "active": "الأقساط النشطة",
@@ -227,7 +271,37 @@
     "delete": "حذف",
     "cancel": "إلغاء",
     "pageTitle": "الأقساط",
-    "pageSubtitle": "تابع القروض والتمويل وخطط السداد. تُحتسب المعاملات في الفئة المرتبطة ضمن التقدّم تلقائياً."
+    "pageSubtitle": "تابع القروض والتمويل وخطط السداد. تُحتسب المعاملات في الفئة المرتبطة ضمن التقدّم تلقائياً.",
+    "editAria": "تعديل القسط",
+    "deleteAria": "حذف القسط",
+    "paidOf": "من",
+    "paidInFull": "مدفوع بالكامل",
+    "remainingLabel": "المتبقي:",
+    "alreadyPaid": "المدفوع سابقاً (اختياري)",
+    "alreadyPaidHint": "إذا كنت تدفع قبل بدء التتبّع، أدخل ما دفعته حتى الآن.",
+    "categoryNone": "بدون (تتبّع يدوي فقط)",
+    "categorySelect": "اختر فئة",
+    "creating": "جارٍ الإنشاء…",
+    "create": "إنشاء قسط",
+    "remainingHint": "ما تبقّى عليك دفعه. يُحتسب المدفوع حتى الآن من هذا الرقم.",
+    "saving": "جارٍ الحفظ…",
+    "saveChanges": "حفظ التغييرات",
+    "editDesc": "عدّل إجماليات <b>{name}</b>.",
+    "editDescTracked": "{amount} محتسب من المعاملات ويبقى ضمن الحساب.",
+    "deleteTitle": "حذف القسط؟",
+    "deleteDesc": "سيُحذف <b>{name}</b>. معاملاتك تبقى كما هي، ولا يُحذف إلا متتبّع القسط.",
+    "errTotalPositive": "المبلغ الإجمالي يجب أن يكون أكبر من ٠",
+    "errRemainingNegative": "المتبقي لا يمكن أن يكون سالباً",
+    "errRemainingExceeds": "المتبقي لا يمكن أن يتجاوز المبلغ الإجمالي",
+    "errSaveFailed": "تعذّر الحفظ",
+    "errNameRequired": "الاسم مطلوب",
+    "errPaidNegative": "المدفوع سابقاً لا يمكن أن يكون سالباً",
+    "errPaidExceeds": "المدفوع سابقاً لا يمكن أن يتجاوز الإجمالي",
+    "errCreateFailed": "تعذّر الإنشاء",
+    "newShort": "جديد",
+    "viaCategory": "عبر",
+    "categoryHelp": "كل عملية خصم في هذه الفئة ستُحتسب ضمن التقدّم.",
+    "noneSub": "تابع قرضاً أو تمويلاً أو أي خطة سداد على مدى الوقت."
   },
   "newTransaction": {
     "title": "إضافة معاملة",
@@ -238,7 +312,29 @@
     "amountPlaceholder": "0.00",
     "notePlaceholder": "ملاحظة اختيارية…",
     "merchantPlaceholder": "مثال: ستاربكس",
-    "accountPlaceholder": "مثال: 1234"
+    "accountPlaceholder": "مثال: 1234",
+    "back": "رجوع",
+    "merchant": "الجهة",
+    "amount": "المبلغ",
+    "date": "التاريخ",
+    "currency": "العملة",
+    "account": "الحساب (آخر ٤ أرقام)",
+    "debitOption": "مدين (مصروف)",
+    "creditOption": "دائن (دخل)",
+    "save": "حفظ المعاملة",
+    "saving": "جارٍ الحفظ…",
+    "saveFailed": "تعذّر الحفظ.",
+    "pasteTitle": "ألصق رسالة البنك",
+    "pasteHint": "ألصق نص الرسالة وسنملأ الحقول عنك. راجعها قبل الحفظ.",
+    "pastePlaceholder": "الصق هنا نص الرسالة كما وصلتك من البنك…",
+    "pasteAction": "استخرج البيانات",
+    "pasteWorking": "جارٍ القراءة…",
+    "pasteClear": "مسح",
+    "pasteEmpty": "ألصق نص الرسالة أولاً.",
+    "pasteFailed": "تعذّرت قراءة الرسالة.",
+    "pasteNothing": "ما قدرنا نستخرج شيئاً من هذه الرسالة. املأ الحقول يدوياً.",
+    "pasteFilled": "تم ملء الحقول. راجعها قبل الحفظ.",
+    "pasteMissing": "لم نتعرّف على: {fields}"
   },
   "export": {
     "title": "تصدير",
@@ -251,7 +347,12 @@
     "pdf": "PDF",
     "pdfSub": "تقرير منسّق، جاهز للطباعة",
     "failedConnection": "فشل التصدير. تحقّق من اتصالك.",
-    "failedRetry": "فشل التصدير. حاول مرة أخرى."
+    "failedRetry": "فشل التصدير. حاول مرة أخرى.",
+    "to": "إلى",
+    "generating": "جارٍ التجهيز…",
+    "downloadCsv": "تنزيل CSV",
+    "downloadPdf": "تنزيل PDF",
+    "footnote": "يشمل التصدير كل المعاملات في الفترة المحددة، مرتّبة حسب التاريخ."
   },
   "transactionDetail": {
     "notFound": "لم يتم العثور على المعاملة.",
@@ -263,7 +364,15 @@
     "applyCategory": "تطبيق الفئة",
     "cancel": "إلغاء",
     "notePlaceholder": "أضف ملاحظة…",
-    "categoryPlaceholder": "اختر فئة"
+    "categoryPlaceholder": "اختر فئة",
+    "chargedAbroad": "خُصمت بعملة أجنبية، بدون تحويل",
+    "deleteTitle": "حذف المعاملة؟",
+    "deleteDesc": "سيُحذف {merchant} ({amount}) من سجلّك نهائياً.",
+    "deleting": "جارٍ الحذف…",
+    "delete": "حذف",
+    "amountAboveZero": "أدخل مبلغاً أكبر من ٠.",
+    "typeDebit": "خصم (صرف)",
+    "typeCredit": "إيداع (دخل)"
   },
   "apiKey": {
     "title": "مفتاح API",
@@ -291,7 +400,30 @@
     "subtitle": "إدارة خطتك ومتابعة الاستخدام",
     "loadFailed": "تعذّر تحميل بيانات الفوترة.",
     "unlock": "افتح تجربة حصر كاملة",
-    "welcomePro": "أهلاً بك في Pro! تم تفعيل خطتك."
+    "welcomePro": "أهلاً بك في Pro! تم تفعيل خطتك.",
+    "proName": "حصر برو",
+    "freeName": "الخطة المجانية",
+    "renews": "يتجدد في {date}",
+    "opening": "جارٍ الفتح…",
+    "manage": "إدارة",
+    "redirecting": "جارٍ التحويل…",
+    "redirectingCheckout": "جارٍ التحويل إلى الدفع…",
+    "upgrade": "الترقية إلى برو",
+    "usageThisMonth": "الاستخدام هذا الشهر",
+    "usageTransactions": "المعاملات",
+    "usageSms": "التأكيد التلقائي للرسائل",
+    "checkoutFailed": "تعذّر بدء عملية الدفع",
+    "portalFailed": "تعذّر فتح صفحة الاشتراك",
+    "proUnlimitedTx": "معاملات بلا حدود",
+    "proUnlimitedSms": "تأكيد تلقائي بلا حدود للرسائل",
+    "proExport": "تصدير CSV و PDF",
+    "proBudgetAlerts": "تنبيهات الميزانية",
+    "proRecurring": "كشف المصاريف المتكررة والاشتراكات",
+    "freeTx": "١٠٠ معاملة / شهر",
+    "freeSms": "٥٠ تأكيد تلقائي / شهر",
+    "freeNoExport": "بدون تصدير",
+    "freeNoBudgetAlerts": "بدون تنبيهات ميزانية",
+    "freeNoRecurring": "بدون كشف للمصاريف المتكررة"
   },
   "auth": {
     "emailTitle": "أهلاً بك في حصر",
@@ -318,7 +450,29 @@
     "repeatPassword": "أعد كتابة كلمة المرور",
     "checkPhone": "تحقّق من هاتفك",
     "verificationCode": "رمز التحقق",
-    "enterCode": "أدخل الرمز المكوّن من ٦ أرقام الذي أرسلناه إليك"
+    "enterCode": "أدخل الرمز المكوّن من ٦ أرقام الذي أرسلناه إليك",
+    "continueAction": "متابعة",
+    "checking": "جارٍ التحقق…",
+    "passwordPlaceholder": "أدخل كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "signIn": "تسجيل الدخول",
+    "signingIn": "جارٍ تسجيل الدخول…",
+    "createAccount": "إنشاء حساب",
+    "creatingAccount": "جارٍ إنشاء الحساب…",
+    "resetSentBody": "إن كان هناك حساب مرتبط بـ {email}، فرابط إعادة التعيين في الطريق إليك. الرابط ينتهي بعد مدة قصيرة.",
+    "confirmSentBody": "أرسلنا رابط تأكيد إلى {email}. اضغط عليه لتفعيل حسابك وتسجيل الدخول.",
+    "backToSignIn": "العودة لتسجيل الدخول",
+    "back": "رجوع",
+    "authFailed": "تعذّر تسجيل الدخول. قد يكون الرابط غير صالح أو منتهياً. حاول مرة أخرى.",
+    "genericError": "حدث خطأ ما. حاول مرة أخرى.",
+    "networkError": "خطأ في الشبكة. حاول مرة أخرى.",
+    "change": "تغيير",
+    "passwordsMismatch": "كلمتا المرور غير متطابقتين.",
+    "resetInvalid": "رابط إعادة التعيين غير صالح أو انتهت صلاحيته.",
+    "hidePassword": "إخفاء كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "updating": "جارٍ التحديث…",
+    "updatePassword": "تحديث كلمة المرور"
   },
   "shortcut": {
     "addShortcut": "إضافة الاختصار",
@@ -408,5 +562,17 @@
     "privacy": "الخصوصية",
     "terms": "الشروط",
     "contact": "تواصل معنا"
+  },
+  "defaultCategories": {
+    "bills": "فواتير",
+    "carFuel": "وقود",
+    "entertainment": "ترفيه",
+    "food": "طعام",
+    "healthcare": "صحة",
+    "other": "أخرى",
+    "ownAccounts": "حساباتي",
+    "salary": "راتب",
+    "shopping": "تسوّق",
+    "uncategorized": "غير مصنّف"
   }
 }

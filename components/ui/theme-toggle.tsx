@@ -5,8 +5,10 @@ import { flushSync } from "react-dom";
 import { swapTheme, originOf } from "@/components/theme/skin-provider";
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const t = useTranslations("common");
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -16,7 +18,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   return (
     <button
       type="button"
-      aria-label="Toggle theme"
+      aria-label={t("toggleTheme")}
       onClick={(e) =>
         // flushSync so next-themes has applied the class before the view
         // transition snapshots the new state; otherwise it captures the old

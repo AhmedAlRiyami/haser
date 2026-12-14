@@ -13,11 +13,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowRight, Check, Smartphone, Wallet, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 
 const TOTAL_STEPS = 4;
 
 export default function OnboardingPage() {
   const t = useTranslations("onboarding");
+  const catName = useCategoryName();
   const tc = useTranslations("common");
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -117,7 +119,7 @@ export default function OnboardingPage() {
               </div>
               <h1 className="font-display text-2xl text-foreground">{t("welcome")}</h1>
               <p className="text-sm text-muted-foreground">
-                Let's get your account set up in a few quick steps.
+                {t("intro")}
               </p>
             </div>
 
@@ -152,7 +154,7 @@ export default function OnboardingPage() {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={saveProfile}
             >
-              {t("continue")} <ArrowRight className="ml-1.5 h-4 w-4" />
+              {t("continue")} <ArrowRight className="ms-1.5 h-4 w-4" />
             </Button>
           </>
         )}
@@ -178,7 +180,9 @@ export default function OnboardingPage() {
               </div>
             ) : (
               <div className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground text-center">
-                Key already revealed. Find it under <strong className="text-foreground">Settings → API Key</strong>.
+                {t.rich("keyRevealed", {
+                  b: (chunks) => <strong className="text-foreground">{chunks}</strong>,
+                })}
               </div>
             )}
 
@@ -186,7 +190,7 @@ export default function OnboardingPage() {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => setStep(3)}
             >
-              Next <ArrowRight className="ml-1.5 h-4 w-4" />
+              {t("next")} <ArrowRight className="ms-1.5 h-4 w-4" />
             </Button>
           </>
         )}
@@ -200,7 +204,7 @@ export default function OnboardingPage() {
               </div>
               <h1 className="font-display text-2xl text-foreground">{t("shortcutTitle")}</h1>
               <p className="text-sm text-muted-foreground">
-                Install the Haser Shortcut on your iPhone to automatically forward bank SMS to your account.
+                {t("shortcutHelp")}
               </p>
             </div>
 
@@ -213,14 +217,14 @@ export default function OnboardingPage() {
                 className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                 onClick={() => setStep(4)}
               >
-                Done, next <ArrowRight className="ml-1.5 h-4 w-4" />
+                {t("doneNext")} <ArrowRight className="ms-1.5 h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
                 className="w-full text-muted-foreground hover:text-foreground text-sm"
                 onClick={() => setStep(4)}
               >
-                Skip for now
+                {t("skipForNow")}
               </Button>
             </div>
           </>
@@ -232,7 +236,7 @@ export default function OnboardingPage() {
             <div className="text-center space-y-2">
               <h1 className="font-display text-2xl text-foreground">{t("budgetTitle")}</h1>
               <p className="text-sm text-muted-foreground">
-                Optional. Add a monthly limit for one category. You'll get an alert when you're close.
+                {t("budgetHelp")}
               </p>
             </div>
 
@@ -245,7 +249,7 @@ export default function OnboardingPage() {
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">
                     {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                      <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

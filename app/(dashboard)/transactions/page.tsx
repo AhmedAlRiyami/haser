@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Download, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { useCurrency } from "@/lib/hooks/use-currency";
 import { useRef } from "react";
 
@@ -70,8 +71,9 @@ export default function TransactionsPage() {
   useEffect(() => { fetchTransactions(); }, [fetchTransactions]);
 
   const totalPages = Math.ceil(total / pageSize);
-  const { fmt } = useCurrency();
+  const { fmtTx } = useCurrency();
   const t = useTranslations("transactions");
+  const catName = useCategoryName();
 
   // Called when the user picks a category in the list — opens the dialog
   // asking whether to apply just to this transaction or always for the merchant.
@@ -118,7 +120,7 @@ export default function TransactionsPage() {
     const color = tx.type === "credit" ? "text-success" : "text-foreground";
     return (
       <span className={`font-mono ${color}`}>
-        {sign}{fmt(Number(tx.amount), { decimals: 3 })}
+        {sign}{fmtTx(Number(tx.amount), tx.currency)}
       </span>
     );
   }
@@ -131,12 +133,12 @@ export default function TransactionsPage() {
         <div className="flex items-center gap-2">
           <Link href="/export">
             <Button size="sm" variant="outline" className="border-border">
-              <Download className="h-4 w-4 mr-1" /> {t("export")}
+              <Download className="h-4 w-4 me-1" /> {t("export")}
             </Button>
           </Link>
           <Link href="/transactions/new">
             <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-              <Plus className="h-4 w-4 mr-1" /> {t("add")}
+              <Plus className="h-4 w-4 me-1" /> {t("add")}
             </Button>
           </Link>
         </div>
@@ -159,7 +161,7 @@ export default function TransactionsPage() {
 
           <Select value={type} onValueChange={(v) => { if (v) { setType(v); setPage(1); } }}>
             <SelectTrigger className="w-36 shrink-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">{t("type")}:</span>
+              <span className="text-sm text-muted-foreground me-1">{t("type")}:</span>
               <SelectValue>{type === "all" ? t("allTypes") : type === "debit" ? t("debit") : t("credit")}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
@@ -174,20 +176,20 @@ export default function TransactionsPage() {
         <div className="flex gap-3">
           <Select value={categoryId} onValueChange={(v) => { if (v) { setCategoryId(v); setPage(1); } }}>
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">{t("category")}:</span>
+              <span className="text-sm text-muted-foreground me-1">{t("category")}:</span>
               <SelectValue>{categoryId === "all" ? t("allCategories") : (categories.find((c) => c.id === categoryId)?.name ?? "—")}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
               <SelectItem value="all">{t("allCategories")}</SelectItem>
               {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
 
           <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
-              <span className="text-sm text-muted-foreground mr-1">{t("account")}:</span>
+              <span className="text-sm text-muted-foreground me-1">{t("account")}:</span>
               <SelectValue>{account === "all" ? t("allAccounts") : <span className="font-mono text-xs truncate">{account}</span>}</SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
@@ -207,7 +209,7 @@ export default function TransactionsPage() {
                 ? "bg-primary/10 border-primary text-accent-strong"
                 : "bg-card border-border text-muted-foreground hover:text-foreground"
             }`}
-            title="Show recurring only"
+            title={t("recurringOnly")}
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t("recurringLabel")}</span>
@@ -236,7 +238,7 @@ export default function TransactionsPage() {
                 className="text-accent-strong text-sm mt-2 hover:underline"
                 onClick={() => { setSearch(""); setSearchInput(""); setType("all"); setCategoryId("all"); setPage(1); }}
               >
-                Reset filters
+                {t("resetFilters")}
               </button>
             )}
           </div>
@@ -289,7 +291,7 @@ export default function TransactionsPage() {
                         <SelectContent className="bg-card border-border">
                           <SelectItem value="none">📦 Uncategorized</SelectItem>
                           {categories.map((c) => (
-                            <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                            <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -300,7 +302,7 @@ export default function TransactionsPage() {
                     </td>
                     <td className="px-2 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       <button
-                        aria-label="Delete transaction"
+                        aria-label={t("deleteAria")}
                         onClick={() => deleteTransaction(tx.id)}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive transition-all"
                       >
@@ -341,7 +343,7 @@ export default function TransactionsPage() {
               <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <span className="text-xs min-w-[4rem] text-center">{page} / {totalPages}</span>
+              <bdi className="text-xs min-w-[4rem] text-center">{page} / {totalPages}</bdi>
               <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -365,7 +367,7 @@ export default function TransactionsPage() {
                       : "Uncategorized"}
                   </span>
                   {" "}for <span className="font-mono text-foreground">{pendingChange.merchant}</span>.
-                  How should this apply?
+                  {t("howApply")}
                 </>
               )}
             </DialogDescription>
@@ -375,14 +377,14 @@ export default function TransactionsPage() {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => applyCategoryChange(true)}
             >
-              Always for this merchant
+              {t("alwaysThisMerchant")}
             </Button>
             <Button
               variant="outline"
               className="w-full border-border"
               onClick={() => applyCategoryChange(false)}
             >
-              Just this transaction
+              {t("justThisTransaction")}
             </Button>
           </div>
         </DialogContent>
@@ -403,6 +405,7 @@ function SwipeableTxCard({
   amount: React.ReactNode;
   onDelete: () => void;
 }) {
+  const t = useTranslations("transactions");
   const [offset, setOffset] = useState(0);
   const startX = useRef(0);
   const dragging = useRef(false);
@@ -445,7 +448,7 @@ function SwipeableTxCard({
           opaque to hide it, which stopped being true for skins with
           translucent surfaces, leaving a red block across every row. */}
       <button
-        aria-label="Delete transaction"
+        aria-label={t("deleteAria")}
         onClick={onDelete}
         aria-hidden={offset === 0}
         tabIndex={offset === 0 ? -1 : 0}

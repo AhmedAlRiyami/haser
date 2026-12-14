@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Trash2, AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 
 const DEFAULT_COLORS = [
   "#6366F1", "#8B5CF6", "#EC4899", "#EF4444", "#F59E0B",
@@ -29,6 +30,8 @@ const POPULAR_ICONS = [
 
 export default function CategoriesPage() {
   const t = useTranslations("categories");
+  const tc = useTranslations("common");
+  const catName = useCategoryName();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -118,7 +121,7 @@ export default function CategoriesPage() {
           className="bg-primary text-primary-foreground hover:bg-primary/90"
           onClick={() => { setShowAdd(true); setAddError(null); }}
         >
-          <Plus className="h-4 w-4 mr-1" /> New
+          <Plus className="h-4 w-4 me-1" /> {t("newShort")}
         </Button>
       </div>
 
@@ -234,25 +237,24 @@ export default function CategoriesPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-warning" />
-              Delete category?
+              {t("deleteTitle")}
             </DialogTitle>
             <DialogDescription>
               {deleteTarget && (
                 <>
-                  Are you sure you want to delete{" "}
-                  <span className="font-medium text-foreground">
-                    {deleteTarget.icon} {deleteTarget.name}
-                  </span>
-                  ?
+                  {t.rich("confirmDelete", {
+                    category: `${deleteTarget.icon} ${catName(deleteTarget.name)}`,
+                    b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                  })}
                 </>
               )}
             </DialogDescription>
           </DialogHeader>
 
           <div className="rounded-xl border border-warning/30 bg-warning/5 p-3 text-sm text-muted-foreground space-y-1">
-            <p className="font-medium text-foreground">What will happen:</p>
+            <p className="font-medium text-foreground">{t("whatWillHappen")}</p>
             <ul className="list-disc list-inside space-y-0.5 text-xs">
-              <li>All transactions linked to this category will be moved to <span className="font-medium text-foreground">📦 Other</span></li>
+              <li>{t("deleteMoveWarning")} <span className="font-medium text-foreground">📦 {t("otherCategory")}</span></li>
               <li>{t("deleteBudgetWarning")}</li>
               <li>{t("deleteRulesWarning")}</li>
             </ul>
@@ -264,7 +266,7 @@ export default function CategoriesPage() {
               className="flex-1 border-border"
               onClick={() => setDeleteTarget(null)}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -291,6 +293,7 @@ function CategoryRow({
   canDelete: boolean;
 }) {
   const t = useTranslations("categories");
+  const catName = useCategoryName();
   return (
     <div className="group rounded-2xl border border-border bg-card shadow-soft p-4 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
@@ -301,7 +304,7 @@ function CategoryRow({
           {category.icon}
         </span>
         <div>
-          <p className="font-medium text-foreground">{category.name}</p>
+          <p className="font-medium text-foreground">{catName(category.name)}</p>
           <p className="text-xs text-muted-foreground">
             {category.is_default ? t("defaultLabel") : t("customLabel")}
           </p>

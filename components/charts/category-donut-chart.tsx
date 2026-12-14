@@ -1,14 +1,24 @@
 "use client";
 
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
+import { formatCurrency } from "@/lib/currency";
 
 type CategoryData = { name: string; icon: string; color: string; amount: number };
 
 export function CategoryDonutChart({ data, currency = "OMR" }: { data: CategoryData[]; currency?: string }) {
+  const t = useTranslations("dashboard");
+  // The slice names arrive as stored, so the nine seeded categories reach the
+  // legend in English on an Arabic page. They are translated here for the same
+  // reason the lists are: the row is shared by every account and can't be
+  // renamed in the database.
+  const catName = useCategoryName();
+
   if (!data.length) {
     return (
       <div className="flex items-center justify-center h-[200px] text-muted-foreground text-sm">
-        No spending data
+        {t("noSpendingData")}
       </div>
     );
   }
@@ -36,7 +46,9 @@ export function CategoryDonutChart({ data, currency = "OMR" }: { data: CategoryD
           contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 12, fontSize: 12, color: "var(--popover-foreground)", boxShadow: "var(--shadow-lg)" }}
           formatter={(v, _, props) => {
             const p = (props as { payload?: CategoryData }).payload;
-            return [Number(v).toLocaleString("en-GB", { style: "currency", currency }), `${p?.icon ?? ""} ${p?.name ?? ""}`];
+            // The shared formatter, so the tooltip shows a rial's three
+            // decimals like every other figure instead of rounding to two.
+            return [formatCurrency(Number(v), currency), `${p?.icon ?? ""} ${catName(p?.name)}`];
           }}
         />
         <Legend
@@ -45,7 +57,7 @@ export function CategoryDonutChart({ data, currency = "OMR" }: { data: CategoryD
           wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }}
           formatter={(value, entry) => {
             const payload = entry.payload as unknown as CategoryData;
-            return `${payload?.icon ?? ""} ${value}`;
+            return `${payload?.icon ?? ""} ${catName(String(value))}`;
           }}
         />
       </PieChart>

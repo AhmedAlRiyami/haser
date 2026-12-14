@@ -11,6 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Check, CheckCheck, Trash2, Inbox as InboxIcon, AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { notifyInboxChanged } from "@/lib/inbox-events";
+import { useCurrency } from "@/lib/hooks/use-currency";
+import { CURRENCIES } from "@/lib/currency";
+import { detectCurrency } from "@/lib/sms-parse";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 
 // Local editable copy of a queued item's fields.
 type Draft = {
@@ -20,6 +25,7 @@ type Draft = {
   account: string;
   date: string; // YYYY-MM-DD
   category_id: string; // "none" or a uuid
+  currency: string; // ISO code, or "" to accept the user's own
 };
 
 // Card label: the sender if the message carried one, otherwise the time it
@@ -45,17 +51,28 @@ function toDraft(item: SmsInbox): Draft {
     account: item.account ?? "",
     date: (item.transaction_date ?? new Date().toISOString()).slice(0, 10),
     category_id: item.category_id ?? "none",
+    // Read from the message itself (the queue stores no currency column).
+    // Blank when it named none — the server then records the user's own,
+    // which is what every row did before the parser read tokens.
+    currency: (item.raw_message ? detectCurrency(item.raw_message) : null) ?? "",
   };
 }
 
 export default function InboxPage() {
   const t = useTranslations("inbox");
+  const catName = useCategoryName();
+  // missing_fields holds parser identifiers ("merchant"), so each needs its
+  // own label rather than being printed raw.
+  const fieldLabel = (f: string) =>
+    ({ amount: t("fieldAmount"), merchant: t("fieldMerchant"),
+       account: t("fieldAccount"), type: t("fieldType") } as Record<string, string>)[f] ?? f;
   const [items, setItems] = useState<SmsInbox[]>([]);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [bulk, setBulk] = useState<"approve" | "discard" | null>(null);
+  const { currency: userCurrency } = useCurrency();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -81,6 +98,9 @@ export default function InboxPage() {
 
   function removeItem(id: string) {
     setItems((prev) => prev.filter((i) => i.id !== id));
+    // Tell the navbar badge: this page never changes the pathname, so nothing
+    // else would prompt it to recount.
+    notifyInboxChanged();
   }
 
   // Shared with bulk approve — sends the PATCH, returns whether it succeeded.
@@ -95,6 +115,7 @@ export default function InboxPage() {
         account: d.account.trim(),
         date: d.date,
         category_id: d.category_id === "none" ? null : d.category_id,
+        ...(d.currency ? { currency: d.currency } : {}),
       }),
     });
     if (res.ok) removeItem(itemId);
@@ -171,7 +192,7 @@ export default function InboxPage() {
       <div>
         <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Bank messages waiting to be confirmed. Nothing is added to your transactions until you approve it.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -191,7 +212,7 @@ export default function InboxPage() {
           {/* Bulk actions */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm text-muted-foreground">
-              {items.length} pending · {readyCount} ready to approve
+              {t("pendingSummary", { pending: items.length, ready: readyCount })}
             </span>
             <div className="flex gap-2">
               <Button
@@ -200,8 +221,8 @@ export default function InboxPage() {
                 disabled={bulk !== null || busy !== null || readyCount === 0}
                 onClick={approveAllReady}
               >
-                <CheckCheck className="h-4 w-4 mr-1" />
-                {bulk === "approve" ? "Approving…" : `Approve all ready (${readyCount})`}
+                <CheckCheck className="h-4 w-4 me-1" />
+                {bulk === "approve" ? t("approving") : t("approveAllReady", { count: readyCount })}
               </Button>
               <Button
                 size="sm"
@@ -210,8 +231,8 @@ export default function InboxPage() {
                 disabled={bulk !== null || busy !== null}
                 onClick={discardAll}
               >
-                <Trash2 className="h-4 w-4 mr-1" />
-                {bulk === "discard" ? "Discarding…" : "Discard all"}
+                <Trash2 className="h-4 w-4 me-1" />
+                {bulk === "discard" ? t("discarding") : t("discardAll")}
               </Button>
             </div>
           </div>
@@ -224,17 +245,17 @@ export default function InboxPage() {
                 {/* Raw SMS */}
                 <div className="px-4 py-3 bg-secondary/50 border-b border-border">
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-xs font-medium text-muted-foreground">
+                    <span dir="auto" className="text-xs font-medium text-muted-foreground">
                       {cardLabel(item)}
                     </span>
                     {item.missing_fields.length > 0 && (
                       <span className="inline-flex items-center gap-1 text-xs text-warning">
                         <AlertCircle className="h-3.5 w-3.5" />
-                        Check: {item.missing_fields.join(", ")}
+                        {t("checkFields", { fields: item.missing_fields.map(fieldLabel).join("، ") })}
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-foreground whitespace-pre-wrap break-words">{item.raw_message}</p>
+                  <p dir="auto" className="text-sm text-foreground whitespace-pre-wrap break-words">{item.raw_message}</p>
                 </div>
 
                 {/* Editable draft */}
@@ -250,9 +271,21 @@ export default function InboxPage() {
                   </div>
 
                   <div className="space-y-1.5">
+                    <Label>{t("currencyLabel")}</Label>
+                    <Select value={d.currency || userCurrency} onValueChange={(v) => { if (v) patchDraft(item.id, { currency: v }); }}>
+                      <SelectTrigger><SelectValue>{d.currency || userCurrency}</SelectValue></SelectTrigger>
+                      <SelectContent className="bg-card border-border">
+                        {CURRENCIES.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>{c.code} · {c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5">
                     <Label>{t("typeLabel")}</Label>
                     <Select value={d.type} onValueChange={(v) => { if (v) patchDraft(item.id, { type: v as "debit" | "credit" }); }}>
-                      <SelectTrigger><SelectValue>{d.type === "debit" ? "Debit" : "Credit"}</SelectValue></SelectTrigger>
+                      <SelectTrigger><SelectValue>{d.type === "debit" ? t("debitLabel") : t("creditLabel")}</SelectValue></SelectTrigger>
                       <SelectContent className="bg-card border-border">
                         <SelectItem value="debit">{t("debitLabel")}</SelectItem>
                         <SelectItem value="credit">{t("creditLabel")}</SelectItem>
@@ -275,16 +308,16 @@ export default function InboxPage() {
                     <Select value={d.category_id} onValueChange={(v) => { if (v) patchDraft(item.id, { category_id: v }); }}>
                       <SelectTrigger>
                         <SelectValue>
-                          {d.category_id === "none" ? "📦 Uncategorized" : (() => {
+                          {d.category_id === "none" ? `📦 ${t("uncategorized")}` : (() => {
                             const c = categories.find((c) => c.id === d.category_id);
-                            return c ? `${c.icon} ${c.name}` : "Select…";
+                            return c ? `${c.icon} ${catName(c.name)}` : t("selectPlaceholder");
                           })()}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="bg-card border-border">
-                        <SelectItem value="none">📦 Uncategorized</SelectItem>
+                        <SelectItem value="none">📦 {t("uncategorized")}</SelectItem>
                         {categories.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                          <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -298,11 +331,12 @@ export default function InboxPage() {
                     disabled={busy === item.id || bulk !== null}
                     onClick={() => approve(item)}
                   >
-                    <Check className="h-4 w-4 mr-1" /> Approve
+                    <Check className="h-4 w-4 me-1" /> {t("approveLabel")}
                   </Button>
                   <Button
                     variant="outline"
                     className="border-border"
+                    aria-label={t("discardLabel")}
                     disabled={busy === item.id || bulk !== null}
                     onClick={() => discard(item.id)}
                   >

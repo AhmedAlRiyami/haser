@@ -13,10 +13,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCategoryName } from "@/lib/hooks/use-category-name";
 import { useCurrency } from "@/lib/hooks/use-currency";
 
 export default function TransactionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const t = useTranslations("transactionDetail");
+  const catName = useCategoryName();
   const { id } = use(params);
   const router = useRouter();
   const [tx, setTx] = useState<Transaction | null>(null);
@@ -29,7 +31,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showScopeDialog, setShowScopeDialog] = useState(false);
-  const { fmt } = useCurrency();
+  const { fmtTx, isForeign } = useCurrency();
 
   useEffect(() => {
     const supabase = createClient();
@@ -104,7 +106,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
   }
 
   if (!tx) return <div className="p-8 text-muted-foreground">{t("notFound")}</div>;
-  const amount = fmt(Number(tx.amount), { decimals: 3 });
+  const amount = fmtTx(Number(tx.amount), tx.currency);
   const isCredit = tx.type === "credit";
 
   return (
@@ -122,9 +124,16 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
               {new Date(tx.transaction_date).toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
             </p>
           </div>
-          <p className={`text-xl font-mono font-semibold ${isCredit ? "text-success" : "text-foreground"}`}>
-            {isCredit ? "+" : "-"}{amount}
-          </p>
+          <div className="text-end">
+            <p className={`text-xl font-mono font-semibold ${isCredit ? "text-success" : "text-foreground"}`}>
+              {isCredit ? "+" : "-"}{amount}
+            </p>
+            {/* A card used abroad is billed in the merchant's currency. Say so
+                rather than let the figure read as the account's own. */}
+            {isForeign(tx.currency) && (
+              <p className="text-xs text-muted-foreground mt-0.5">{t("chargedAbroad")}</p>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-3 text-sm text-muted-foreground pt-1 border-t border-border">
@@ -150,7 +159,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
               className="bg-card border-border font-mono"
             />
             {!amountValid && (
-              <p className="text-xs text-destructive">Enter an amount above 0.</p>
+              <p className="text-xs text-destructive">{t("amountAboveZero")}</p>
             )}
           </div>
           <div className="space-y-2">
@@ -160,8 +169,8 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-card border-border">
-                <SelectItem value="debit">Debit (money out)</SelectItem>
-                <SelectItem value="credit">Credit (money in)</SelectItem>
+                <SelectItem value="debit">{t("typeDebit")}</SelectItem>
+                <SelectItem value="credit">{t("typeCredit")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -180,7 +189,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
             <SelectContent className="bg-card border-border">
               <SelectItem value="none">{t("uncategorized")}</SelectItem>
               {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
+                <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -213,15 +222,15 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
             </DialogTrigger>
             <DialogContent className="bg-card border-border">
               <DialogHeader>
-                <DialogTitle>Delete transaction?</DialogTitle>
+                <DialogTitle>{t("deleteTitle")}</DialogTitle>
                 <DialogDescription>
-                  This will permanently remove <strong>{tx.merchant}</strong> ({amount}) from your records.
+                  {t("deleteDesc", { merchant: tx.merchant, amount })}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <Button variant="ghost">{t("cancel")}</Button>
                 <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
-                  {deleting ? "Deleting…" : "Delete"}
+                  {deleting ? t("deleting") : t("delete")}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -240,7 +249,7 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
                 {categoryId ? (categories.find((c) => c.id === categoryId)?.name ?? "category") : "Uncategorized"}
               </span>
               {" "}for <span className="font-mono text-foreground">{tx.merchant}</span>.
-              How should this apply?
+              {t("howApply")}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2">
@@ -248,14 +257,14 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => doSave(true)}
             >
-              Always for this merchant
+              {t("alwaysThisMerchant")}
             </Button>
             <Button
               variant="outline"
               className="w-full border-border"
               onClick={() => doSave(false)}
             >
-              Just this transaction
+              {t("justThisTransaction")}
             </Button>
           </div>
         </DialogContent>
