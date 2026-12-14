@@ -5,14 +5,20 @@ import { getStripe } from "@/lib/stripe";
 
 export async function POST() {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const stripe = getStripe();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
   const [{ data: sub }, { data: userData }] = await Promise.all([
-    dbAdmin.from("subscriptions").select("stripe_customer_id, plan, status").eq("user_id", user.id).maybeSingle(),
+    dbAdmin
+      .from("subscriptions")
+      .select("stripe_customer_id, plan, status")
+      .eq("user_id", user.id)
+      .maybeSingle(),
     dbAdmin.from("users").select("email, name").eq("id", user.id).single(),
   ]);
 
@@ -28,10 +34,12 @@ export async function POST() {
       metadata: { haser_user_id: user.id },
     });
     customerId = customer.id;
-    await dbAdmin.from("subscriptions").upsert(
-      { user_id: user.id, stripe_customer_id: customerId, plan: "free", status: "active" },
-      { onConflict: "user_id" },
-    );
+    await dbAdmin
+      .from("subscriptions")
+      .upsert(
+        { user_id: user.id, stripe_customer_id: customerId, plan: "free", status: "active" },
+        { onConflict: "user_id" },
+      );
   }
 
   const session = await stripe.checkout.sessions.create({

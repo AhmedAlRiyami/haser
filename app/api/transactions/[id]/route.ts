@@ -15,26 +15,30 @@ const patchSchema = z.object({
 
 async function getAuthUser(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   return user;
 }
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getAuthUser(request);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
   let body: unknown;
-  try { body = await request.json(); } catch {
+  try {
+    body = await request.json();
+  } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.flatten() },
+      { status: 422 },
+    );
   }
 
   const { apply_to_merchant, ...updateFields } = parsed.data;
@@ -59,15 +63,11 @@ export async function PATCH(
         .from("merchant_rules")
         .upsert(
           { user_id: user.id, merchant, category_id: categoryId },
-          { onConflict: "user_id,merchant" }
+          { onConflict: "user_id,merchant" },
         );
     } else {
       // Clearing the category removes any existing rule.
-      await dbAdmin
-        .from("merchant_rules")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("merchant", merchant);
+      await dbAdmin.from("merchant_rules").delete().eq("user_id", user.id).eq("merchant", merchant);
     }
 
     await dbAdmin
@@ -82,17 +82,13 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await getAuthUser(request);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const { error } = await dbAdmin
-    .from("transactions")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", user.id);
+  const { error } = await dbAdmin.from("transactions").delete().eq("id", id).eq("user_id", user.id);
 
   if (error) return NextResponse.json({ error: "Delete failed" }, { status: 500 });
   return new NextResponse(null, { status: 204 });

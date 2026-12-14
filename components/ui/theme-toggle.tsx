@@ -33,8 +33,12 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     >
       {mounted && (
         <>
-          <Sun className={`h-4 w-4 absolute transition-all ${isDark ? "scale-0 -rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100"}`} />
-          <Moon className={`h-4 w-4 absolute transition-all ${isDark ? "scale-100 rotate-0 opacity-100" : "scale-0 rotate-90 opacity-0"}`} />
+          <Sun
+            className={`h-4 w-4 absolute transition-all ${isDark ? "scale-0 -rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100"}`}
+          />
+          <Moon
+            className={`h-4 w-4 absolute transition-all ${isDark ? "scale-100 rotate-0 opacity-100" : "scale-0 rotate-90 opacity-0"}`}
+          />
         </>
       )}
     </button>

@@ -5,7 +5,9 @@ import { getStripe } from "@/lib/stripe";
 
 export async function POST() {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { data: sub } = await dbAdmin

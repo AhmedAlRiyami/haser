@@ -21,7 +21,12 @@ export function toPDF(transactions: Transaction[], from: string, to: string): Ui
   throw new Error("Call generatePDF directly");
 }
 
-export async function generatePDF(transactions: Transaction[], from: string, to: string, currency = "OMR"): Promise<ArrayBuffer> {
+export async function generatePDF(
+  transactions: Transaction[],
+  from: string,
+  to: string,
+  currency = "OMR",
+): Promise<ArrayBuffer> {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
@@ -39,7 +44,11 @@ export async function generatePDF(transactions: Transaction[], from: string, to:
   doc.setTextColor(120, 120, 120);
   doc.text(`Period: ${from} to ${to}`, MARGIN, y);
   y += 5;
-  doc.text(`Generated: ${new Date().toISOString().slice(0, 10)}  ·  ${transactions.length} transactions`, MARGIN, y);
+  doc.text(
+    `Generated: ${new Date().toISOString().slice(0, 10)}  ·  ${transactions.length} transactions`,
+    MARGIN,
+    y,
+  );
   y += 8;
 
   // Line
@@ -77,7 +86,11 @@ export async function generatePDF(transactions: Transaction[], from: string, to:
     doc.setTextColor(40, 40, 40);
     doc.text(tx.transaction_date.slice(0, 10), cols.date, y);
     doc.text(tx.merchant.slice(0, 30), cols.merchant, y);
-    doc.text(((tx.category as { name?: string } | null)?.name ?? "—").slice(0, 20), cols.category, y);
+    doc.text(
+      ((tx.category as { name?: string } | null)?.name ?? "—").slice(0, 20),
+      cols.category,
+      y,
+    );
     doc.text(tx.type, cols.type, y);
 
     if (isCredit) doc.setTextColor(16, 185, 129);

@@ -4,7 +4,7 @@ import { Geist, Geist_Mono, Fraunces, Cairo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SkinProvider } from "@/components/theme/skin-provider";
 import { SKIN_COOKIE, isSkin, resolveSkin, skinSurface } from "@/lib/theme";
 import "./globals.css";
@@ -57,9 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // A static themeColor would pin every skin to one palette's background.
 export async function generateViewport(): Promise<Viewport> {
   const cookieStore = await cookies();
-  const { light, dark } = skinSurface(
-    resolveSkin(cookieStore.get(SKIN_COOKIE)?.value),
-  );
+  const { light, dark } = skinSurface(resolveSkin(cookieStore.get(SKIN_COOKIE)?.value));
   return {
     themeColor: [
       { media: "(prefers-color-scheme: light)", color: light },

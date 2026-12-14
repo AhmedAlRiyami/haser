@@ -65,7 +65,7 @@ function findAmountSpan(msg: string, amount: number): Span | null {
 }
 
 function findAccountSpan(msg: string, account: string): Span | null {
-  // Prefer locating the full masked token (e.g. 304XXXXXXXX0018) so the
+  // Prefer locating the full masked token (e.g. 200XXXXXXXX0033) so the
   // template captures the whole account as the bank formats it.
   if (/[*x×•·]/i.test(account)) {
     const idx = msg.toUpperCase().indexOf(account.toUpperCase());
@@ -136,7 +136,7 @@ export type DerivedTemplate = { pattern: string; signature: string; default_type
  */
 export function deriveTemplate(
   msg: string,
-  fields: { amount: number; merchant: string; account: string; type: TxType }
+  fields: { amount: number; merchant: string; account: string; type: TxType },
 ): DerivedTemplate | null {
   const spans = [
     findAmountSpan(msg, fields.amount),
@@ -153,7 +153,10 @@ export function deriveTemplate(
   const clean: Span[] = [];
   let lastEnd = -1;
   for (const s of spans) {
-    if (s.start >= lastEnd) { clean.push(s); lastEnd = s.start + s.len; }
+    if (s.start >= lastEnd) {
+      clean.push(s);
+      lastEnd = s.start + s.len;
+    }
   }
 
   let pattern = "";
@@ -185,7 +188,7 @@ export function applyTemplate(
   msg: string,
   pattern: string,
   defaultType: TxType,
-  receivedAt?: string | null
+  receivedAt?: string | null,
 ): AppliedTemplate {
   let groups: Record<string, string> | undefined;
   try {
@@ -195,14 +198,16 @@ export function applyTemplate(
   }
   if (!groups) return null;
 
-  const amountMatch = (groups.amount ?? "").match(/\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?|\.\d{1,3}/);
+  const amountMatch = (groups.amount ?? "").match(
+    /\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?|\.\d{1,3}/,
+  );
   if (!amountMatch) return null;
   const amount = num(amountMatch[0]);
   if (!amount || amount <= 0) return null;
 
   // The very cleanup the heuristic parser applies, not a weaker copy of it: a
   // capture group ends wherever the next literal begins, so it keeps the ref
-  // numbers and phone-ref remnants ("BASE44 1270530785 +") that cleanMerchant
+  // numbers and phone-ref remnants ("TESTSHOP 1234567890 +") that cleanMerchant
   // knows to drop. Returning null here is the safe outcome — the message goes
   // to review instead of being auto-confirmed under a one-off name.
   const merchant = cleanMerchant(groups.merchant ?? "");
@@ -211,15 +216,18 @@ export function applyTemplate(
   const accountRaw = (groups.account ?? "").trim();
   if (accountRaw.replace(/\D/g, "").length < 3) return null;
   // Preserve the masked token; only synthesize a mask for bare digits.
-  const account = /[*x×•·]/i.test(accountRaw) ? accountRaw.toUpperCase() : "****" + accountRaw.replace(/\D/g, "");
+  const account = /[*x×•·]/i.test(accountRaw)
+    ? accountRaw.toUpperCase()
+    : "****" + accountRaw.replace(/\D/g, "");
 
   const type = classifyType(msg) ?? defaultType;
 
   let date = groups.date ? parseDateToken(groups.date) : null;
   if (!date) {
-    date = receivedAt && !isNaN(new Date(receivedAt).getTime())
-      ? new Date(receivedAt).toISOString()
-      : new Date().toISOString();
+    date =
+      receivedAt && !isNaN(new Date(receivedAt).getTime())
+        ? new Date(receivedAt).toISOString()
+        : new Date().toISOString();
   }
 
   // The pattern itself can't carry the currency: `escapeLiteral` wildcards the

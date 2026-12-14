@@ -8,7 +8,9 @@ import { dbAdmin } from "@/lib/db";
  */
 export async function GET(request: Request) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   // `?countOnly=1` — the navbar badge wants a number, not every pending row

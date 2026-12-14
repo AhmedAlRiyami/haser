@@ -33,10 +33,17 @@ export default function UsersPage() {
     setLoading(false);
   }, [page]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function revokeKey(userId: string, email: string | null) {
-    if (!confirm(`Revoke API key for ${email ?? userId}? Their Shortcut will stop working immediately.`)) return;
+    if (
+      !confirm(
+        `Revoke API key for ${email ?? userId}? Their Shortcut will stop working immediately.`,
+      )
+    )
+      return;
     setRevoking(userId);
     const res = await fetch(`/api/admin/users/${userId}/revoke-key`, { method: "POST" });
     setRevoking(null);
@@ -56,7 +63,9 @@ export default function UsersPage() {
       <div className="rounded-2xl border border-border bg-card overflow-hidden">
         {loading ? (
           <div className="space-y-px p-4">
-            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12 rounded-lg bg-muted mb-2" />)}
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 rounded-lg bg-muted mb-2" />
+            ))}
           </div>
         ) : (
           <table className="w-full text-sm">
@@ -65,34 +74,55 @@ export default function UsersPage() {
                 <th className="px-4 py-3 text-left font-medium">User</th>
                 <th className="px-4 py-3 text-right font-medium hidden md:table-cell">Signed up</th>
                 <th className="px-4 py-3 text-right font-medium">Transactions</th>
-                <th className="px-4 py-3 text-right font-medium hidden lg:table-cell">Last activity</th>
+                <th className="px-4 py-3 text-right font-medium hidden lg:table-cell">
+                  Last activity
+                </th>
                 <th className="px-4 py-3 text-right font-medium">Queue</th>
                 <th className="px-4 py-3 w-10" />
               </tr>
             </thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u.id} className="border-b border-border last:border-0 hover:bg-secondary/40 transition-colors">
+                <tr
+                  key={u.id}
+                  className="border-b border-border last:border-0 hover:bg-secondary/40 transition-colors"
+                >
                   <td className="px-4 py-3">
-                    <p className="font-medium text-foreground truncate max-w-[200px]">{u.name ?? "—"}</p>
-                    <p className="text-xs text-muted-foreground truncate max-w-[200px]">{u.email ?? "—"}</p>
+                    <p className="font-medium text-foreground truncate max-w-[200px]">
+                      {u.name ?? "—"}
+                    </p>
+                    <p className="text-xs text-muted-foreground truncate max-w-[200px]">
+                      {u.email ?? "—"}
+                    </p>
                     {u.is_admin && (
-                      <span className="inline-block text-[10px] bg-amber-500/10 text-amber-500 font-medium rounded px-1 mt-0.5">admin</span>
+                      <span className="inline-block text-[10px] bg-amber-500/10 text-amber-500 font-medium rounded px-1 mt-0.5">
+                        admin
+                      </span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right text-muted-foreground hidden md:table-cell">
-                    {new Date(u.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                    {new Date(u.created_at).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-foreground">{u.transaction_count}</td>
+                  <td className="px-4 py-3 text-right font-mono text-foreground">
+                    {u.transaction_count}
+                  </td>
                   <td className="px-4 py-3 text-right text-muted-foreground hidden lg:table-cell">
                     {u.last_transaction_date
-                      ? new Date(u.last_transaction_date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+                      ? new Date(u.last_transaction_date).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                        })
                       : "—"}
                   </td>
                   <td className="px-4 py-3 text-right">
                     {u.inbox_pending > 0 ? (
                       <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-medium">
-                        <Inbox className="h-3.5 w-3.5" />{u.inbox_pending}
+                        <Inbox className="h-3.5 w-3.5" />
+                        {u.inbox_pending}
                       </span>
                     ) : (
                       <span className="text-muted-foreground text-xs">—</span>
@@ -119,11 +149,25 @@ export default function UsersPage() {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
-          <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            disabled={page === 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="text-xs">{page} / {totalPages}</span>
-          <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
+          <span className="text-xs">
+            {page} / {totalPages}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            disabled={page === totalPages}
+            onClick={() => setPage((p) => p + 1)}
+          >
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>

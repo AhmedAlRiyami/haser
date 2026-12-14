@@ -7,7 +7,13 @@ import { formatCurrency } from "@/lib/currency";
 
 type CategoryData = { name: string; icon: string; color: string; amount: number };
 
-export function CategoryDonutChart({ data, currency = "OMR" }: { data: CategoryData[]; currency?: string }) {
+export function CategoryDonutChart({
+  data,
+  currency = "OMR",
+}: {
+  data: CategoryData[];
+  currency?: string;
+}) {
   const t = useTranslations("dashboard");
   // The slice names arrive as stored, so the nine seeded categories reach the
   // legend in English on an Arabic page. They are translated here for the same
@@ -43,7 +49,14 @@ export function CategoryDonutChart({ data, currency = "OMR" }: { data: CategoryD
           ))}
         </Pie>
         <Tooltip
-          contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 12, fontSize: 12, color: "var(--popover-foreground)", boxShadow: "var(--shadow-lg)" }}
+          contentStyle={{
+            background: "var(--popover)",
+            border: "1px solid var(--border)",
+            borderRadius: 12,
+            fontSize: 12,
+            color: "var(--popover-foreground)",
+            boxShadow: "var(--shadow-lg)",
+          }}
           formatter={(v, _, props) => {
             const p = (props as { payload?: CategoryData }).payload;
             // The shared formatter, so the tooltip shows a rial's three

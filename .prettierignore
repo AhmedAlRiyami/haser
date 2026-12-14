@@ -1,0 +1,17 @@
+# Build output and dependencies
+.next/
+out/
+build/
+coverage/
+node_modules/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+package-lock.json
+
+# Static assets
+public/
+
+# Local, untracked tool output
+graphify-out/
+brag-output*/

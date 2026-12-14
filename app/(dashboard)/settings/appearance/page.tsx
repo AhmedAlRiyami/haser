@@ -8,9 +8,7 @@ export default async function AppearancePage() {
     <div className="space-y-6">
       <header>
         <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
-        <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-          {t("description")}
-        </p>
+        <p className="mt-1 max-w-prose text-sm text-muted-foreground">{t("description")}</p>
       </header>
 
       <AppearanceControls />

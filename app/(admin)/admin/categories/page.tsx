@@ -36,26 +36,51 @@ function CategoryForm({
     <div className="space-y-4 pt-1">
       <div className="space-y-1.5">
         <Label>Name</Label>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Groceries" />
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Groceries"
+        />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label>Icon (emoji)</Label>
-          <Input value={icon} onChange={(e) => setIcon(e.target.value)} placeholder="🛒" className="text-xl" />
+          <Input
+            value={icon}
+            onChange={(e) => setIcon(e.target.value)}
+            placeholder="🛒"
+            className="text-xl"
+          />
         </div>
         <div className="space-y-1.5">
           <Label>Color</Label>
           <div className="flex items-center gap-2">
-            <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-10 w-12 rounded border border-border cursor-pointer bg-transparent" />
-            <Input value={color} onChange={(e) => setColor(e.target.value)} placeholder="#94a3b8" className="font-mono text-xs" />
+            <input
+              type="color"
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+              className="h-10 w-12 rounded border border-border cursor-pointer bg-transparent"
+            />
+            <Input
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+              placeholder="#94a3b8"
+              className="font-mono text-xs"
+            />
           </div>
         </div>
       </div>
       <div className="flex gap-2 pt-1">
-        <Button className="flex-1 bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={submit} disabled={saving}>
+        <Button
+          className="flex-1 bg-amber-500 hover:bg-amber-600 text-amber-950"
+          onClick={submit}
+          disabled={saving}
+        >
           {saving ? "Saving…" : initial ? "Update" : "Create"}
         </Button>
-        <Button variant="outline" className="flex-1 border-border" onClick={onCancel}>Cancel</Button>
+        <Button variant="outline" className="flex-1 border-border" onClick={onCancel}>
+          Cancel
+        </Button>
       </div>
     </div>
   );
@@ -76,7 +101,9 @@ export default function CategoriesPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function handleCreate(body: { name: string; icon: string; color: string }) {
     const res = await fetch("/api/admin/categories", {
@@ -84,8 +111,11 @@ export default function CategoriesPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (res.ok) { toast.success("Category created"); setShowAdd(false); load(); }
-    else toast.error("Failed to create");
+    if (res.ok) {
+      toast.success("Category created");
+      setShowAdd(false);
+      load();
+    } else toast.error("Failed to create");
   }
 
   async function handleUpdate(id: string, body: { name: string; icon: string; color: string }) {
@@ -94,8 +124,11 @@ export default function CategoriesPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (res.ok) { toast.success("Category updated"); setEditing(null); load(); }
-    else toast.error("Failed to update");
+    if (res.ok) {
+      toast.success("Category updated");
+      setEditing(null);
+      load();
+    } else toast.error("Failed to update");
   }
 
   async function handleDelete(id: string) {
@@ -103,8 +136,10 @@ export default function CategoriesPage() {
     setDeleting(id);
     const res = await fetch(`/api/admin/categories/${id}`, { method: "DELETE" });
     setDeleting(null);
-    if (res.ok) { toast.success("Deleted"); load(); }
-    else toast.error("Failed to delete");
+    if (res.ok) {
+      toast.success("Deleted");
+      load();
+    } else toast.error("Failed to delete");
   }
 
   return (
@@ -112,15 +147,24 @@ export default function CategoriesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl text-foreground">Default Categories</h1>
-          <p className="text-sm text-muted-foreground mt-1">Global categories visible to all users</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Global categories visible to all users
+          </p>
         </div>
-        <Button className="bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={() => setShowAdd(true)}>
+        <Button
+          className="bg-amber-500 hover:bg-amber-600 text-amber-950"
+          onClick={() => setShowAdd(true)}
+        >
           <Plus className="h-4 w-4 mr-1" /> New
         </Button>
       </div>
 
       {loading ? (
-        <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-xl bg-muted" />)}</div>
+        <div className="space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 rounded-xl bg-muted" />
+          ))}
+        </div>
       ) : (
         <div className="rounded-2xl border border-border bg-card divide-y divide-border overflow-hidden">
           {categories.map((c) => (
@@ -129,7 +173,10 @@ export default function CategoriesPage() {
                 <span className="text-xl">{c.icon}</span>
                 <div>
                   <p className="text-sm font-medium text-foreground">{c.name}</p>
-                  <span className="inline-block w-3 h-3 rounded-full mt-0.5" style={{ backgroundColor: c.color }} />
+                  <span
+                    className="inline-block w-3 h-3 rounded-full mt-0.5"
+                    style={{ backgroundColor: c.color }}
+                  />
                 </div>
               </div>
               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -154,14 +201,18 @@ export default function CategoriesPage() {
 
       <Dialog open={showAdd} onOpenChange={(o) => !o && setShowAdd(false)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>New default category</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>New default category</DialogTitle>
+          </DialogHeader>
           <CategoryForm onSave={handleCreate} onCancel={() => setShowAdd(false)} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Edit category</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Edit category</DialogTitle>
+          </DialogHeader>
           {editing && (
             <CategoryForm
               initial={editing}

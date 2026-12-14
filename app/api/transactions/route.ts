@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed", details: parsed.error.flatten() },
-      { status: 422 }
+      { status: 422 },
     );
   }
 
@@ -67,10 +67,7 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (existing) {
-    return NextResponse.json(
-      { error: "Duplicate transaction", id: existing.id },
-      { status: 409 }
-    );
+    return NextResponse.json({ error: "Duplicate transaction", id: existing.id }, { status: 409 });
   }
 
   // Categorize: a user-saved merchant rule ("always") takes priority,
@@ -146,7 +143,9 @@ export async function POST(request: NextRequest) {
 // GET /api/transactions — authenticated via session cookie
 export async function GET(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

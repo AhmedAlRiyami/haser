@@ -9,7 +9,9 @@ export function useCurrency() {
   useEffect(() => {
     fetch("/api/settings/currency")
       .then((r) => r.json())
-      .then((d) => { if (d.currency) setCurrency(d.currency); })
+      .then((d) => {
+        if (d.currency) setCurrency(d.currency);
+      })
       .catch(() => {});
   }, []);
 

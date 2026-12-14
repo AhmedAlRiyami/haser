@@ -30,7 +30,7 @@ export function decimalsFor(currency: string): number {
 export function formatCurrency(
   amount: number,
   currency: string,
-  opts?: { decimals?: number }
+  opts?: { decimals?: number },
 ): string {
   // An explicit `decimals` still wins (compact dashboard figures ask for 2),
   // but it is clamped to what the currency can actually show: forcing three

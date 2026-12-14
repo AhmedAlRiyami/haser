@@ -18,14 +18,39 @@ import { useTranslations } from "next-intl";
 import { useCategoryName } from "@/lib/hooks/use-category-name";
 
 const DEFAULT_COLORS = [
-  "#6366F1", "#8B5CF6", "#EC4899", "#EF4444", "#F59E0B",
-  "#10B981", "#06B6D4", "#3B82F6", "#F97316", "#64748B",
+  "#6366F1",
+  "#8B5CF6",
+  "#EC4899",
+  "#EF4444",
+  "#F59E0B",
+  "#10B981",
+  "#06B6D4",
+  "#3B82F6",
+  "#F97316",
+  "#64748B",
 ];
 
 const POPULAR_ICONS = [
-  "🍔", "🚗", "🛍️", "📄", "💊", "🎬", "💰", "📦",
-  "✈️", "🏠", "📱", "🎓", "🏋️", "☕", "🎮", "👶",
-  "🐕", "💇", "🔧", "🎁",
+  "🍔",
+  "🚗",
+  "🛍️",
+  "📄",
+  "💊",
+  "🎬",
+  "💰",
+  "📦",
+  "✈️",
+  "🏠",
+  "📱",
+  "🎓",
+  "🏋️",
+  "☕",
+  "🎮",
+  "👶",
+  "🐕",
+  "💇",
+  "🔧",
+  "🎁",
 ];
 
 export default function CategoriesPage() {
@@ -55,7 +80,9 @@ export default function CategoriesPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function handleAdd() {
     if (!newName.trim()) return;
@@ -119,7 +146,10 @@ export default function CategoriesPage() {
         <Button
           size="sm"
           className="bg-primary text-primary-foreground hover:bg-primary/90"
-          onClick={() => { setShowAdd(true); setAddError(null); }}
+          onClick={() => {
+            setShowAdd(true);
+            setAddError(null);
+          }}
         >
           <Plus className="h-4 w-4 me-1" /> {t("newShort")}
         </Button>
@@ -130,7 +160,12 @@ export default function CategoriesPage() {
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-foreground">{t("yourCategories")}</h2>
           {customCategories.map((cat) => (
-            <CategoryRow key={cat.id} category={cat} onDelete={() => setDeleteTarget(cat)} canDelete />
+            <CategoryRow
+              key={cat.id}
+              category={cat}
+              onDelete={() => setDeleteTarget(cat)}
+              canDelete
+            />
           ))}
         </section>
       )}
@@ -139,17 +174,17 @@ export default function CategoriesPage() {
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-foreground">{t("defaultCategories")}</h2>
         {defaultCategories.map((cat) => (
-          <CategoryRow
-            key={cat.id}
-            category={cat}
-            onDelete={() => {}}
-            canDelete={false}
-          />
+          <CategoryRow key={cat.id} category={cat} onDelete={() => {}} canDelete={false} />
         ))}
       </section>
 
       {/* Add category dialog */}
-      <Dialog open={showAdd} onOpenChange={(open) => { if (!open) setShowAdd(false); }}>
+      <Dialog
+        open={showAdd}
+        onOpenChange={(open) => {
+          if (!open) setShowAdd(false);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("newCategory")}</DialogTitle>
@@ -196,7 +231,9 @@ export default function CategoriesPage() {
                     key={color}
                     onClick={() => setNewColor(color)}
                     className={`h-8 w-8 rounded-full transition-all ${
-                      newColor === color ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-110" : ""
+                      newColor === color
+                        ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-110"
+                        : ""
                     }`}
                     style={{ backgroundColor: color }}
                   />
@@ -214,9 +251,7 @@ export default function CategoriesPage() {
               />
             </div>
 
-            {addError && (
-              <p className="text-sm text-destructive">{addError}</p>
-            )}
+            {addError && <p className="text-sm text-destructive">{addError}</p>}
 
             <div className="flex gap-2 pt-2">
               <Button
@@ -232,7 +267,12 @@ export default function CategoriesPage() {
       </Dialog>
 
       {/* Delete confirmation dialog */}
-      <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
+      <Dialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -254,7 +294,10 @@ export default function CategoriesPage() {
           <div className="rounded-xl border border-warning/30 bg-warning/5 p-3 text-sm text-muted-foreground space-y-1">
             <p className="font-medium text-foreground">{t("whatWillHappen")}</p>
             <ul className="list-disc list-inside space-y-0.5 text-xs">
-              <li>{t("deleteMoveWarning")} <span className="font-medium text-foreground">📦 {t("otherCategory")}</span></li>
+              <li>
+                {t("deleteMoveWarning")}{" "}
+                <span className="font-medium text-foreground">📦 {t("otherCategory")}</span>
+              </li>
               <li>{t("deleteBudgetWarning")}</li>
               <li>{t("deleteRulesWarning")}</li>
             </ul>

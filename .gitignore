@@ -22,6 +22,7 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 
 # debug
@@ -32,6 +33,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,3 +44,19 @@ next-env.d.ts
 
 # graphify knowledge-graph output
 /graphify-out
+
+# local AI model cache (Transformers.js / Hugging Face)
+.cache/
+/models/
+
+# editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# local Claude Code settings
+.claude/settings.local.json
+
+# local, non-project artifacts
+/brag-output*
+*.vsix

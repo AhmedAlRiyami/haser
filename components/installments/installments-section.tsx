@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -111,7 +117,9 @@ export function InstallmentsSection() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function handleAdd() {
     setError(null);
@@ -176,7 +184,10 @@ export function InstallmentsSection() {
         <Button
           size="sm"
           className="h-8 bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
-          onClick={() => { setShowAdd(true); setError(null); }}
+          onClick={() => {
+            setShowAdd(true);
+            setError(null);
+          }}
         >
           <Plus className="h-3.5 w-3.5 me-1" /> {t("newShort")}
         </Button>
@@ -196,19 +207,22 @@ export function InstallmentsSection() {
         const barColor = isDone ? "bg-success" : inst.pct >= 80 ? "bg-warning" : "bg-primary";
 
         return (
-          <div key={inst.id} className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-3 group">
+          <div
+            key={inst.id}
+            className="rounded-2xl border border-border bg-card shadow-soft p-4 space-y-3 group"
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-lg shrink-0">{inst.category?.icon ?? "💳"}</span>
                 <div className="min-w-0">
                   <p className="font-medium text-foreground truncate">{inst.name}</p>
                   {inst.category && (
-                    <p className="text-xs text-muted-foreground truncate">{t("viaCategory")} {catName(inst.category.name)}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {t("viaCategory")} {catName(inst.category.name)}
+                    </p>
                   )}
                 </div>
-                {isDone && (
-                  <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
-                )}
+                {isDone && <CheckCircle2 className="h-4 w-4 text-success shrink-0" />}
               </div>
               <div className="flex items-center shrink-0">
                 <button
@@ -237,7 +251,8 @@ export function InstallmentsSection() {
                   {fmt(inst.total_paid, { decimals: 3 })}
                 </bdi>
                 <span className="text-muted-foreground">
-                  {t("paidOf")} <bdi className="font-mono">{fmt(Number(inst.total_amount), { decimals: 3 })}</bdi>
+                  {t("paidOf")}{" "}
+                  <bdi className="font-mono">{fmt(Number(inst.total_amount), { decimals: 3 })}</bdi>
                 </span>
               </div>
               <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
@@ -251,7 +266,16 @@ export function InstallmentsSection() {
                   {isDone ? t("paidInFull") : `${Math.round(inst.pct)}%`}
                 </span>
                 <span className="text-muted-foreground">
-                  {isDone ? "" : <>{t("remainingLabel")} <bdi className="font-mono text-foreground">{fmt(inst.remaining, { decimals: 3 })}</bdi></>}
+                  {isDone ? (
+                    ""
+                  ) : (
+                    <>
+                      {t("remainingLabel")}{" "}
+                      <bdi className="font-mono text-foreground">
+                        {fmt(inst.remaining, { decimals: 3 })}
+                      </bdi>
+                    </>
+                  )}
                 </span>
               </div>
             </div>
@@ -260,7 +284,12 @@ export function InstallmentsSection() {
       })}
 
       {/* Add dialog */}
-      <Dialog open={showAdd} onOpenChange={(open) => { if (!open) setShowAdd(false); }}>
+      <Dialog
+        open={showAdd}
+        onOpenChange={(open) => {
+          if (!open) setShowAdd(false);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("new")}</DialogTitle>
@@ -307,14 +336,17 @@ export function InstallmentsSection() {
                 onChange={(e) => setAlreadyPaid(e.target.value)}
                 className="bg-card border-border font-mono"
               />
-              <p className="text-xs text-muted-foreground">
-                {t("alreadyPaidHint")}
-              </p>
+              <p className="text-xs text-muted-foreground">{t("alreadyPaidHint")}</p>
             </div>
 
             <div className="space-y-2">
               <Label>{t("linkedCategory")}</Label>
-              <Select value={categoryId} onValueChange={(v) => { if (v) setCategoryId(v); }}>
+              <Select
+                value={categoryId}
+                onValueChange={(v) => {
+                  if (v) setCategoryId(v);
+                }}
+              >
                 <SelectTrigger className="bg-card border-border">
                   <SelectValue>
                     {categoryId === "none"
@@ -328,13 +360,13 @@ export function InstallmentsSection() {
                 <SelectContent className="bg-card border-border">
                   <SelectItem value="none">{t("categoryNone")}</SelectItem>
                   {categories.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.icon} {catName(c.name)}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">
-                {t("categoryHelp")}
-              </p>
+              <p className="text-xs text-muted-foreground">{t("categoryHelp")}</p>
             </div>
 
             {error && <p className="text-sm text-destructive">{error}</p>}
@@ -351,7 +383,12 @@ export function InstallmentsSection() {
       </Dialog>
 
       {/* Edit dialog */}
-      <Dialog open={!!editTarget} onOpenChange={(open) => { if (!open) setEditTarget(null); }}>
+      <Dialog
+        open={!!editTarget}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("edit")}</DialogTitle>
@@ -363,7 +400,12 @@ export function InstallmentsSection() {
                     b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
                   })}
                   {editTarget.tracked_from_tx > 0 && (
-                    <> {t("editDescTracked", { amount: fmt(editTarget.tracked_from_tx, { decimals: 3 }) })}</>
+                    <>
+                      {" "}
+                      {t("editDescTracked", {
+                        amount: fmt(editTarget.tracked_from_tx, { decimals: 3 }),
+                      })}
+                    </>
                   )}
                 </>
               )}
@@ -395,9 +437,7 @@ export function InstallmentsSection() {
                 onChange={(e) => setEditRemaining(e.target.value)}
                 className="bg-card border-border font-mono"
               />
-              <p className="text-xs text-muted-foreground">
-                {t("remainingHint")}
-              </p>
+              <p className="text-xs text-muted-foreground">{t("remainingHint")}</p>
             </div>
 
             {editError && <p className="text-sm text-destructive">{editError}</p>}
@@ -414,7 +454,12 @@ export function InstallmentsSection() {
       </Dialog>
 
       {/* Delete confirm */}
-      <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
+      <Dialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("deleteTitle")}</DialogTitle>
@@ -430,8 +475,16 @@ export function InstallmentsSection() {
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-2">
-            <Button variant="outline" className="flex-1 border-border" onClick={() => setDeleteTarget(null)}>{t("cancel")}</Button>
-            <Button variant="destructive" className="flex-1" onClick={handleDelete}>{t("delete")}</Button>
+            <Button
+              variant="outline"
+              className="flex-1 border-border"
+              onClick={() => setDeleteTarget(null)}
+            >
+              {t("cancel")}
+            </Button>
+            <Button variant="destructive" className="flex-1" onClick={handleDelete}>
+              {t("delete")}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

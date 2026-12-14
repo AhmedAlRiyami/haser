@@ -12,8 +12,7 @@ type Props = {
 export function BudgetProgress({ spent, limit, currency = "OMR" }: Props) {
   const t = useTranslations("budgets");
   const pct = Math.min((spent / limit) * 100, 100);
-  const barColor =
-    pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-warning" : "bg-primary";
+  const barColor = pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-warning" : "bg-primary";
 
   return (
     <div className="space-y-1">
@@ -22,8 +21,7 @@ export function BudgetProgress({ spent, limit, currency = "OMR" }: Props) {
           {/* Each amount is its own bidi isolate: "OMR 51.000" reads left to
               right, and without <bdi> the surrounding Arabic drags the code
               past the figure ("51.000 OMR من OMR 50.000"). */}
-          <bdi>{formatCurrency(spent, currency)}</bdi>
-          {" "}
+          <bdi>{formatCurrency(spent, currency)}</bdi>{" "}
           <span className="text-muted-foreground/60">
             {t("spentOf")} <bdi>{formatCurrency(limit, currency)}</bdi>
           </span>
@@ -31,7 +29,10 @@ export function BudgetProgress({ spent, limit, currency = "OMR" }: Props) {
         <span className={pct >= 80 ? "text-warning" : ""}>{Math.round(pct)}%</span>
       </div>
       <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
-        <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${pct}%` }} />
+        <div
+          className={`h-full rounded-full transition-all ${barColor}`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );

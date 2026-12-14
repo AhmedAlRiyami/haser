@@ -5,10 +5,12 @@ import { dbAdmin } from "@/lib/db";
 // DELETE /api/categories/[id] — delete a category and reassign transactions to "Other"
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
@@ -26,7 +28,10 @@ export async function DELETE(
 
   // Don't allow deleting the "Other" fallback category
   if (category.name === "Other" && category.is_default) {
-    return NextResponse.json({ error: "Cannot delete the default 'Other' category" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Cannot delete the default 'Other' category" },
+      { status: 400 },
+    );
   }
 
   // Find the "Other" category to reassign transactions
@@ -47,18 +52,10 @@ export async function DELETE(
     .eq("category_id", id);
 
   // Delete any merchant rules pointing to this category
-  await dbAdmin
-    .from("merchant_rules")
-    .delete()
-    .eq("user_id", user.id)
-    .eq("category_id", id);
+  await dbAdmin.from("merchant_rules").delete().eq("user_id", user.id).eq("category_id", id);
 
   // Delete any budget for this category
-  await dbAdmin
-    .from("budgets")
-    .delete()
-    .eq("user_id", user.id)
-    .eq("category_id", id);
+  await dbAdmin.from("budgets").delete().eq("user_id", user.id).eq("category_id", id);
 
   // Delete the category itself
   // For default categories: we allow any user to "hide" them by deleting,
@@ -68,10 +65,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Cannot delete a default category" }, { status: 400 });
   }
 
-  const { error } = await dbAdmin
-    .from("categories")
-    .delete()
-    .eq("id", id);
+  const { error } = await dbAdmin.from("categories").delete().eq("id", id);
 
   if (error) return NextResponse.json({ error: "Delete failed" }, { status: 500 });
   return new NextResponse(null, { status: 204 });

@@ -5,8 +5,22 @@ import { ApiKeyDisplay } from "@/components/ui/api-key-display";
 import { ShortcutSetupGuide } from "@/components/shortcut-setup-guide";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/lib/supabase";
 import { toast } from "sonner";
@@ -67,9 +81,7 @@ export default function ApiKeyPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("subtitle")}
-        </p>
+        <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
       </div>
 
       {/* Currency */}
@@ -82,7 +94,13 @@ export default function ApiKeyPage() {
           {loading ? (
             <Skeleton className="h-10 rounded-lg bg-muted" />
           ) : (
-            <Select value={currency} onValueChange={(v) => { if (v) saveCurrency(v); }} disabled={savingCurrency}>
+            <Select
+              value={currency}
+              onValueChange={(v) => {
+                if (v) saveCurrency(v);
+              }}
+              disabled={savingCurrency}
+            >
               <SelectTrigger className="w-64 bg-background border-border">
                 <SelectValue />
               </SelectTrigger>
@@ -113,16 +131,18 @@ export default function ApiKeyPage() {
               <p className="text-sm font-mono text-muted-foreground tracking-wide">
                 hsr_{"•".repeat(48)}
               </p>
-              <p className="text-xs text-muted-foreground mt-1.5">
-                {t("keyHidden")}
-              </p>
+              <p className="text-xs text-muted-foreground mt-1.5">{t("keyHidden")}</p>
             </div>
           )}
 
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger
               render={
-                <Button variant="outline" size="sm" className="border-border text-muted-foreground hover:text-foreground" />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-border text-muted-foreground hover:text-foreground"
+                />
               }
             >
               <RefreshCw className="h-3.5 w-3.5 me-1.5" /> {t("regenerate")}
@@ -131,11 +151,14 @@ export default function ApiKeyPage() {
               <DialogHeader>
                 <DialogTitle>{t("regenerateTitle")}</DialogTitle>
                 <DialogDescription>
-                  Your current key will be <strong>immediately invalidated</strong>. Your iPhone Shortcut will stop working until you update it with the new key.
+                  Your current key will be <strong>immediately invalidated</strong>. Your iPhone
+                  Shortcut will stop working until you update it with the new key.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button variant="ghost" onClick={() => setDialogOpen(false)}>{t("cancel")}</Button>
+                <Button variant="ghost" onClick={() => setDialogOpen(false)}>
+                  {t("cancel")}
+                </Button>
                 <Button variant="destructive" onClick={regenerate} disabled={regenerating}>
                   {regenerating ? t("regenerating") : t("regenerateConfirm")}
                 </Button>
@@ -151,9 +174,7 @@ export default function ApiKeyPage() {
           <CardTitle className="text-base flex items-center gap-2">
             <Smartphone className="h-4 w-4 text-accent-strong" /> {t("shortcutSetup")}
           </CardTitle>
-          <CardDescription>
-            {t("shortcutSetupSub")}
-          </CardDescription>
+          <CardDescription>{t("shortcutSetupSub")}</CardDescription>
         </CardHeader>
         <CardContent>
           <ShortcutSetupGuide />

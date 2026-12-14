@@ -1,11 +1,7 @@
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SkinSelect } from "@/components/theme/skin-select";
 
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
       {/* The old ambient blur blob has been dropped. Atmosphere is now a skin
@@ -15,9 +11,7 @@ export default function AuthLayout({
         <SkinSelect className="hidden sm:inline-flex" />
         <ThemeToggle />
       </div>
-      <div className="relative flex w-full items-center justify-center">
-        {children}
-      </div>
+      <div className="relative flex w-full items-center justify-center">{children}</div>
     </div>
   );
 }

@@ -33,12 +33,29 @@ export type ParsedSms = {
  * the user's own currency. Only the unambiguous abbreviations resolve.
  */
 const CURRENCY_TOKENS: ReadonlyArray<readonly [token: string, code: string | null]> = [
-  ["omr", "OMR"], ["sar", "SAR"], ["aed", "AED"], ["kwd", "KWD"],
-  ["bhd", "BHD"], ["qar", "QAR"], ["usd", "USD"], ["eur", "EUR"],
-  ["gbp", "GBP"], ["jod", "JOD"],
-  ["ر.ع", "OMR"], ["ر.س", "SAR"], ["د.إ", "AED"], ["د.ك", "KWD"],
-  ["د.ب", "BHD"], ["ر.ق", "QAR"], ["$", "USD"], ["€", "EUR"], ["£", "GBP"],
-  ["ريال", null], ["درهم", null], ["دينار", null], ["دولار", "USD"],
+  ["omr", "OMR"],
+  ["sar", "SAR"],
+  ["aed", "AED"],
+  ["kwd", "KWD"],
+  ["bhd", "BHD"],
+  ["qar", "QAR"],
+  ["usd", "USD"],
+  ["eur", "EUR"],
+  ["gbp", "GBP"],
+  ["jod", "JOD"],
+  ["ر.ع", "OMR"],
+  ["ر.س", "SAR"],
+  ["د.إ", "AED"],
+  ["د.ك", "KWD"],
+  ["د.ب", "BHD"],
+  ["ر.ق", "QAR"],
+  ["$", "USD"],
+  ["€", "EUR"],
+  ["£", "GBP"],
+  ["ريال", null],
+  ["درهم", null],
+  ["دينار", null],
+  ["دولار", "USD"],
 ];
 
 // A money number: 1,234.567 / 1234.56 / 50 / .800 (sub-unit amounts may drop
@@ -51,7 +68,7 @@ function toNumber(raw: string): number {
 
 /**
  * Account / card as the bank shows it. Preserve the masked token verbatim
- * (e.g. `304XXXXXXXX0018`, `402211******1234`, `****0018`) rather than reducing
+ * (e.g. `200XXXXXXXX0033`, `402211******1234`, `****0033`) rather than reducing
  * it to the last four digits. Falls back to a generic mask only when the SMS
  * gives bare labelled digits with no mask of its own.
  */
@@ -83,16 +100,13 @@ function parseMoney(msg: string): ParsedMoney {
 
   // 1. number immediately before/after a currency token. Take the EARLIEST
   //    such pair in the message: the transaction amount leads, the closing
-  //    balance trails ("خصم 1.000 OMR ... رصيدك الحالي هو OMR 173.606").
+  //    balance trails ("خصم 1.000 OMR ... رصيدك الحالي هو OMR 210.450").
   //    The balance is always quoted in the account's own currency, so reading
   //    the earliest pair also keeps the foreign amount from being relabelled.
   let best: { index: number; value: number; currency: string | null } | null = null;
   for (const [tok, code] of CURRENCY_TOKENS) {
     const t = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    for (const re of [
-      new RegExp(`${t}\\s*(${NUMBER})`),
-      new RegExp(`(${NUMBER})\\s*${t}`),
-    ]) {
+    for (const re of [new RegExp(`${t}\\s*(${NUMBER})`), new RegExp(`(${NUMBER})\\s*${t}`)]) {
       const m = lower.match(re);
       if (m && m.index != null && (!best || m.index < best.index)) {
         best = { index: m.index, value: toNumber(m[1]), currency: code };
@@ -107,7 +121,9 @@ function parseMoney(msg: string): ParsedMoney {
 
   // 3. fall back to the first decimal number that isn't a masked account
   const stripped = msg.replace(/(?:\*{2,}|x{2,}|×{2,})\s?\d{3,4}/gi, " ");
-  const decimal = stripped.match(new RegExp(`(?<![\\d/.-])(\\d{1,3}(?:,\\d{3})*\\.\\d{1,3}|\\.\\d{1,3})(?![\\d/-])`));
+  const decimal = stripped.match(
+    new RegExp(`(?<![\\d/.-])(\\d{1,3}(?:,\\d{3})*\\.\\d{1,3}|\\.\\d{1,3})(?![\\d/-])`),
+  );
   if (decimal) return { amount: toNumber(decimal[1]), currency: null };
 
   return { amount: null, currency: null };
@@ -136,12 +152,14 @@ export function detectCurrency(msg: string): string | null {
  */
 export function cleanMerchant(raw: string): string | null {
   let m = raw.trim().replace(/\s{2,}/g, " ");
-  m = m.split(/[.\n;،]/)[0];                           // sentence boundary
+  m = m.split(/[.\n;،]/)[0]; // sentence boundary
   // Stop at the next clause (incl. "from your a/c ..." in transfers and
   // "in your a/c ..." in incoming credits).
-  m = m.split(/\s+(?:on|from|in\s+your|card|a\/c|acct|avl|bal|balance|ref|txn|using|dated|account)\b/i)[0];
+  m = m.split(
+    /\s+(?:on|from|in\s+your|card|a\/c|acct|avl|bal|balance|ref|txn|using|dated|account)\b/i,
+  )[0];
   m = m.split(/(?:من|بطاقة|بتاريخ|رصيد|حساب)/)[0];
-  m = m.split(/\s*\*{2,}/)[0];                          // masked card number
+  m = m.split(/\s*\*{2,}/)[0]; // masked card number
   // Trailing reference junk: a terminal or phone ref with any location codes
   // after it ("24241438 OM", "+14152360599 CA USA"), or a bare ref or date.
   // Only a run of 4+ digits goes — a shorter tail belongs to the name the bank
@@ -151,10 +169,10 @@ export function cleanMerchant(raw: string): string | null {
   // A lone "+" is what's left when the template wildcarded the phone ref that
   // followed it ("ANTHROPIC* CLAUDE SUB +14152360599" → "… SUB +"). Strip it
   // before the trailing-number rule, which the "+" would otherwise shield
-  // ("BASE44 1270530785 +").
+  // ("TESTSHOP 1234567890 +").
   m = m.replace(/\s+\+$/, "");
-  m = m.replace(/\s+\d[\d/.\-]*$/, dropRef);            // bare ref / date
-  m = m.replace(/[.،,;:<>«»\s]+$/, "").trim();          // incl. RTL-artifact angle brackets
+  m = m.replace(/\s+\d[\d/.\-]*$/, dropRef); // bare ref / date
+  m = m.replace(/[.،,;:<>«»\s]+$/, "").trim(); // incl. RTL-artifact angle brackets
   // POS merchants may lead with a terminal/site code ("062233-OMAN OIL-...");
   // drop the numeric prefix when real words follow.
   m = m.replace(/^[\d\s-]+(?=[A-Za-z؀-ۿ])/, "");
@@ -231,11 +249,14 @@ export type ParsedTransfer = {
 
 /**
  * Transfer between the user's own accounts: "OMR 155.000 is debited from your
- * A/C 0304XXXXXXXX0026 and credited to your A/C 0304XXXXXXXX0018 on
+ * A/C 0200XXXXXXXX0022 and credited to your A/C 0200XXXXXXXX0033 on
  * 01/08/2026 18:47:34." Both sides are the user's, so this is neither spending
  * nor income — the caller records a linked debit + credit pair instead.
  */
-export function parseSelfTransfer(message: string, receivedAt?: string | null): ParsedTransfer | null {
+export function parseSelfTransfer(
+  message: string,
+  receivedAt?: string | null,
+): ParsedTransfer | null {
   const m = message.match(
     /debited\s+from\s+your\s+a\/c\s+(\S+)\s+and\s+credited\s+to\s+your\s+a\/c\s+(\S+)/i,
   );
@@ -249,9 +270,10 @@ export function parseSelfTransfer(message: string, receivedAt?: string | null): 
   if (!fromAccount || !toAccount || fromAccount === toAccount) return null;
 
   // Same date policy as parseSms: body day (+ intake time), else receipt time.
-  const fallback = receivedAt && !isNaN(new Date(receivedAt).getTime())
-    ? new Date(receivedAt).toISOString()
-    : new Date().toISOString();
+  const fallback =
+    receivedAt && !isNaN(new Date(receivedAt).getTime())
+      ? new Date(receivedAt).toISOString()
+      : new Date().toISOString();
   const transactionDate = parseDate(message) ?? fallback;
 
   return { amount, currency, fromAccount, toAccount, transactionDate };
@@ -265,9 +287,10 @@ export function parseSms(message: string, receivedAt?: string | null): ParsedSms
 
   // Date: body wins, then the SMS receipt time, then now.
   const bodyDate = parseDate(message);
-  const fallback = receivedAt && !isNaN(new Date(receivedAt).getTime())
-    ? new Date(receivedAt).toISOString()
-    : new Date().toISOString();
+  const fallback =
+    receivedAt && !isNaN(new Date(receivedAt).getTime())
+      ? new Date(receivedAt).toISOString()
+      : new Date().toISOString();
   const transactionDate = bodyDate ?? fallback;
 
   // Required for a clean transaction; anything missing → goes to review.

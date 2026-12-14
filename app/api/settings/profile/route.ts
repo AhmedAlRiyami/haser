@@ -6,26 +6,29 @@ import { z } from "zod";
 
 const schema = z.object({
   name: z.string().min(1).max(80).optional(),
-  currency: z.string().refine((c) => CURRENCIES.some((x) => x.code === c)).optional(),
+  currency: z
+    .string()
+    .refine((c) => CURRENCIES.some((x) => x.code === c))
+    .optional(),
 });
 
 export async function GET() {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { data } = await dbAdmin
-    .from("users")
-    .select("name, currency")
-    .eq("id", user.id)
-    .single();
+  const { data } = await dbAdmin.from("users").select("name, currency").eq("id", user.id).single();
 
   return NextResponse.json({ name: data?.name ?? null, currency: data?.currency ?? "OMR" });
 }
 
 export async function PATCH(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await request.json().catch(() => ({}));

@@ -4,7 +4,9 @@ import { dbAdmin } from "@/lib/db";
 
 export async function GET(_request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { data: txns } = await dbAdmin
@@ -18,14 +20,17 @@ export async function GET(_request: NextRequest) {
   if (!txns) return NextResponse.json({ subscriptions: [], totalMonthly: 0 });
 
   // Group by merchant+account — most recent charge is the estimated monthly cost
-  const groups = new Map<string, {
-    merchant: string;
-    account: string;
-    lastAmount: number;
-    lastDate: string;
-    count: number;
-    category: { name: string; icon: string; color: string } | null;
-  }>();
+  const groups = new Map<
+    string,
+    {
+      merchant: string;
+      account: string;
+      lastAmount: number;
+      lastDate: string;
+      count: number;
+      category: { name: string; icon: string; color: string } | null;
+    }
+  >();
 
   for (const t of txns) {
     const key = `${t.merchant}|${t.account}`;
@@ -36,7 +41,7 @@ export async function GET(_request: NextRequest) {
         lastAmount: Number(t.amount),
         lastDate: t.transaction_date,
         count: 1,
-        category: (t.category as unknown as { name: string; icon: string; color: string } | null),
+        category: t.category as unknown as { name: string; icon: string; color: string } | null,
       });
     } else {
       groups.get(key)!.count++;

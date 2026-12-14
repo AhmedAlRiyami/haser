@@ -97,8 +97,12 @@ export default function ExportPage() {
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             disabled={loading !== null}
           >
-            {loading === "csv" ? t("generating") : (
-              <><Download className="h-3.5 w-3.5 me-1" /> {t("downloadCsv")}</>
+            {loading === "csv" ? (
+              t("generating")
+            ) : (
+              <>
+                <Download className="h-3.5 w-3.5 me-1" /> {t("downloadCsv")}
+              </>
             )}
           </Button>
         </button>
@@ -118,16 +122,18 @@ export default function ExportPage() {
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             disabled={loading !== null}
           >
-            {loading === "pdf" ? t("generating") : (
-              <><Download className="h-3.5 w-3.5 me-1" /> {t("downloadPdf")}</>
+            {loading === "pdf" ? (
+              t("generating")
+            ) : (
+              <>
+                <Download className="h-3.5 w-3.5 me-1" /> {t("downloadPdf")}
+              </>
             )}
           </Button>
         </button>
       </div>
 
-      <p className="text-xs text-muted-foreground text-center">
-        {t("footnote")}
-      </p>
+      <p className="text-xs text-muted-foreground text-center">{t("footnote")}</p>
     </div>
   );
 }

@@ -25,4 +25,4 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarding_completed boolean NOT NULL
 
 -- Grant yourself admin access.
 -- Replace with your actual email.
-UPDATE users SET is_admin = true WHERE email = 'ahmed.alriyami1000@gmail.com';
+UPDATE users SET is_admin = true WHERE email = 'you@example.com';

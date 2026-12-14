@@ -7,8 +7,20 @@ import type { Transaction, Category } from "@/lib/db";
 import { CategoryBadge } from "@/components/transactions/category-badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Download, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -68,7 +80,9 @@ export default function TransactionsPage() {
     setLoading(false);
   }, [page, pageSize, search, type, categoryId, account, recurringOnly]);
 
-  useEffect(() => { fetchTransactions(); }, [fetchTransactions]);
+  useEffect(() => {
+    fetchTransactions();
+  }, [fetchTransactions]);
 
   const totalPages = Math.ceil(total / pageSize);
   const { fmtTx } = useCurrency();
@@ -98,7 +112,7 @@ export default function TransactionsPage() {
       prev.map((t) => {
         const shouldUpdate = applyToMerchant ? t.merchant === merchant : t.id === txId;
         return shouldUpdate ? { ...t, category_id: newCatId, category: newCat } : t;
-      })
+      }),
     );
 
     await fetch(`/api/transactions/${txId}`, {
@@ -120,7 +134,8 @@ export default function TransactionsPage() {
     const color = tx.type === "credit" ? "text-success" : "text-foreground";
     return (
       <span className={`font-mono ${color}`}>
-        {sign}{fmtTx(Number(tx.amount), tx.currency)}
+        {sign}
+        {fmtTx(Number(tx.amount), tx.currency)}
       </span>
     );
   }
@@ -155,14 +170,29 @@ export default function TransactionsPage() {
               placeholder={t("searchPlaceholder")}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") { setSearch(searchInput); setPage(1); } }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  setSearch(searchInput);
+                  setPage(1);
+                }
+              }}
             />
           </div>
 
-          <Select value={type} onValueChange={(v) => { if (v) { setType(v); setPage(1); } }}>
+          <Select
+            value={type}
+            onValueChange={(v) => {
+              if (v) {
+                setType(v);
+                setPage(1);
+              }
+            }}
+          >
             <SelectTrigger className="w-36 shrink-0 bg-card border-border">
               <span className="text-sm text-muted-foreground me-1">{t("type")}:</span>
-              <SelectValue>{type === "all" ? t("allTypes") : type === "debit" ? t("debit") : t("credit")}</SelectValue>
+              <SelectValue>
+                {type === "all" ? t("allTypes") : type === "debit" ? t("debit") : t("credit")}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
               <SelectItem value="all">{t("allTypes")}</SelectItem>
@@ -174,23 +204,51 @@ export default function TransactionsPage() {
 
         {/* Row 2: Category + Account + Recurring */}
         <div className="flex gap-3">
-          <Select value={categoryId} onValueChange={(v) => { if (v) { setCategoryId(v); setPage(1); } }}>
+          <Select
+            value={categoryId}
+            onValueChange={(v) => {
+              if (v) {
+                setCategoryId(v);
+                setPage(1);
+              }
+            }}
+          >
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
               <span className="text-sm text-muted-foreground me-1">{t("category")}:</span>
-              <SelectValue>{categoryId === "all" ? t("allCategories") : (categories.find((c) => c.id === categoryId)?.name ?? "—")}</SelectValue>
+              <SelectValue>
+                {categoryId === "all"
+                  ? t("allCategories")
+                  : (categories.find((c) => c.id === categoryId)?.name ?? "—")}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
               <SelectItem value="all">{t("allCategories")}</SelectItem>
               {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
+                <SelectItem key={c.id} value={c.id}>
+                  {c.icon} {catName(c.name)}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
 
-          <Select value={account} onValueChange={(v) => { if (v) { setAccount(v); setPage(1); } }}>
+          <Select
+            value={account}
+            onValueChange={(v) => {
+              if (v) {
+                setAccount(v);
+                setPage(1);
+              }
+            }}
+          >
             <SelectTrigger className="flex-1 min-w-0 bg-card border-border">
               <span className="text-sm text-muted-foreground me-1">{t("account")}:</span>
-              <SelectValue>{account === "all" ? t("allAccounts") : <span className="font-mono text-xs truncate">{account}</span>}</SelectValue>
+              <SelectValue>
+                {account === "all" ? (
+                  t("allAccounts")
+                ) : (
+                  <span className="font-mono text-xs truncate">{account}</span>
+                )}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
               <SelectItem value="all">{t("allAccounts")}</SelectItem>
@@ -203,7 +261,10 @@ export default function TransactionsPage() {
           </Select>
 
           <button
-            onClick={() => { setRecurringOnly((v) => !v); setPage(1); }}
+            onClick={() => {
+              setRecurringOnly((v) => !v);
+              setPage(1);
+            }}
             className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-10 rounded-md border text-sm transition-colors ${
               recurringOnly
                 ? "bg-primary/10 border-primary text-accent-strong"
@@ -236,7 +297,13 @@ export default function TransactionsPage() {
             {(search || type !== "all" || categoryId !== "all") && (
               <button
                 className="text-accent-strong text-sm mt-2 hover:underline"
-                onClick={() => { setSearch(""); setSearchInput(""); setType("all"); setCategoryId("all"); setPage(1); }}
+                onClick={() => {
+                  setSearch("");
+                  setSearchInput("");
+                  setType("all");
+                  setCategoryId("all");
+                  setPage(1);
+                }}
               >
                 {t("resetFilters")}
               </button>
@@ -263,7 +330,9 @@ export default function TransactionsPage() {
                   <th className="px-4 py-3 text-left font-medium w-full">{t("merchantCol")}</th>
                   <th className="px-4 py-3 text-left font-medium w-32">{t("categoryCol")}</th>
                   <th className="px-4 py-3 text-right font-medium w-32">{t("amountCol")}</th>
-                  <th className="px-4 py-3 text-right font-medium hidden md:table-cell w-24">{t("dateCol")}</th>
+                  <th className="px-4 py-3 text-right font-medium hidden md:table-cell w-24">
+                    {t("dateCol")}
+                  </th>
                   <th className="w-12" />
                 </tr>
               </thead>
@@ -272,16 +341,20 @@ export default function TransactionsPage() {
                   <tr
                     key={tx.id}
                     className="group border-b border-border last:border-0 hover:bg-secondary/60 transition-colors cursor-pointer"
-                    onClick={() => window.location.href = `/transactions/${tx.id}`}
+                    onClick={() => (window.location.href = `/transactions/${tx.id}`)}
                   >
                     <td className="px-4 py-3 overflow-hidden">
                       <p className="font-medium text-foreground truncate">{tx.merchant}</p>
-                      <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{tx.account}</p>
+                      <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">
+                        {tx.account}
+                      </p>
                     </td>
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <Select
                         value={tx.category_id ?? "none"}
-                        onValueChange={(v) => { if (v) requestCategoryChange(tx, v === "none" ? null : v); }}
+                        onValueChange={(v) => {
+                          if (v) requestCategoryChange(tx, v === "none" ? null : v);
+                        }}
                       >
                         <SelectTrigger className="h-auto w-auto gap-1 border-0 bg-transparent p-0 shadow-none hover:opacity-80 focus:ring-0 [&>svg]:opacity-50">
                           <SelectValue>
@@ -291,14 +364,19 @@ export default function TransactionsPage() {
                         <SelectContent className="bg-card border-border">
                           <SelectItem value="none">📦 Uncategorized</SelectItem>
                           {categories.map((c) => (
-                            <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.icon} {catName(c.name)}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">{formatAmount(tx)}</td>
                     <td className="px-4 py-3 text-right text-muted-foreground hidden md:table-cell whitespace-nowrap">
-                      {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
+                      {new Date(tx.transaction_date).toLocaleDateString("en-GB", {
+                        month: "short",
+                        day: "numeric",
+                      })}
                     </td>
                     <td className="px-2 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       <button
@@ -324,13 +402,21 @@ export default function TransactionsPage() {
           {/* Page size selector */}
           <div className="flex items-center gap-1.5">
             <span className="hidden sm:inline text-xs">{t("show")}</span>
-            <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(v) => {
+                setPageSize(Number(v));
+                setPage(1);
+              }}
+            >
               <SelectTrigger className="h-7 w-16 text-xs bg-card border-border">
                 <SelectValue>{pageSize}</SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-card border-border">
                 {PAGE_SIZE_OPTIONS.map((n) => (
-                  <SelectItem key={n} value={String(n)}>{n}</SelectItem>
+                  <SelectItem key={n} value={String(n)}>
+                    {n}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -340,11 +426,25 @@ export default function TransactionsPage() {
           {/* Page navigation */}
           {totalPages > 1 && (
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                disabled={page === 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <bdi className="text-xs min-w-[4rem] text-center">{page} / {totalPages}</bdi>
-              <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
+              <bdi className="text-xs min-w-[4rem] text-center">
+                {page} / {totalPages}
+              </bdi>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                disabled={page === totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -353,7 +453,12 @@ export default function TransactionsPage() {
       </div>
 
       {/* Category change scope dialog */}
-      <Dialog open={!!pendingChange} onOpenChange={(o) => { if (!o) setPendingChange(null); }}>
+      <Dialog
+        open={!!pendingChange}
+        onOpenChange={(o) => {
+          if (!o) setPendingChange(null);
+        }}
+      >
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("applyCategory")}</DialogTitle>
@@ -363,10 +468,11 @@ export default function TransactionsPage() {
                   Change to{" "}
                   <span className="font-medium text-foreground">
                     {pendingChange.newCatId
-                      ? (categories.find((c) => c.id === pendingChange.newCatId)?.name ?? "category")
+                      ? (categories.find((c) => c.id === pendingChange.newCatId)?.name ??
+                        "category")
                       : "Uncategorized"}
-                  </span>
-                  {" "}for <span className="font-mono text-foreground">{pendingChange.merchant}</span>.
+                  </span>{" "}
+                  for <span className="font-mono text-foreground">{pendingChange.merchant}</span>.
                   {t("howApply")}
                 </>
               )}
@@ -479,7 +585,10 @@ function SwipeableTxCard({
           <div className="flex items-center gap-2 mt-1">
             <CategoryBadge category={tx.category_id ? tx.category : null} />
             <span className="text-xs text-muted-foreground">
-              {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
+              {new Date(tx.transaction_date).toLocaleDateString("en-GB", {
+                month: "short",
+                day: "numeric",
+              })}
             </span>
           </div>
           <p className="text-xs text-muted-foreground font-mono mt-1 truncate">{tx.account}</p>

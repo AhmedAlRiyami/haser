@@ -4,7 +4,9 @@ import { dbAdmin } from "@/lib/db";
 
 export async function GET(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { searchParams } = new URL(request.url);
@@ -19,7 +21,9 @@ export async function GET(request: NextRequest) {
 
   const { data: transactions } = await dbAdmin
     .from("transactions")
-    .select("amount, type, category_id, transaction_date, is_transfer, category:categories(id, name, icon, color)")
+    .select(
+      "amount, type, category_id, transaction_date, is_transfer, category:categories(id, name, icon, color)",
+    )
     .eq("user_id", user.id)
     .gte("transaction_date", from)
     .lte("transaction_date", to)
@@ -30,7 +34,10 @@ export async function GET(request: NextRequest) {
   // Totals
   let totalSpent = 0;
   let totalIncome = 0;
-  const categoryTotals: Record<string, { name: string; icon: string; color: string; amount: number }> = {};
+  const categoryTotals: Record<
+    string,
+    { name: string; icon: string; color: string; amount: number }
+  > = {};
   const dailySpend: Record<string, number> = {};
 
   for (const tx of transactions) {
@@ -44,10 +51,20 @@ export async function GET(request: NextRequest) {
       dailySpend[day] = (dailySpend[day] ?? 0) + amt;
 
       if (tx.category_id) {
-        const cat = tx.category as unknown as { id: string; name: string; icon: string; color: string } | null;
+        const cat = tx.category as unknown as {
+          id: string;
+          name: string;
+          icon: string;
+          color: string;
+        } | null;
         if (cat) {
           if (!categoryTotals[cat.id]) {
-            categoryTotals[cat.id] = { name: cat.name, icon: cat.icon ?? "📦", color: cat.color ?? "#888", amount: 0 };
+            categoryTotals[cat.id] = {
+              name: cat.name,
+              icon: cat.icon ?? "📦",
+              color: cat.color ?? "#888",
+              amount: 0,
+            };
           }
           categoryTotals[cat.id].amount += amt;
         }

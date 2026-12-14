@@ -5,7 +5,9 @@ import { generateApiKey, hashApiKey } from "@/lib/api-key";
 
 export async function POST(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const plainKey = generateApiKey();
@@ -30,7 +32,8 @@ export async function POST(request: NextRequest) {
       // "" would collide on the unique email/phone indexes — coerce to null.
       email: user.email || null,
       phone: user.phone || null,
-      name: (user.user_metadata?.full_name as string) ?? (user.user_metadata?.name as string) ?? null,
+      name:
+        (user.user_metadata?.full_name as string) ?? (user.user_metadata?.name as string) ?? null,
       avatar_url: (user.user_metadata?.avatar_url as string) ?? null,
       api_key_hash: hashApiKey(plainKey),
     });

@@ -22,8 +22,14 @@ export async function GET() {
     { data: topMerchants },
   ] = await Promise.all([
     dbAdmin.from("users").select("*", { count: "exact", head: true }),
-    dbAdmin.from("users").select("*", { count: "exact", head: true }).gte("created_at", startOfWeek),
-    dbAdmin.from("users").select("*", { count: "exact", head: true }).gte("created_at", startOfMonth),
+    dbAdmin
+      .from("users")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", startOfWeek),
+    dbAdmin
+      .from("users")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", startOfMonth),
     dbAdmin.from("transactions").select("*", { count: "exact", head: true }),
     dbAdmin.from("transactions").select("amount").eq("type", "debit"),
     dbAdmin.from("sms_inbox").select("*", { count: "exact", head: true }),
@@ -45,12 +51,14 @@ export async function GET() {
     .map(([merchant, total]) => ({ merchant, total }));
 
   const autoConfirmRate =
-    (smsTotal ?? 0) > 0
-      ? Math.round(((smsAutoConfirmed ?? 0) / (smsTotal ?? 1)) * 100)
-      : 0;
+    (smsTotal ?? 0) > 0 ? Math.round(((smsAutoConfirmed ?? 0) / (smsTotal ?? 1)) * 100) : 0;
 
   return NextResponse.json({
-    users: { total: totalUsers ?? 0, newThisWeek: newUsersWeek ?? 0, newThisMonth: newUsersMonth ?? 0 },
+    users: {
+      total: totalUsers ?? 0,
+      newThisWeek: newUsersWeek ?? 0,
+      newThisMonth: newUsersMonth ?? 0,
+    },
     transactions: { total: totalTransactions ?? 0, volume: totalVolume },
     sms: { total: smsTotal ?? 0, autoConfirmed: smsAutoConfirmed ?? 0, autoConfirmRate },
     inboxPending: inboxPending ?? 0,

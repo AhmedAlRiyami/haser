@@ -3,10 +3,7 @@ import { dbAdmin } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
 import { generateApiKey, hashApiKey } from "@/lib/api-key";
 
-export async function POST(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 

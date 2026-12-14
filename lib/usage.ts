@@ -23,7 +23,11 @@ export async function checkAndIncrementUsage(
   // Fetch plan and current usage in parallel
   const [{ data: sub }, { data: usageRow }] = await Promise.all([
     dbAdmin.from("subscriptions").select("plan, status").eq("user_id", userId).maybeSingle(),
-    dbAdmin.from("usage").select("month, transaction_count, sms_count").eq("user_id", userId).maybeSingle(),
+    dbAdmin
+      .from("usage")
+      .select("month, transaction_count, sms_count")
+      .eq("user_id", userId)
+      .maybeSingle(),
   ]);
 
   const plan: Plan = sub?.status === "active" && sub?.plan === "pro" ? "pro" : "free";
@@ -31,7 +35,9 @@ export async function checkAndIncrementUsage(
   const limit = type === "transaction" ? limits.transactions_per_month : limits.sms_per_month;
 
   const isCurrentMonth = usageRow?.month === month;
-  const currentCount = isCurrentMonth ? ((usageRow as Record<string, number> | null)?.[field] ?? 0) : 0;
+  const currentCount = isCurrentMonth
+    ? ((usageRow as Record<string, number> | null)?.[field] ?? 0)
+    : 0;
 
   // Check limit (null = unlimited / Pro)
   if (limit !== null && currentCount >= limit) {

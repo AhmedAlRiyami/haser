@@ -53,7 +53,9 @@ export default function ResetPasswordPage() {
     <Card className="w-full max-w-md border-border bg-card shadow-elevated">
       <CardHeader className="space-y-1 text-center">
         <div className="flex justify-center mb-2">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground text-lg font-bold">ح</span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground text-lg font-bold">
+            ح
+          </span>
         </div>
         <CardTitle className="text-xl">{t("setNewPassword")}</CardTitle>
         <CardDescription>{t("strongPassword")}</CardDescription>
@@ -63,10 +65,12 @@ export default function ResetPasswordPage() {
           <div className="h-32" />
         ) : !hasSession ? (
           <div className="space-y-4 text-center">
-            <p className="text-sm text-destructive">
-              {t("resetInvalid")}
-            </p>
-            <Button variant="outline" className="w-full border-border" onClick={() => router.push("/login")}>
+            <p className="text-sm text-destructive">{t("resetInvalid")}</p>
+            <Button
+              variant="outline"
+              className="w-full border-border"
+              onClick={() => router.push("/login")}
+            >
               {tc("backToSignIn")}
             </Button>
           </div>
@@ -111,7 +115,11 @@ export default function ResetPasswordPage() {
               />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
+            <Button
+              type="submit"
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              disabled={loading}
+            >
               {loading ? t("updating") : t("updatePassword")}
             </Button>
           </form>

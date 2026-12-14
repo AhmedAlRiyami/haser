@@ -41,7 +41,9 @@ export async function POST(request: NextRequest) {
   if (auth.error) return auth.error;
 
   let body: unknown;
-  try { body = await request.json(); } catch {
+  try {
+    body = await request.json();
+  } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
@@ -53,17 +55,32 @@ export async function POST(request: NextRequest) {
   if (modeCheck.data.mode === "derive") {
     const parsed = deriveSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
+      return NextResponse.json(
+        { error: "Validation failed", details: parsed.error.flatten() },
+        { status: 422 },
+      );
     }
     const { raw_message, sender, amount, merchant, account, type } = parsed.data;
     const tmpl = deriveTemplate(raw_message, { amount, merchant, account, type });
     if (!tmpl) {
-      return NextResponse.json({ error: "Could not derive a pattern from this message — check that all fields appear in the raw text" }, { status: 422 });
+      return NextResponse.json(
+        {
+          error:
+            "Could not derive a pattern from this message — check that all fields appear in the raw text",
+        },
+        { status: 422 },
+      );
     }
 
     const { data, error } = await dbAdmin
       .from("sms_templates")
-      .insert({ user_id: null, sender, pattern: tmpl.pattern, signature: tmpl.signature, default_type: tmpl.default_type })
+      .insert({
+        user_id: null,
+        sender,
+        pattern: tmpl.pattern,
+        signature: tmpl.signature,
+        default_type: tmpl.default_type,
+      })
       .select()
       .single();
 
@@ -74,13 +91,22 @@ export async function POST(request: NextRequest) {
   // manual mode
   const parsed = manualSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.flatten() },
+      { status: 422 },
+    );
   }
 
   const signature = createHash("sha256").update(parsed.data.pattern).digest("hex").slice(0, 32);
   const { data, error } = await dbAdmin
     .from("sms_templates")
-    .insert({ user_id: null, sender: parsed.data.sender, pattern: parsed.data.pattern, signature, default_type: parsed.data.type })
+    .insert({
+      user_id: null,
+      sender: parsed.data.sender,
+      pattern: parsed.data.pattern,
+      signature,
+      default_type: parsed.data.type,
+    })
     .select()
     .single();
 

@@ -5,7 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Trash2, Zap, TestTube } from "lucide-react";
@@ -47,7 +53,9 @@ function TestPanel({ pattern, defaultType }: { pattern: string; defaultType: "de
         <TestTube className="h-3.5 w-3.5 mr-1" /> Test
       </Button>
       {result !== null && (
-        <pre className={`text-xs rounded-lg p-3 font-mono overflow-auto ${result ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
+        <pre
+          className={`text-xs rounded-lg p-3 font-mono overflow-auto ${result ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}
+        >
           {result ? JSON.stringify(result, null, 2) : "No match"}
         </pre>
       )}
@@ -101,7 +109,9 @@ export default function TemplatesPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function handleDerive() {
     const amtNum = parseFloat(amount);
@@ -112,12 +122,24 @@ export default function TemplatesPage() {
     const res = await fetch("/api/admin/templates", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "derive", raw_message: rawMessage, sender, amount: amtNum, merchant, account, type: txType }),
+      body: JSON.stringify({
+        mode: "derive",
+        raw_message: rawMessage,
+        sender,
+        amount: amtNum,
+        merchant,
+        account,
+        type: txType,
+      }),
     });
     setSaving(false);
     const json = await res.json();
-    if (res.ok) { toast.success("Template derived and saved"); setShowAdd(false); resetForm(); load(); }
-    else toast.error(json.error ?? "Failed");
+    if (res.ok) {
+      toast.success("Template derived and saved");
+      setShowAdd(false);
+      resetForm();
+      load();
+    } else toast.error(json.error ?? "Failed");
   }
 
   async function handleManual() {
@@ -126,11 +148,20 @@ export default function TemplatesPage() {
     const res = await fetch("/api/admin/templates", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "manual", sender: manualSender, pattern: manualPattern, type: manualType }),
+      body: JSON.stringify({
+        mode: "manual",
+        sender: manualSender,
+        pattern: manualPattern,
+        type: manualType,
+      }),
     });
     setSaving(false);
-    if (res.ok) { toast.success("Template saved"); setShowAdd(false); resetForm(); load(); }
-    else toast.error("Failed to save");
+    if (res.ok) {
+      toast.success("Template saved");
+      setShowAdd(false);
+      resetForm();
+      load();
+    } else toast.error("Failed to save");
   }
 
   async function handleDelete(id: string) {
@@ -147,7 +178,9 @@ export default function TemplatesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl text-foreground">SMS Templates</h1>
-          <p className="text-sm text-muted-foreground mt-1">Global patterns used to auto-confirm SMS for all users</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Global patterns used to auto-confirm SMS for all users
+          </p>
         </div>
         <Button className="bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={openAdd}>
           <Plus className="h-4 w-4 mr-1" /> New template
@@ -155,7 +188,11 @@ export default function TemplatesPage() {
       </div>
 
       {loading ? (
-        <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-xl bg-muted" />)}</div>
+        <div className="space-y-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 rounded-xl bg-muted" />
+          ))}
+        </div>
       ) : templates.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-12 text-center text-muted-foreground">
           <Zap className="h-8 w-8 mx-auto mb-3 opacity-30" />
@@ -174,17 +211,25 @@ export default function TemplatesPage() {
                   <span className="text-xs font-mono bg-secondary px-2 py-0.5 rounded text-muted-foreground shrink-0">
                     {t.sender || "any sender"}
                   </span>
-                  <code className="text-xs text-foreground truncate">{t.pattern.slice(0, 60)}…</code>
+                  <code className="text-xs text-foreground truncate">
+                    {t.pattern.slice(0, 60)}…
+                  </code>
                 </div>
                 <div className="flex items-center gap-3 shrink-0 ml-3">
                   <span className="text-xs text-muted-foreground hidden sm:block">
-                    <Zap className="h-3 w-3 inline mr-1 text-amber-500" />{t.use_count} hits
+                    <Zap className="h-3 w-3 inline mr-1 text-amber-500" />
+                    {t.use_count} hits
                   </span>
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${t.default_type === "credit" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
+                  <span
+                    className={`text-xs font-medium px-2 py-0.5 rounded-full ${t.default_type === "credit" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}
+                  >
                     {t.default_type}
                   </span>
                   <button
-                    onClick={(e) => { e.stopPropagation(); handleDelete(t.id); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(t.id);
+                    }}
                     disabled={deleting === t.id}
                     className="h-6 w-6 flex items-center justify-center rounded text-muted-foreground hover:text-destructive transition-colors disabled:opacity-40"
                   >
@@ -194,7 +239,9 @@ export default function TemplatesPage() {
               </div>
               {expanded === t.id && (
                 <div className="px-4 pb-4 border-t border-border">
-                  <pre className="text-xs font-mono bg-muted rounded-lg p-3 mt-3 overflow-auto text-foreground whitespace-pre-wrap break-all">{t.pattern}</pre>
+                  <pre className="text-xs font-mono bg-muted rounded-lg p-3 mt-3 overflow-auto text-foreground whitespace-pre-wrap break-all">
+                    {t.pattern}
+                  </pre>
                   <TestPanel pattern={t.pattern} defaultType={t.default_type ?? "debit"} />
                 </div>
               )}
@@ -206,11 +253,10 @@ export default function TemplatesPage() {
       {/* ── Classification keywords (read-only) ── */}
       <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="px-4 py-3 border-b border-border">
-          <p className="text-sm font-medium text-foreground">
-            Type classification keywords
-          </p>
+          <p className="text-sm font-medium text-foreground">Type classification keywords</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            These keywords are scanned in every incoming SMS to determine if it&apos;s a debit or credit.
+            These keywords are scanned in every incoming SMS to determine if it&apos;s a debit or
+            credit.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
@@ -218,7 +264,10 @@ export default function TemplatesPage() {
             <p className="text-sm font-semibold text-destructive mb-3">Debit keywords</p>
             <div className="flex flex-wrap gap-1.5">
               {DEBIT_KEYWORDS.map((kw) => (
-                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
+                <span
+                  key={kw}
+                  className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-destructive/10 text-destructive"
+                >
                   {kw}
                 </span>
               ))}
@@ -228,7 +277,10 @@ export default function TemplatesPage() {
             <p className="text-sm font-semibold text-success mb-3">Credit keywords</p>
             <div className="flex flex-wrap gap-1.5">
               {CREDIT_KEYWORDS.map((kw) => (
-                <span key={kw} className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-success/10 text-success">
+                <span
+                  key={kw}
+                  className="inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-success/10 text-success"
+                >
                   {kw}
                 </span>
               ))}
@@ -239,15 +291,23 @@ export default function TemplatesPage() {
 
       <Dialog open={showAdd} onOpenChange={(o) => !o && setShowAdd(false)}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>New global SMS template</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>New global SMS template</DialogTitle>
+          </DialogHeader>
           <Tabs defaultValue="derive">
             <TabsList className="w-full">
-              <TabsTrigger value="derive" className="flex-1">Derive from SMS</TabsTrigger>
-              <TabsTrigger value="manual" className="flex-1">Manual pattern</TabsTrigger>
+              <TabsTrigger value="derive" className="flex-1">
+                Derive from SMS
+              </TabsTrigger>
+              <TabsTrigger value="manual" className="flex-1">
+                Manual pattern
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="derive" className="space-y-3 pt-3">
-              <p className="text-xs text-muted-foreground">Paste a real bank SMS and fill in the values. The pattern is derived automatically.</p>
+              <p className="text-xs text-muted-foreground">
+                Paste a real bank SMS and fill in the values. The pattern is derived automatically.
+              </p>
               <div className="space-y-1.5">
                 <Label>Raw SMS message</Label>
                 <textarea
@@ -260,45 +320,92 @@ export default function TemplatesPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>Sender (optional)</Label>
-                  <Input value={sender} onChange={(e) => setSender(e.target.value)} placeholder="e.g. ALJAZIRA" />
+                  <Input
+                    value={sender}
+                    onChange={(e) => setSender(e.target.value)}
+                    placeholder="e.g. ALJAZIRA"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Type</Label>
-                  <Select value={txType} onValueChange={(v) => v && setTxType(v as "debit" | "credit")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="debit">Debit</SelectItem><SelectItem value="credit">Credit</SelectItem></SelectContent>
+                  <Select
+                    value={txType}
+                    onValueChange={(v) => v && setTxType(v as "debit" | "credit")}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="debit">Debit</SelectItem>
+                      <SelectItem value="credit">Credit</SelectItem>
+                    </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Amount (as it appears)</Label>
-                  <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="123.45" />
+                  <Input
+                    type="number"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="123.45"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Account (as it appears)</Label>
-                  <Input value={account} onChange={(e) => setAccount(e.target.value)} placeholder="****1234" />
+                  <Input
+                    value={account}
+                    onChange={(e) => setAccount(e.target.value)}
+                    placeholder="****1234"
+                  />
                 </div>
                 <div className="space-y-1.5 col-span-2">
                   <Label>Merchant (as it appears)</Label>
-                  <Input value={merchant} onChange={(e) => setMerchant(e.target.value)} placeholder="Starbucks" />
+                  <Input
+                    value={merchant}
+                    onChange={(e) => setMerchant(e.target.value)}
+                    placeholder="Starbucks"
+                  />
                 </div>
               </div>
-              <Button className="w-full bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={handleDerive} disabled={saving}>
+              <Button
+                className="w-full bg-amber-500 hover:bg-amber-600 text-amber-950"
+                onClick={handleDerive}
+                disabled={saving}
+              >
                 {saving ? "Deriving…" : "Derive & save"}
               </Button>
             </TabsContent>
 
             <TabsContent value="manual" className="space-y-3 pt-3">
-              <p className="text-xs text-muted-foreground">Write the regex pattern manually with named capture groups: <code className="bg-muted px-1 rounded">(?&lt;amount&gt;…)</code>, <code className="bg-muted px-1 rounded">(?&lt;merchant&gt;…)</code>, <code className="bg-muted px-1 rounded">(?&lt;account&gt;…)</code>, <code className="bg-muted px-1 rounded">(?&lt;date&gt;…)</code>.</p>
+              <p className="text-xs text-muted-foreground">
+                Write the regex pattern manually with named capture groups:{" "}
+                <code className="bg-muted px-1 rounded">(?&lt;amount&gt;…)</code>,{" "}
+                <code className="bg-muted px-1 rounded">(?&lt;merchant&gt;…)</code>,{" "}
+                <code className="bg-muted px-1 rounded">(?&lt;account&gt;…)</code>,{" "}
+                <code className="bg-muted px-1 rounded">(?&lt;date&gt;…)</code>.
+              </p>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>Sender (optional)</Label>
-                  <Input value={manualSender} onChange={(e) => setManualSender(e.target.value)} placeholder="ALNMA" />
+                  <Input
+                    value={manualSender}
+                    onChange={(e) => setManualSender(e.target.value)}
+                    placeholder="ALNMA"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Default type</Label>
-                  <Select value={manualType} onValueChange={(v) => v && setManualType(v as "debit" | "credit")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="debit">Debit</SelectItem><SelectItem value="credit">Credit</SelectItem></SelectContent>
+                  <Select
+                    value={manualType}
+                    onValueChange={(v) => v && setManualType(v as "debit" | "credit")}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="debit">Debit</SelectItem>
+                      <SelectItem value="credit">Credit</SelectItem>
+                    </SelectContent>
                   </Select>
                 </div>
               </div>
@@ -311,7 +418,11 @@ export default function TemplatesPage() {
                   onChange={(e) => setManualPattern(e.target.value)}
                 />
               </div>
-              <Button className="w-full bg-amber-500 hover:bg-amber-600 text-amber-950" onClick={handleManual} disabled={saving}>
+              <Button
+                className="w-full bg-amber-500 hover:bg-amber-600 text-amber-950"
+                onClick={handleManual}
+                disabled={saving}
+              >
                 {saving ? "Saving…" : "Save template"}
               </Button>
             </TabsContent>

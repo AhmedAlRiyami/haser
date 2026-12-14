@@ -10,7 +10,13 @@ import { ShortcutSetupGuide } from "@/components/shortcut-setup-guide";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ArrowRight, Check, Smartphone, Wallet, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCategoryName } from "@/lib/hooks/use-category-name";
@@ -43,14 +49,19 @@ export default function OnboardingPage() {
     Promise.all([
       fetch("/api/settings/initial-key")
         .then((r) => (r.ok ? r.json() : null))
-        .then((json) => { if (json?.api_key) setApiKey(json.api_key); }),
+        .then((json) => {
+          if (json?.api_key) setApiKey(json.api_key);
+        }),
       fetch("/api/settings/profile")
-        .then((r) => r.ok ? r.json() : null)
+        .then((r) => (r.ok ? r.json() : null))
         .then((json) => {
           if (json?.name) setName(json.name);
           if (json?.currency) setCurrency(json.currency);
         }),
-      supabase.from("categories").select("*").order("name")
+      supabase
+        .from("categories")
+        .select("*")
+        .order("name")
         .then(({ data }) => setCategories(data ?? [])),
     ]).finally(() => setLoading(false));
   }, []);
@@ -96,20 +107,25 @@ export default function OnboardingPage() {
       <div className="flex items-center gap-2 mb-8">
         {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((s) => (
           <div key={s} className="flex items-center gap-2">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors ${
-              step > s ? "bg-success text-success-foreground" :
-              step === s ? "bg-primary text-primary-foreground" :
-              "bg-secondary text-muted-foreground"
-            }`}>
+            <div
+              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors ${
+                step > s
+                  ? "bg-success text-success-foreground"
+                  : step === s
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-muted-foreground"
+              }`}
+            >
               {step > s ? <Check className="h-3.5 w-3.5" /> : s}
             </div>
-            {s < TOTAL_STEPS && <div className={`w-8 h-px ${step > s ? "bg-success" : "bg-border"}`} />}
+            {s < TOTAL_STEPS && (
+              <div className={`w-8 h-px ${step > s ? "bg-success" : "bg-border"}`} />
+            )}
           </div>
         ))}
       </div>
 
       <div className="w-full max-w-md space-y-6">
-
         {/* ── Step 1: Profile ── */}
         {step === 1 && (
           <>
@@ -118,14 +134,15 @@ export default function OnboardingPage() {
                 <Wallet className="h-6 w-6 text-accent-strong" />
               </div>
               <h1 className="font-display text-2xl text-foreground">{t("welcome")}</h1>
-              <p className="text-sm text-muted-foreground">
-                {t("intro")}
-              </p>
+              <p className="text-sm text-muted-foreground">{t("intro")}</p>
             </div>
 
             <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-4">
               <div className="space-y-2">
-                <Label>{t("nameLabel")} <span className="text-muted-foreground font-normal">{t("nameOptional")}</span></Label>
+                <Label>
+                  {t("nameLabel")}{" "}
+                  <span className="text-muted-foreground font-normal">{t("nameOptional")}</span>
+                </Label>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -169,7 +186,8 @@ export default function OnboardingPage() {
               <h1 className="font-display text-2xl text-foreground">{t("apiKeyTitle")}</h1>
               <p className="text-sm text-muted-foreground">
                 This key connects your iPhone Shortcut to your Haser account.{" "}
-                <strong className="font-bold text-foreground">{t("copyItNow")}</strong>. It won&apos;t be shown again.
+                <strong className="font-bold text-foreground">{t("copyItNow")}</strong>. It
+                won&apos;t be shown again.
               </p>
             </div>
 
@@ -203,9 +221,7 @@ export default function OnboardingPage() {
                 <RefreshCw className="h-6 w-6 text-accent-strong" />
               </div>
               <h1 className="font-display text-2xl text-foreground">{t("shortcutTitle")}</h1>
-              <p className="text-sm text-muted-foreground">
-                {t("shortcutHelp")}
-              </p>
+              <p className="text-sm text-muted-foreground">{t("shortcutHelp")}</p>
             </div>
 
             <div className="rounded-2xl border border-border bg-card shadow-soft p-5">
@@ -235,9 +251,7 @@ export default function OnboardingPage() {
           <>
             <div className="text-center space-y-2">
               <h1 className="font-display text-2xl text-foreground">{t("budgetTitle")}</h1>
-              <p className="text-sm text-muted-foreground">
-                {t("budgetHelp")}
-              </p>
+              <p className="text-sm text-muted-foreground">{t("budgetHelp")}</p>
             </div>
 
             <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-4">
@@ -249,14 +263,18 @@ export default function OnboardingPage() {
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">
                     {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.icon} {catName(c.name)}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label>{t("monthlyLimit")} ({currency})</Label>
+                <Label>
+                  {t("monthlyLimit")} ({currency})
+                </Label>
                 <Input
                   type="number"
                   min="1"
