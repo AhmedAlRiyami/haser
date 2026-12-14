@@ -8,16 +8,6 @@ An iPhone Shortcut forwards each bank SMS to Haser. A parsing pipeline (saved te
 
 ![CI](https://github.com/AhmedAlRiyami/haser/actions/workflows/ci.yml/badge.svg)
 
-## Screenshots
-
-| Dashboard | Transactions | Budgets |
-| --- | --- | --- |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Transactions](docs/screenshots/transactions.png) | ![Budgets](docs/screenshots/budgets.png) |
-
-| Review inbox | Admin panel | Arabic (RTL) | Mobile |
-| --- | --- | --- | --- |
-| ![Review inbox](docs/screenshots/inbox.png) | ![Admin panel](docs/screenshots/admin.png) | ![Arabic RTL](docs/screenshots/arabic-rtl.png) | ![Mobile](docs/screenshots/mobile.png) |
-
 ## Features
 
 - **SMS capture from iPhone.** A personal automation in the Shortcuts app posts every bank SMS to `POST /api/transactions/sms`, authenticated with a per-user API key. Onboarding includes a step-by-step setup guide with screenshots and a video.
@@ -61,18 +51,18 @@ Transfers between the user's own accounts are detected before step 1.
 
 ## Tech stack
 
-| Area | Technology |
-| --- | --- |
-| Framework | Next.js 16 (App Router, Turbopack), React 19 |
-| Language | TypeScript 5 |
-| Styling | Tailwind CSS v4, Base UI, shadcn/ui |
-| Database and auth | Supabase: Postgres, Auth, row-level security |
-| Validation | Zod 4 |
-| Internationalization | next-intl 4 |
-| Charts | Recharts 3 |
-| Payments | Stripe |
-| Local AI | Transformers.js 4 (`@huggingface/transformers`), ONNX Runtime |
-| Hosting | Vercel |
+| Area                 | Technology                                                    |
+| -------------------- | ------------------------------------------------------------- |
+| Framework            | Next.js 16 (App Router, Turbopack), React 19                  |
+| Language             | TypeScript 5                                                  |
+| Styling              | Tailwind CSS v4, Base UI, shadcn/ui                           |
+| Database and auth    | Supabase: Postgres, Auth, row-level security                  |
+| Validation           | Zod 4                                                         |
+| Internationalization | next-intl 4                                                   |
+| Charts               | Recharts 3                                                    |
+| Payments             | Stripe                                                        |
+| Local AI             | Transformers.js 4 (`@huggingface/transformers`), ONNX Runtime |
+| Hosting              | Vercel                                                        |
 
 ## Project structure
 
@@ -133,29 +123,29 @@ The first SMS that reaches the AI fallback downloads the model (about 300 MB) in
 
 ### Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` / `npm start` | Production build and server |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript, no emit |
-| `npm run format` / `npm run format:check` | Prettier |
-| `npx tsx scripts/test-sms-parse.ts` | Regex parser smoke test |
-| `npx tsx scripts/test-ai-extract.ts` | Local AI extraction smoke test |
+| Command                                   | What it does                   |
+| ----------------------------------------- | ------------------------------ |
+| `npm run dev`                             | Start the dev server           |
+| `npm run build` / `npm start`             | Production build and server    |
+| `npm run lint`                            | ESLint                         |
+| `npm run typecheck`                       | TypeScript, no emit            |
+| `npm run format` / `npm run format:check` | Prettier                       |
+| `npx tsx scripts/test-sms-parse.ts`       | Regex parser smoke test        |
+| `npx tsx scripts/test-ai-extract.ts`      | Local AI extraction smoke test |
 
 ## Environment variables
 
-| Name | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anon key, used in the browser |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key, server only |
-| `NEXT_PUBLIC_APP_URL` | Public base URL, used for redirects and Stripe return URLs |
-| `STRIPE_SECRET_KEY` | Stripe secret key (billing only) |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret (billing only) |
-| `STRIPE_PRO_PRICE_ID` | Stripe price ID of the Pro plan (billing only) |
-| `SMS_AI_MODEL` | Optional: override the local extraction model |
-| `SMS_AI_PROMPT` | Optional: extra guidance for the extraction prompt |
+| Name                            | Purpose                                                    |
+| ------------------------------- | ---------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase project URL                                       |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anon key, used in the browser              |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Supabase service-role key, server only                     |
+| `NEXT_PUBLIC_APP_URL`           | Public base URL, used for redirects and Stripe return URLs |
+| `STRIPE_SECRET_KEY`             | Stripe secret key (billing only)                           |
+| `STRIPE_WEBHOOK_SECRET`         | Stripe webhook signing secret (billing only)               |
+| `STRIPE_PRO_PRICE_ID`           | Stripe price ID of the Pro plan (billing only)             |
+| `SMS_AI_MODEL`                  | Optional: override the local extraction model              |
+| `SMS_AI_PROMPT`                 | Optional: extra guidance for the extraction prompt         |
 
 ## Roadmap
 
