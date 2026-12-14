@@ -55,8 +55,11 @@ function UsageBar({ count, limit, label }: { count: number; limit: number | null
             an RTL page the algorithm swaps them and the bar reads "100 / 0" —
             the count used out of nothing. The isolate keeps the pair in the
             order written. */}
-        <bdi className={`font-mono font-medium ${isOver ? "text-destructive" : isWarning ? "text-amber-500" : "text-foreground"}`}>
-          {count}{limit !== null ? ` / ${limit}` : " / ∞"}
+        <bdi
+          className={`font-mono font-medium ${isOver ? "text-destructive" : isWarning ? "text-amber-500" : "text-foreground"}`}
+        >
+          {count}
+          {limit !== null ? ` / ${limit}` : " / ∞"}
         </bdi>
       </div>
       {limit !== null && (
@@ -87,7 +90,9 @@ export default function BillingPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   useEffect(() => {
     if (searchParams.get("success") === "1") {
@@ -138,7 +143,9 @@ export default function BillingPage() {
       ) : (
         <>
           {/* Current plan card */}
-          <div className={`rounded-2xl border p-5 space-y-4 ${isPro ? "border-primary/40 bg-primary/5" : "border-border bg-card"}`}>
+          <div
+            className={`rounded-2xl border p-5 space-y-4 ${isPro ? "border-primary/40 bg-primary/5" : "border-border bg-card"}`}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {isPro ? (
@@ -152,7 +159,12 @@ export default function BillingPage() {
                   </p>
                   {isPro && data.currentPeriodEnd && (
                     <p className="text-xs text-muted-foreground">
-                      {t("renews", { date: new Date(data.currentPeriodEnd).toLocaleDateString(locale === "ar" ? "ar-OM" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) })}
+                      {t("renews", {
+                        date: new Date(data.currentPeriodEnd).toLocaleDateString(
+                          locale === "ar" ? "ar-OM" : "en-GB",
+                          { day: "numeric", month: "long", year: "numeric" },
+                        ),
+                      })}
                     </p>
                   )}
                 </div>
@@ -188,7 +200,9 @@ export default function BillingPage() {
                   ) : (
                     <Lock className="h-3.5 w-3.5 text-muted-foreground shrink-0 opacity-50" />
                   )}
-                  <span className={isPro ? "text-foreground" : "text-muted-foreground"}>{t(f)}</span>
+                  <span className={isPro ? "text-foreground" : "text-muted-foreground"}>
+                    {t(f)}
+                  </span>
                 </div>
               ))}
             </div>
@@ -196,9 +210,7 @@ export default function BillingPage() {
 
           {/* Usage this month */}
           <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
-            <p className="text-sm font-medium text-foreground">
-              {t("usageThisMonth")}
-            </p>
+            <p className="text-sm font-medium text-foreground">{t("usageThisMonth")}</p>
             <UsageBar
               label={t("usageTransactions")}
               count={data.usage.transactions.count}

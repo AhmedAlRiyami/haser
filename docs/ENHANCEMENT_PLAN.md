@@ -7,6 +7,7 @@ Last updated: 2026-06-20
 ## ✅ Completed
 
 ### Phase 1 — Foundation Fixes
+
 - Removed Prisma entirely; `lib/db.ts` is now the authoritative type registry
 - API keys hashed with SHA-256 (`api_key_hash`); plaintext never stored — revealed once via httpOnly cookie
 - RLS enabled on all Supabase tables as a safety net
@@ -14,12 +15,14 @@ Last updated: 2026-06-20
 - Installments page surfaced and added to navbar
 
 ### Phase 2 — Schema Extensions
+
 - `is_admin` column on users
 - `sms_templates.user_id` made nullable (null = admin-owned global template)
 - `is_recurring` + `recurring_group_key` on transactions
 - `notification_preferences` table (budget_alert_pct, weekly_summary)
 
 ### Phase 3 — Admin Portal
+
 - `/admin` route group protected by session + `is_admin` check (proxy.ts + layout.tsx)
 - Admin shell with amber accent, distinct from user dashboard
 - **Overview** — platform metrics: users, transactions, SMS auto-confirm rate, inbox depth, top merchants
@@ -29,6 +32,7 @@ Last updated: 2026-06-20
 - **Inbox Monitor** — anonymized pending SMS across all users; surfaces missing parse patterns
 
 ### Phase 4 — Core Feature Enhancements
+
 - **4.1 Global template fallback** — SMS route now tries user templates first, then admin global templates
 - **4.2 Recurring detection** — `lib/recurring.ts`; fires after every transaction insert (all 3 paths);
   Recurring toggle filter on transactions page; Subscriptions card on dashboard
@@ -40,10 +44,12 @@ Last updated: 2026-06-20
   `dir="rtl"` on `<html>`; ع/EN toggle in navbar; `messages/en.json` + `messages/ar.json`
 
 ### Phase 5 — Monetization (infrastructure built, not activated)
+
 The full subscription infrastructure is in place but **no gates are active** — all features are free for all
 users until a payment decision is made.
 
 **What is built:**
+
 - `subscriptions` + `usage` DB tables (Supabase migration applied)
 - `lib/stripe.ts`, `lib/subscription.ts`, `lib/usage.ts`
 - `POST /api/billing/checkout` — Stripe Checkout session
@@ -53,11 +59,13 @@ users until a payment decision is made.
 - `/billing` page — current plan, usage bars, upgrade button, feature list
 
 **What is NOT done yet:**
+
 - Stripe environment variables are not set (`STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`)
 - No active gates — transaction limits and feature restrictions are disabled
 - No Pro product/price created in Stripe dashboard
 
 **To activate when ready:**
+
 1. Create a Stripe account → add product "Haser Pro" with monthly price
 2. Add env vars (see `.env.example`)
 3. Register webhook endpoint in Stripe dashboard pointing to `/api/billing/webhook`
@@ -70,17 +78,21 @@ users until a payment decision is made.
 ## 🔜 Future Plans
 
 ### Notifications
+
 Budget alerts are recorded in the `budget_alerts` table and `lib/email.ts` stubs exist.
 Delivery channel is not decided yet.
 
 Options to evaluate:
+
 - **Push notifications** (iOS APNs / Web Push)
 - **WhatsApp Business API** (Twilio / 360dialog — popular in Oman and the Gulf)
 - **SMS** (Twilio / local provider)
 - **In-app notification bell** (no external service)
 
 ### Phase 6 — Email (Resend) — deferred
+
 When the notification channel is decided and Resend is chosen:
+
 - `npm install resend`
 - Add `RESEND_API_KEY` to env
 - Replace `console.log` stubs in `lib/email.ts` with real Resend calls
@@ -89,6 +101,7 @@ When the notification channel is decided and Resend is chosen:
 - Notification preferences UI in settings
 
 ### Other future ideas
+
 - **Thawani / OmanNet integration** — replace Stripe with a local Omani payment gateway
 - **WhatsApp-based onboarding** — send the API key via WhatsApp instead of a web page
 - **Transaction tagging** — free-form tags on transactions, filterable

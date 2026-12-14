@@ -33,10 +33,29 @@ type Summary = {
   biggestCategory: { name: string; icon: string; amount: number } | null;
   categories: { name: string; icon: string; color: string; amount: number }[];
   dailyArray: { day: number; amount: number }[];
-  budgetProgress: { id: string; category: { id: string; name: string; icon: string; color: string } | null; limit: number; spent: number; pct: number }[];
+  budgetProgress: {
+    id: string;
+    category: { id: string; name: string; icon: string; color: string } | null;
+    limit: number;
+    spent: number;
+    pct: number;
+  }[];
 };
 
-const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 export default function DashboardPage() {
   const now = new Date();
@@ -62,17 +81,23 @@ export default function DashboardPage() {
     setLoading(false);
   }, [year, month]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   function prevMonth() {
-    if (month === 1) { setYear((y) => y - 1); setMonth(12); }
-    else setMonth((m) => m - 1);
+    if (month === 1) {
+      setYear((y) => y - 1);
+      setMonth(12);
+    } else setMonth((m) => m - 1);
   }
   function nextMonth() {
     const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
     if (isCurrentMonth) return;
-    if (month === 12) { setYear((y) => y + 1); setMonth(1); }
-    else setMonth((m) => m + 1);
+    if (month === 12) {
+      setYear((y) => y + 1);
+      setMonth(1);
+    } else setMonth((m) => m + 1);
   }
 
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
@@ -83,7 +108,6 @@ export default function DashboardPage() {
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
-
       {/* Month selector */}
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
@@ -94,7 +118,13 @@ export default function DashboardPage() {
           <span className="text-sm font-medium text-foreground w-20 text-center">
             {MONTH_NAMES[month - 1]} {year}
           </span>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={nextMonth} disabled={isCurrentMonth}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={nextMonth}
+            disabled={isCurrentMonth}
+          >
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
@@ -131,7 +161,11 @@ export default function DashboardPage() {
               value={String(summary.transactionCount)}
               amount={summary.transactionCount}
               icon={<Hash className="h-4 w-4 text-muted-foreground" />}
-              sub={summary.biggestCategory ? `${t("topCategory")}${summary.biggestCategory.icon} ${catName(summary.biggestCategory.name)}` : undefined}
+              sub={
+                summary.biggestCategory
+                  ? `${t("topCategory")}${summary.biggestCategory.icon} ${catName(summary.biggestCategory.name)}`
+                  : undefined
+              }
             />
           </div>
 
@@ -176,19 +210,31 @@ export default function DashboardPage() {
               </div>
               <div className="divide-y divide-border">
                 {subscriptions.slice(0, 5).map((s) => (
-                  <div key={`${s.merchant}|${s.account}`} className="flex items-center justify-between py-2.5">
+                  <div
+                    key={`${s.merchant}|${s.account}`}
+                    className="flex items-center justify-between py-2.5"
+                  >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-base leading-none shrink-0">{s.category?.icon ?? "🔄"}</span>
+                      <span className="text-base leading-none shrink-0">
+                        {s.category?.icon ?? "🔄"}
+                      </span>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-foreground truncate">{s.merchant}</p>
                         <p className="text-xs text-muted-foreground">
-                          {s.count}{t("timesDetected")}{new Date(s.lastDate).toLocaleDateString(locale, { month: "short", day: "numeric" })}
+                          {s.count}
+                          {t("timesDetected")}
+                          {new Date(s.lastDate).toLocaleDateString(locale, {
+                            month: "short",
+                            day: "numeric",
+                          })}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 ms-3">
                       <RefreshCw className="h-3 w-3 text-muted-foreground opacity-50" />
-                      <span className="font-mono text-sm text-foreground">{fmt(s.lastAmount, { decimals: 2 })}</span>
+                      <span className="font-mono text-sm text-foreground">
+                        {fmt(s.lastAmount, { decimals: 2 })}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -196,7 +242,12 @@ export default function DashboardPage() {
               {subscriptions.length > 5 && (
                 <p className="text-xs text-muted-foreground text-center pt-1">
                   +{subscriptions.length - 5} more ·{" "}
-                  <Link href="/transactions?recurring=true" className="text-accent-strong hover:underline">{t("viewAll")}</Link>
+                  <Link
+                    href="/transactions?recurring=true"
+                    className="text-accent-strong hover:underline"
+                  >
+                    {t("viewAll")}
+                  </Link>
                 </p>
               )}
             </div>
@@ -206,10 +257,14 @@ export default function DashboardPage() {
           <div className="rounded-2xl border border-border bg-card shadow-soft">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
               <p className="text-sm font-medium text-foreground">{t("recentTransactions")}</p>
-              <Link href="/transactions" className="text-xs text-accent-strong hover:underline">{t("viewAll")}</Link>
+              <Link href="/transactions" className="text-xs text-accent-strong hover:underline">
+                {t("viewAll")}
+              </Link>
             </div>
             {recentTx.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-muted-foreground text-center">{t("noTransactionsThisMonth")}</p>
+              <p className="px-4 py-6 text-sm text-muted-foreground text-center">
+                {t("noTransactionsThisMonth")}
+              </p>
             ) : (
               <div className="divide-y divide-border">
                 {recentTx.map((tx) => (
@@ -219,17 +274,26 @@ export default function DashboardPage() {
                     className="flex items-center justify-between px-4 py-3 hover:bg-secondary/60 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-lg leading-none shrink-0">{(tx.category as { icon?: string } | null)?.icon ?? "📦"}</span>
+                      <span className="text-lg leading-none shrink-0">
+                        {(tx.category as { icon?: string } | null)?.icon ?? "📦"}
+                      </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate max-w-[180px]">{tx.merchant}</p>
+                        <p className="text-sm font-medium text-foreground truncate max-w-[180px]">
+                          {tx.merchant}
+                        </p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(tx.transaction_date).toLocaleDateString("en-GB", { month: "short", day: "numeric" })}
+                          {new Date(tx.transaction_date).toLocaleDateString("en-GB", {
+                            month: "short",
+                            day: "numeric",
+                          })}
                           {" · "}
                           <CategoryBadge category={tx.category} />
                         </p>
                       </div>
                     </div>
-                    <span className={`font-mono text-sm font-medium ${tx.type === "credit" ? "text-success" : "text-foreground"}`}>
+                    <span
+                      className={`font-mono text-sm font-medium ${tx.type === "credit" ? "text-success" : "text-foreground"}`}
+                    >
                       {tx.type === "credit" ? "+" : "-"}
                       {fmtTx(Number(tx.amount), tx.currency)}
                     </span>
@@ -267,7 +331,9 @@ function SummaryCard({
     <div className="rounded-2xl border border-border bg-card shadow-soft p-5 space-y-2 hover:shadow-card transition-shadow">
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary">{icon}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary">
+          {icon}
+        </span>
       </div>
       <p className="tabular text-2xl font-mono font-semibold text-foreground tracking-tight">
         {typeof amount === "number" ? (
@@ -293,9 +359,7 @@ function EmptyState() {
   return (
     <div className="rounded-2xl border border-border bg-card shadow-soft p-12 text-center space-y-3">
       <p className="text-foreground font-medium">{t("noTransactions")}</p>
-      <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-        {t("noTransactionsSub")}
-      </p>
+      <p className="text-sm text-muted-foreground max-w-sm mx-auto">{t("noTransactionsSub")}</p>
       <div className="flex items-center justify-center gap-3 pt-2">
         <Link href="/settings/api">
           <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
@@ -316,7 +380,9 @@ function DashboardSkeleton() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-lg bg-muted" />)}
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-24 rounded-lg bg-muted" />
+        ))}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Skeleton className="h-48 rounded-lg bg-muted" />

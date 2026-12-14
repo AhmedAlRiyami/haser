@@ -57,9 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // A static themeColor would pin every skin to one palette's background.
 export async function generateViewport(): Promise<Viewport> {
   const cookieStore = await cookies();
-  const { light, dark } = skinSurface(
-    resolveSkin(cookieStore.get(SKIN_COOKIE)?.value),
-  );
+  const { light, dark } = skinSurface(resolveSkin(cookieStore.get(SKIN_COOKIE)?.value));
   return {
     themeColor: [
       { media: "(prefers-color-scheme: light)", color: light },

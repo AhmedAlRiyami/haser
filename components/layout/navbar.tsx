@@ -30,11 +30,21 @@ export function Navbar() {
   const [reviewCount, setReviewCount] = useState(0);
 
   const NAV = [
-    { href: "/dashboard", label: t("dashboard"), mobileLabel: t("dashboard"), icon: LayoutDashboard },
+    {
+      href: "/dashboard",
+      label: t("dashboard"),
+      mobileLabel: t("dashboard"),
+      icon: LayoutDashboard,
+    },
     { href: "/transactions", label: t("transactions"), mobileLabel: t("transactions"), icon: List },
     { href: "/inbox", label: t("review"), mobileLabel: t("review"), icon: Inbox },
     { href: "/budgets", label: t("budgets"), mobileLabel: t("budgets"), icon: PieChart },
-    { href: "/installments", label: t("installments"), mobileLabel: t("installments"), icon: CreditCard },
+    {
+      href: "/installments",
+      label: t("installments"),
+      mobileLabel: t("installments"),
+      icon: CreditCard,
+    },
     { href: "/settings", label: t("settings"), mobileLabel: t("settings"), icon: Settings },
   ];
 
@@ -42,9 +52,13 @@ export function Navbar() {
     let active = true;
     fetch("/api/inbox?countOnly=1")
       .then((r) => (r.ok ? r.json() : { count: 0 }))
-      .then((json) => { if (active) setReviewCount(json.count ?? 0); })
+      .then((json) => {
+        if (active) setReviewCount(json.count ?? 0);
+      })
       .catch(() => {});
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Refetch on navigation…
@@ -136,7 +150,9 @@ export function Navbar() {
                 active ? "text-accent-strong" : "text-muted-foreground"
               }`}
             >
-              <span className={`relative flex items-center justify-center rounded-lg px-3 py-0.5 transition-colors ${active ? "bg-accent" : ""}`}>
+              <span
+                className={`relative flex items-center justify-center rounded-lg px-3 py-0.5 transition-colors ${active ? "bg-accent" : ""}`}
+              >
                 <Icon className="h-5 w-5" />
                 {href === "/inbox" && reviewCount > 0 && (
                   <span className="absolute -top-1 right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-semibold text-primary-foreground">

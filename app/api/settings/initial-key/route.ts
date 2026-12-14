@@ -7,7 +7,9 @@ import { createServerSupabaseClient } from "@/lib/supabase-server";
 // (user already retrieved it or it expired).
 export async function GET(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const key = request.cookies.get("__haser_init_key")?.value;

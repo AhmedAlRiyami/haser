@@ -16,10 +16,7 @@ export function SettingsTabs() {
   ];
 
   return (
-    <nav
-      className="mb-6 flex gap-1 border-b border-border"
-      aria-label={tSettings("title")}
-    >
+    <nav className="mb-6 flex gap-1 border-b border-border" aria-label={tSettings("title")}>
       {tabs.map(({ href, label }) => {
         const active = pathname === href;
         return (

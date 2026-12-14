@@ -16,15 +16,15 @@ import { useTranslations } from "next-intl";
  * would be rewriting what they typed.
  */
 const SEEDED: Record<string, string> = {
-  "Bills": "bills",
+  Bills: "bills",
   "Car Fuel": "carFuel",
-  "Entertainment": "entertainment",
-  "Food": "food",
-  "Healthcare": "healthcare",
-  "Other": "other",
+  Entertainment: "entertainment",
+  Food: "food",
+  Healthcare: "healthcare",
+  Other: "other",
   "Own Accounts": "ownAccounts",
-  "Salary": "salary",
-  "Shopping": "shopping",
+  Salary: "salary",
+  Shopping: "shopping",
 };
 
 export function useCategoryName() {
@@ -35,6 +35,6 @@ export function useCategoryName() {
       const key = SEEDED[name];
       return key ? t(key) : name;
     },
-    [t]
+    [t],
   );
 }

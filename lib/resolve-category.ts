@@ -11,7 +11,7 @@ import { categorize } from "@/lib/categorize";
 
 export async function resolveCategoryId(
   userId: string,
-  merchant: string | null
+  merchant: string | null,
 ): Promise<string | null> {
   if (!merchant) return null;
 

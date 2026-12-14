@@ -5,7 +5,9 @@ import { getUserPlan, TIER_LIMITS } from "@/lib/subscription";
 
 export async function GET() {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const [usage, { plan, status, currentPeriodEnd }] = await Promise.all([

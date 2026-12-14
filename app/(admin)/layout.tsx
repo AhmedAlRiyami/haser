@@ -3,11 +3,7 @@ import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { dbAdmin } from "@/lib/db";
 import { AdminShell } from "@/components/admin/admin-shell";
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createServerSupabaseClient();
 
   // Local JWT verification rather than a round trip to the auth server; see
@@ -17,11 +13,7 @@ export default async function AdminLayout({
   const userId = auth?.claims?.sub;
   if (!userId) redirect("/login");
 
-  const { data } = await dbAdmin
-    .from("users")
-    .select("is_admin")
-    .eq("id", userId)
-    .single();
+  const { data } = await dbAdmin.from("users").select("is_admin").eq("id", userId).single();
   if (!data?.is_admin) redirect("/dashboard");
 
   return <AdminShell>{children}</AdminShell>;

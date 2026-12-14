@@ -6,7 +6,13 @@ import type { SmsInbox, Category } from "@/lib/db";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check, CheckCheck, Trash2, Inbox as InboxIcon, AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -34,7 +40,10 @@ function cardLabel(item: SmsInbox): string {
   if (item.sender) return item.sender;
   const ts = item.received_at ?? item.created_at;
   return new Date(ts).toLocaleString("en-GB", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -64,8 +73,14 @@ export default function InboxPage() {
   // missing_fields holds parser identifiers ("merchant"), so each needs its
   // own label rather than being printed raw.
   const fieldLabel = (f: string) =>
-    ({ amount: t("fieldAmount"), merchant: t("fieldMerchant"),
-       account: t("fieldAccount"), type: t("fieldType") } as Record<string, string>)[f] ?? f;
+    (
+      ({
+        amount: t("fieldAmount"),
+        merchant: t("fieldMerchant"),
+        account: t("fieldAccount"),
+        type: t("fieldType"),
+      }) as Record<string, string>
+    )[f] ?? f;
   const [items, setItems] = useState<SmsInbox[]>([]);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [categories, setCategories] = useState<Category[]>([]);
@@ -86,9 +101,13 @@ export default function InboxPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.from("categories").select("*").order("name").then(({ data }) => {
-      setCategories(data ?? []);
-    });
+    supabase
+      .from("categories")
+      .select("*")
+      .order("name")
+      .then(({ data }) => {
+        setCategories(data ?? []);
+      });
     load();
   }, [load]);
 
@@ -171,7 +190,8 @@ export default function InboxPage() {
   }
 
   async function discardAll() {
-    if (!window.confirm(`Discard all ${items.length} pending messages? This can't be undone.`)) return;
+    if (!window.confirm(`Discard all ${items.length} pending messages? This can't be undone.`))
+      return;
 
     setBulk("discard");
     let failed = 0;
@@ -191,9 +211,7 @@ export default function InboxPage() {
     <div className="p-4 md:p-8 max-w-3xl mx-auto space-y-6">
       <div>
         <h1 className="font-display text-2xl text-foreground">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("subtitle")}
-        </p>
+        <p className="text-sm text-muted-foreground mt-1">{t("subtitle")}</p>
       </div>
 
       {loading ? (
@@ -241,7 +259,10 @@ export default function InboxPage() {
             const d = drafts[item.id];
             if (!d) return null;
             return (
-              <div key={item.id} className="rounded-2xl border border-border bg-card shadow-soft overflow-hidden">
+              <div
+                key={item.id}
+                className="rounded-2xl border border-border bg-card shadow-soft overflow-hidden"
+              >
                 {/* Raw SMS */}
                 <div className="px-4 py-3 bg-secondary/50 border-b border-border">
                   <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -251,32 +272,54 @@ export default function InboxPage() {
                     {item.missing_fields.length > 0 && (
                       <span className="inline-flex items-center gap-1 text-xs text-warning">
                         <AlertCircle className="h-3.5 w-3.5" />
-                        {t("checkFields", { fields: item.missing_fields.map(fieldLabel).join("، ") })}
+                        {t("checkFields", {
+                          fields: item.missing_fields.map(fieldLabel).join("، "),
+                        })}
                       </span>
                     )}
                   </div>
-                  <p dir="auto" className="text-sm text-foreground whitespace-pre-wrap break-words">{item.raw_message}</p>
+                  <p dir="auto" className="text-sm text-foreground whitespace-pre-wrap break-words">
+                    {item.raw_message}
+                  </p>
                 </div>
 
                 {/* Editable draft */}
                 <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label>{t("merchantLabel")}</Label>
-                    <Input value={d.merchant} onChange={(e) => patchDraft(item.id, { merchant: e.target.value })} placeholder={t("merchantPlaceholder")} />
+                    <Input
+                      value={d.merchant}
+                      onChange={(e) => patchDraft(item.id, { merchant: e.target.value })}
+                      placeholder={t("merchantPlaceholder")}
+                    />
                   </div>
 
                   <div className="space-y-1.5">
                     <Label>{t("amountLabel")}</Label>
-                    <Input inputMode="decimal" value={d.amount} onChange={(e) => patchDraft(item.id, { amount: e.target.value })} placeholder={t("amountPlaceholder")} />
+                    <Input
+                      inputMode="decimal"
+                      value={d.amount}
+                      onChange={(e) => patchDraft(item.id, { amount: e.target.value })}
+                      placeholder={t("amountPlaceholder")}
+                    />
                   </div>
 
                   <div className="space-y-1.5">
                     <Label>{t("currencyLabel")}</Label>
-                    <Select value={d.currency || userCurrency} onValueChange={(v) => { if (v) patchDraft(item.id, { currency: v }); }}>
-                      <SelectTrigger><SelectValue>{d.currency || userCurrency}</SelectValue></SelectTrigger>
+                    <Select
+                      value={d.currency || userCurrency}
+                      onValueChange={(v) => {
+                        if (v) patchDraft(item.id, { currency: v });
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue>{d.currency || userCurrency}</SelectValue>
+                      </SelectTrigger>
                       <SelectContent className="bg-card border-border">
                         {CURRENCIES.map((c) => (
-                          <SelectItem key={c.code} value={c.code}>{c.code} · {c.name}</SelectItem>
+                          <SelectItem key={c.code} value={c.code}>
+                            {c.code} · {c.name}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -284,8 +327,17 @@ export default function InboxPage() {
 
                   <div className="space-y-1.5">
                     <Label>{t("typeLabel")}</Label>
-                    <Select value={d.type} onValueChange={(v) => { if (v) patchDraft(item.id, { type: v as "debit" | "credit" }); }}>
-                      <SelectTrigger><SelectValue>{d.type === "debit" ? t("debitLabel") : t("creditLabel")}</SelectValue></SelectTrigger>
+                    <Select
+                      value={d.type}
+                      onValueChange={(v) => {
+                        if (v) patchDraft(item.id, { type: v as "debit" | "credit" });
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue>
+                          {d.type === "debit" ? t("debitLabel") : t("creditLabel")}
+                        </SelectValue>
+                      </SelectTrigger>
                       <SelectContent className="bg-card border-border">
                         <SelectItem value="debit">{t("debitLabel")}</SelectItem>
                         <SelectItem value="credit">{t("creditLabel")}</SelectItem>
@@ -295,29 +347,46 @@ export default function InboxPage() {
 
                   <div className="space-y-1.5">
                     <Label>{t("accountLabel")}</Label>
-                    <Input value={d.account} onChange={(e) => patchDraft(item.id, { account: e.target.value })} placeholder={t("accountPlaceholder")} />
+                    <Input
+                      value={d.account}
+                      onChange={(e) => patchDraft(item.id, { account: e.target.value })}
+                      placeholder={t("accountPlaceholder")}
+                    />
                   </div>
 
                   <div className="space-y-1.5">
                     <Label>{t("dateLabel")}</Label>
-                    <Input type="date" value={d.date} onChange={(e) => patchDraft(item.id, { date: e.target.value })} />
+                    <Input
+                      type="date"
+                      value={d.date}
+                      onChange={(e) => patchDraft(item.id, { date: e.target.value })}
+                    />
                   </div>
 
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label>{t("categoryLabel")}</Label>
-                    <Select value={d.category_id} onValueChange={(v) => { if (v) patchDraft(item.id, { category_id: v }); }}>
+                    <Select
+                      value={d.category_id}
+                      onValueChange={(v) => {
+                        if (v) patchDraft(item.id, { category_id: v });
+                      }}
+                    >
                       <SelectTrigger>
                         <SelectValue>
-                          {d.category_id === "none" ? `📦 ${t("uncategorized")}` : (() => {
-                            const c = categories.find((c) => c.id === d.category_id);
-                            return c ? `${c.icon} ${catName(c.name)}` : t("selectPlaceholder");
-                          })()}
+                          {d.category_id === "none"
+                            ? `📦 ${t("uncategorized")}`
+                            : (() => {
+                                const c = categories.find((c) => c.id === d.category_id);
+                                return c ? `${c.icon} ${catName(c.name)}` : t("selectPlaceholder");
+                              })()}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="bg-card border-border">
                         <SelectItem value="none">📦 {t("uncategorized")}</SelectItem>
                         {categories.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.icon} {catName(c.name)}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>

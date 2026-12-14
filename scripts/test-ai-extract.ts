@@ -15,7 +15,10 @@ async function main() {
   for (const msg of samples) {
     console.log("SMS:", msg);
     const t0 = Date.now();
-    const out = await extractWithLocalModel(msg, { loadTimeoutMs: 300_000, generateTimeoutMs: 120_000 });
+    const out = await extractWithLocalModel(msg, {
+      loadTimeoutMs: 300_000,
+      generateTimeoutMs: 120_000,
+    });
     console.log(`→ (${((Date.now() - t0) / 1000).toFixed(1)}s)`, JSON.stringify(out, null, 2));
     console.log();
   }

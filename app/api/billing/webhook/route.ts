@@ -29,9 +29,12 @@ export async function POST(request: NextRequest) {
       if (!userId) break;
 
       const stripeSub = await getStripe().subscriptions.retrieve(session.subscription as string);
-      const periodEnd = "current_period_end" in stripeSub
-        ? new Date((stripeSub as { current_period_end: number }).current_period_end * 1000).toISOString()
-        : null;
+      const periodEnd =
+        "current_period_end" in stripeSub
+          ? new Date(
+              (stripeSub as { current_period_end: number }).current_period_end * 1000,
+            ).toISOString()
+          : null;
       await dbAdmin.from("subscriptions").upsert(
         {
           user_id: userId,

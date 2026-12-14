@@ -55,12 +55,14 @@ function VerifyForm() {
           inputMode="numeric"
           required
         />
-        {phone && (
-          <p className="text-xs text-muted-foreground">Sent to {phone}</p>
-        )}
+        {phone && <p className="text-xs text-muted-foreground">Sent to {phone}</p>}
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
+      <Button
+        type="submit"
+        className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+        disabled={loading}
+      >
         {loading ? "Verifying…" : "Verify"}
       </Button>
     </form>

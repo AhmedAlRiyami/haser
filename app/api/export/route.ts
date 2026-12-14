@@ -6,13 +6,17 @@ import type { Transaction } from "@/lib/db";
 
 export async function GET(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { searchParams } = new URL(request.url);
   const format = searchParams.get("format") ?? "csv";
   const dateRe = /^\d{4}-\d{2}-\d{2}$/;
-  const defaultFrom = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+  const defaultFrom = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+    .toISOString()
+    .slice(0, 10);
   const defaultTo = new Date().toISOString().slice(0, 10);
   const rawFrom = searchParams.get("from") ?? "";
   const rawTo = searchParams.get("to") ?? "";
@@ -50,7 +54,12 @@ export async function GET(request: NextRequest) {
 
   if (format === "pdf") {
     try {
-      const pdfBytes = await generatePDF(transactions as unknown as Transaction[], from, to, currency);
+      const pdfBytes = await generatePDF(
+        transactions as unknown as Transaction[],
+        from,
+        to,
+        currency,
+      );
       return new NextResponse(Buffer.from(pdfBytes), {
         status: 200,
         headers: {

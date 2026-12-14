@@ -8,9 +8,23 @@ import { CategoryBadge } from "@/components/transactions/category-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCategoryName } from "@/lib/hooks/use-category-name";
@@ -35,7 +49,11 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.from("categories").select("*").order("name").then(({ data }) => setCategories(data ?? []));
+    supabase
+      .from("categories")
+      .select("*")
+      .order("name")
+      .then(({ data }) => setCategories(data ?? []));
   }, []);
 
   useEffect(() => {
@@ -111,7 +129,10 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="p-4 md:p-8 max-w-xl mx-auto space-y-6">
-      <button onClick={() => router.push("/transactions")} className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-sm">
+      <button
+        onClick={() => router.push("/transactions")}
+        className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-sm"
+      >
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
 
@@ -121,12 +142,20 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
           <div>
             <p className="text-lg font-semibold text-foreground">{tx.merchant}</p>
             <p className="text-sm text-muted-foreground">
-              {new Date(tx.transaction_date).toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
+              {new Date(tx.transaction_date).toLocaleDateString("en-GB", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
             </p>
           </div>
           <div className="text-end">
-            <p className={`text-xl font-mono font-semibold ${isCredit ? "text-success" : "text-foreground"}`}>
-              {isCredit ? "+" : "-"}{amount}
+            <p
+              className={`text-xl font-mono font-semibold ${isCredit ? "text-success" : "text-foreground"}`}
+            >
+              {isCredit ? "+" : "-"}
+              {amount}
             </p>
             {/* A card used abroad is billed in the merchant's currency. Say so
                 rather than let the figure read as the account's own. */}
@@ -158,13 +187,16 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
               onChange={(e) => setAmountStr(e.target.value)}
               className="bg-card border-border font-mono"
             />
-            {!amountValid && (
-              <p className="text-xs text-destructive">{t("amountAboveZero")}</p>
-            )}
+            {!amountValid && <p className="text-xs text-destructive">{t("amountAboveZero")}</p>}
           </div>
           <div className="space-y-2">
             <Label>{t("type")}</Label>
-            <Select value={txType} onValueChange={(v) => { if (v === "debit" || v === "credit") setTxType(v); }}>
+            <Select
+              value={txType}
+              onValueChange={(v) => {
+                if (v === "debit" || v === "credit") setTxType(v);
+              }}
+            >
               <SelectTrigger className="bg-card border-border">
                 <SelectValue />
               </SelectTrigger>
@@ -178,18 +210,25 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
 
         <div className="space-y-2">
           <Label>{t("category")}</Label>
-          <Select value={categoryId ?? "none"} onValueChange={(v) => setCategoryId(v === "none" ? null : v)}>
+          <Select
+            value={categoryId ?? "none"}
+            onValueChange={(v) => setCategoryId(v === "none" ? null : v)}
+          >
             <SelectTrigger className="bg-card border-border">
               <SelectValue placeholder={t("categoryPlaceholder")}>
-                {categoryId
-                  ? <CategoryBadge category={categories.find((c) => c.id === categoryId)} />
-                  : "Uncategorized"}
+                {categoryId ? (
+                  <CategoryBadge category={categories.find((c) => c.id === categoryId)} />
+                ) : (
+                  "Uncategorized"
+                )}
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
               <SelectItem value="none">{t("uncategorized")}</SelectItem>
               {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
+                <SelectItem key={c.id} value={c.id}>
+                  {c.icon} {catName(c.name)}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -208,14 +247,22 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="flex gap-3 pt-2">
-          <Button className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleSaveClick} disabled={saving || !amountValid}>
+          <Button
+            className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+            onClick={handleSaveClick}
+            disabled={saving || !amountValid}
+          >
             {saving ? "Saving…" : "Save changes"}
           </Button>
 
           <Dialog>
             <DialogTrigger
               render={
-                <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive hover:bg-destructive/10"
+                />
               }
             >
               <Trash2 className="h-4 w-4" />
@@ -239,17 +286,23 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {/* Scope dialog: just this one or always for this merchant? */}
-      <Dialog open={showScopeDialog} onOpenChange={(open) => { if (!open) setShowScopeDialog(false); }}>
+      <Dialog
+        open={showScopeDialog}
+        onOpenChange={(open) => {
+          if (!open) setShowScopeDialog(false);
+        }}
+      >
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("applyCategory")}</DialogTitle>
             <DialogDescription>
               Change to{" "}
               <span className="font-medium text-foreground">
-                {categoryId ? (categories.find((c) => c.id === categoryId)?.name ?? "category") : "Uncategorized"}
-              </span>
-              {" "}for <span className="font-mono text-foreground">{tx.merchant}</span>.
-              {t("howApply")}
+                {categoryId
+                  ? (categories.find((c) => c.id === categoryId)?.name ?? "category")
+                  : "Uncategorized"}
+              </span>{" "}
+              for <span className="font-mono text-foreground">{tx.merchant}</span>.{t("howApply")}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2">

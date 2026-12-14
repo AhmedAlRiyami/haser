@@ -2,9 +2,9 @@
 
 Haser has two independent appearance axes, both set on `<html>`:
 
-| Axis | Attribute | Owner | Values |
-| --- | --- | --- | --- |
-| Mode | `class="dark"` | `next-themes` | light, dark, system |
+| Axis | Attribute         | Owner          | Values                                        |
+| ---- | ----------------- | -------------- | --------------------------------------------- |
+| Mode | `class="dark"`    | `next-themes`  | light, dark, system                           |
 | Skin | `data-skin="..."` | `SkinProvider` | wise, teal, linear, stripe, classic, contrast |
 
 The default skin is `glass`, set in `lib/theme.ts`, and the default locale is

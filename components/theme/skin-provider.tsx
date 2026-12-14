@@ -1,20 +1,7 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import {
-  DEFAULT_SKIN,
-  SKIN_COOKIE,
-  SKIN_STORAGE_KEY,
-  resolveSkin,
-  type Skin,
-} from "@/lib/theme";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { DEFAULT_SKIN, SKIN_COOKIE, SKIN_STORAGE_KEY, resolveSkin, type Skin } from "@/lib/theme";
 
 type SkinContextValue = {
   skin: Skin;
@@ -88,7 +75,6 @@ export function swapTheme(apply: () => void, origin?: SwapOrigin) {
   });
 }
 
-
 export function SkinProvider({
   initialSkin,
   hadCookie,
@@ -160,10 +146,7 @@ export function SkinProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const value = useMemo(
-    () => ({ skin, setSkin: applySkin }),
-    [skin, applySkin],
-  );
+  const value = useMemo(() => ({ skin, setSkin: applySkin }), [skin, applySkin]);
 
   return <SkinContext.Provider value={value}>{children}</SkinContext.Provider>;
 }

@@ -23,9 +23,21 @@ export async function GET(request: NextRequest) {
   const enriched = await Promise.all(
     users.map(async (u) => {
       const [{ count: txCount }, { data: lastTx }, { count: inboxCount }] = await Promise.all([
-        dbAdmin.from("transactions").select("*", { count: "exact", head: true }).eq("user_id", u.id),
-        dbAdmin.from("transactions").select("transaction_date").eq("user_id", u.id).order("transaction_date", { ascending: false }).limit(1),
-        dbAdmin.from("sms_inbox").select("*", { count: "exact", head: true }).eq("user_id", u.id).eq("status", "pending"),
+        dbAdmin
+          .from("transactions")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", u.id),
+        dbAdmin
+          .from("transactions")
+          .select("transaction_date")
+          .eq("user_id", u.id)
+          .order("transaction_date", { ascending: false })
+          .limit(1),
+        dbAdmin
+          .from("sms_inbox")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", u.id)
+          .eq("status", "pending"),
       ]);
       return {
         ...u,
@@ -33,7 +45,7 @@ export async function GET(request: NextRequest) {
         last_transaction_date: lastTx?.[0]?.transaction_date ?? null,
         inbox_pending: inboxCount ?? 0,
       };
-    })
+    }),
   );
 
   return NextResponse.json({ data: enriched, total: count ?? 0, page, limit });

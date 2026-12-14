@@ -8,7 +8,13 @@ import { CURRENCIES } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, ClipboardPaste, Wand2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -51,12 +57,18 @@ export default function NewTransactionPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.from("categories").select("*").order("name").then(({ data }) => setCategories(data ?? []));
+    supabase
+      .from("categories")
+      .select("*")
+      .order("name")
+      .then(({ data }) => setCategories(data ?? []));
     // Default the currency picker to the user's own; a pasted message that
     // names another one overrides it.
     fetch("/api/settings/currency")
       .then((r) => r.json())
-      .then((d) => { if (d?.currency) setForm((f) => (f.currency ? f : { ...f, currency: d.currency })); })
+      .then((d) => {
+        if (d?.currency) setForm((f) => (f.currency ? f : { ...f, currency: d.currency }));
+      })
       .catch(() => {});
   }, []);
 
@@ -147,7 +159,10 @@ export default function NewTransactionPage() {
 
   return (
     <div className="p-4 md:p-8 max-w-xl mx-auto space-y-6">
-      <button onClick={() => router.push("/transactions")} className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-sm">
+      <button
+        onClick={() => router.push("/transactions")}
+        className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-sm"
+      >
         <ArrowLeft className="h-4 w-4" /> {t("back")}
       </button>
 
@@ -178,7 +193,12 @@ export default function NewTransactionPage() {
               {parsing ? t("pasteWorking") : t("pasteAction")}
             </Button>
             {raw && (
-              <Button type="button" variant="outline" className="border-border" onClick={() => setRaw("")}>
+              <Button
+                type="button"
+                variant="outline"
+                className="border-border"
+                onClick={() => setRaw("")}
+              >
                 {t("pasteClear")}
               </Button>
             )}
@@ -195,14 +215,29 @@ export default function NewTransactionPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 col-span-2">
                 <Label htmlFor="merchant">{t("merchant")} *</Label>
-                <Input id="merchant" placeholder={t("merchantPlaceholder")} value={form.merchant}
-                  onChange={(e) => set("merchant", e.target.value)} required className="bg-background border-border" />
+                <Input
+                  id="merchant"
+                  placeholder={t("merchantPlaceholder")}
+                  value={form.merchant}
+                  onChange={(e) => set("merchant", e.target.value)}
+                  required
+                  className="bg-background border-border"
+                />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="amount">{t("amount")} *</Label>
-                <Input id="amount" type="number" min="0.001" step="0.001" placeholder={t("amountPlaceholder")}
-                  value={form.amount} onChange={(e) => set("amount", e.target.value)} required className="bg-background border-border" />
+                <Input
+                  id="amount"
+                  type="number"
+                  min="0.001"
+                  step="0.001"
+                  placeholder={t("amountPlaceholder")}
+                  value={form.amount}
+                  onChange={(e) => set("amount", e.target.value)}
+                  required
+                  className="bg-background border-border"
+                />
               </div>
 
               <div className="space-y-2">
@@ -213,7 +248,9 @@ export default function NewTransactionPage() {
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">
                     {CURRENCIES.map((c) => (
-                      <SelectItem key={c.code} value={c.code}>{c.code} · {c.name}</SelectItem>
+                      <SelectItem key={c.code} value={c.code}>
+                        {c.code} · {c.name}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -221,8 +258,14 @@ export default function NewTransactionPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="date">{t("date")} *</Label>
-                <Input id="date" type="date" value={form.date}
-                  onChange={(e) => set("date", e.target.value)} required className="bg-background border-border" />
+                <Input
+                  id="date"
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => set("date", e.target.value)}
+                  required
+                  className="bg-background border-border"
+                />
               </div>
 
               <div className="space-y-2">
@@ -247,7 +290,9 @@ export default function NewTransactionPage() {
                   <SelectContent className="bg-card border-border">
                     <SelectItem value="none">{t("uncategorized")}</SelectItem>
                     {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.icon} {catName(c.name)}</SelectItem>
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.icon} {catName(c.name)}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -255,8 +300,13 @@ export default function NewTransactionPage() {
 
               <div className="space-y-2 col-span-2">
                 <Label htmlFor="account">{t("account")}</Label>
-                <Input id="account" placeholder={t("accountPlaceholder")} value={form.account}
-                  onChange={(e) => set("account", e.target.value)} className="bg-background border-border" />
+                <Input
+                  id="account"
+                  placeholder={t("accountPlaceholder")}
+                  value={form.account}
+                  onChange={(e) => set("account", e.target.value)}
+                  className="bg-background border-border"
+                />
               </div>
 
               <div className="space-y-2 col-span-2">
@@ -274,7 +324,11 @@ export default function NewTransactionPage() {
 
             {error && <p className="text-sm text-destructive">{error}</p>}
 
-            <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={submitting}>
+            <Button
+              type="submit"
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              disabled={submitting}
+            >
               {submitting ? t("saving") : t("save")}
             </Button>
           </form>

@@ -13,7 +13,7 @@ export const db = new Proxy({} as SupabaseClient, {
     if (!_db) {
       _db = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       );
     }
     const val = (_db as unknown as Record<string | symbol, unknown>)[prop];
@@ -28,7 +28,7 @@ export const dbAdmin = new Proxy({} as SupabaseClient, {
       _dbAdmin = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.SUPABASE_SERVICE_ROLE_KEY!,
-        { auth: { autoRefreshToken: false, persistSession: false } }
+        { auth: { autoRefreshToken: false, persistSession: false } },
       );
     }
     const val = (_dbAdmin as unknown as Record<string | symbol, unknown>)[prop];

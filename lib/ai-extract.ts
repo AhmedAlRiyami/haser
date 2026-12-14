@@ -38,7 +38,9 @@ function getGenerator(): Promise<TextGenerationPipeline> {
     })();
     // A failed load (network down, bad model id) must not poison every
     // subsequent request on this instance.
-    generatorPromise.catch(() => { generatorPromise = null; });
+    generatorPromise.catch(() => {
+      generatorPromise = null;
+    });
   }
   return generatorPromise;
 }
@@ -47,8 +49,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
     promise.then(
-      (v) => { clearTimeout(timer); resolve(v); },
-      (e) => { clearTimeout(timer); reject(e); },
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
     );
   });
 }
@@ -109,7 +117,10 @@ function parseModelJson(text: string): ModelFields | null {
   let amountRaw: string | null = null;
   if (typeof raw.amount === "string") {
     const n = Number(raw.amount.replace(/[^\d.,-]/g, "").replace(/,/g, ""));
-    if (isFinite(n) && n > 0) { amount = n; amountRaw = raw.amount; }
+    if (isFinite(n) && n > 0) {
+      amount = n;
+      amountRaw = raw.amount;
+    }
   } else if (typeof raw.amount === "number" && isFinite(raw.amount) && raw.amount > 0) {
     amount = raw.amount;
     amountRaw = String(raw.amount);

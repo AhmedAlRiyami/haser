@@ -9,7 +9,7 @@ export const TIER_LIMITS = {
     recurring_detection: false,
   },
   pro: {
-    transactions_per_month: null as null,  // unlimited
+    transactions_per_month: null as null, // unlimited
     sms_per_month: null as null,
     export: true,
     budget_alerts: true,
@@ -32,7 +32,12 @@ export async function getUserPlan(userId: string): Promise<{
     .maybeSingle();
 
   if (!sub || sub.status !== "active" || sub.plan !== "pro") {
-    return { plan: "free", status: "active", currentPeriodEnd: null, stripeCustomerId: sub?.stripe_customer_id ?? null };
+    return {
+      plan: "free",
+      status: "active",
+      currentPeriodEnd: null,
+      stripeCustomerId: sub?.stripe_customer_id ?? null,
+    };
   }
 
   return {

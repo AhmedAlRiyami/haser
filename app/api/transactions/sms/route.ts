@@ -101,8 +101,18 @@ export async function POST(request: NextRequest) {
     const { data: pair, error: transferError } = await dbAdmin
       .from("transactions")
       .insert([
-        { ...base, account: transfer.fromAccount, type: "debit", merchant: `Transfer to ${transfer.toAccount}` },
-        { ...base, account: transfer.toAccount, type: "credit", merchant: `Transfer from ${transfer.fromAccount}` },
+        {
+          ...base,
+          account: transfer.fromAccount,
+          type: "debit",
+          merchant: `Transfer to ${transfer.toAccount}`,
+        },
+        {
+          ...base,
+          account: transfer.toAccount,
+          type: "credit",
+          merchant: `Transfer from ${transfer.fromAccount}`,
+        },
       ])
       .select("id");
 

@@ -38,12 +38,8 @@ function SkinPreview({ skin, dark }: { skin: Skin; dark: boolean }) {
       aria-hidden
     >
       <div className="rounded-md border border-border bg-card p-3 shadow-soft">
-        <p className="text-[10px] leading-none text-muted-foreground">
-          {t("previewLabel")}
-        </p>
-        <p className="font-display mt-1.5 text-base text-card-foreground tabular">
-          1,247.500
-        </p>
+        <p className="text-[10px] leading-none text-muted-foreground">{t("previewLabel")}</p>
+        <p className="font-display mt-1.5 text-base text-card-foreground tabular">1,247.500</p>
         <div className="mt-2.5 flex h-6 items-end gap-[3px]" role="presentation">
           {bars.map((h, i) => (
             <div
@@ -87,12 +83,8 @@ export function AppearanceControls() {
     <div className="space-y-8">
       {/* Mode */}
       <fieldset>
-        <legend className="text-sm font-medium text-foreground">
-          {t("mode")}
-        </legend>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("modeDescription")}
-        </p>
+        <legend className="text-sm font-medium text-foreground">{t("mode")}</legend>
+        <p className="mt-1 text-sm text-muted-foreground">{t("modeDescription")}</p>
 
         <div
           className="mt-3 inline-flex rounded-lg border border-border bg-card p-1"
@@ -135,18 +127,10 @@ export function AppearanceControls() {
 
       {/* Skin */}
       <fieldset>
-        <legend className="text-sm font-medium text-foreground">
-          {t("theme")}
-        </legend>
-        <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-          {t("themeDescription")}
-        </p>
+        <legend className="text-sm font-medium text-foreground">{t("theme")}</legend>
+        <p className="mt-1 max-w-prose text-sm text-muted-foreground">{t("themeDescription")}</p>
 
-        <div
-          className="mt-4 grid gap-3 sm:grid-cols-2"
-          role="radiogroup"
-          aria-label={t("theme")}
-        >
+        <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("theme")}>
           {SKINS.map(({ id }) => {
             const checked = skin === id;
             return (

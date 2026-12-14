@@ -12,12 +12,24 @@ type Stats = {
   topMerchants: { merchant: string; total: number }[];
 };
 
-function StatCard({ label, value, sub, icon }: { label: string; value: string | number; sub?: string; icon: React.ReactNode }) {
+function StatCard({
+  label,
+  value,
+  sub,
+  icon,
+}: {
+  label: string;
+  value: string | number;
+  sub?: string;
+  icon: React.ReactNode;
+}) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">{icon}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+          {icon}
+        </span>
       </div>
       <p className="text-2xl font-mono font-semibold text-foreground">{value}</p>
       {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
@@ -32,7 +44,10 @@ export default function OverviewPage() {
   useEffect(() => {
     fetch("/api/admin/stats")
       .then((r) => r.json())
-      .then((d) => { setStats(d); setLoading(false); });
+      .then((d) => {
+        setStats(d);
+        setLoading(false);
+      });
   }, []);
 
   return (
@@ -44,7 +59,9 @@ export default function OverviewPage() {
 
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl bg-muted" />)}
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 rounded-2xl bg-muted" />
+          ))}
         </div>
       ) : !stats ? (
         <p className="text-sm text-muted-foreground">Failed to load stats.</p>

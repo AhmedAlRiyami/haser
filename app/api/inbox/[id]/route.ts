@@ -20,32 +20,39 @@ const approveSchema = z.object({
   category_id: z.string().uuid().nullable().optional(),
   // ISO code the reviewer confirmed. Omitted → the user's own currency, which
   // is what every row recorded before the parser learned to read the token.
-  currency: z.string().regex(/^[A-Za-z]{3}$/).optional(),
+  currency: z
+    .string()
+    .regex(/^[A-Za-z]{3}$/)
+    .optional(),
 });
 
 async function getAuthUser(request: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   return user;
 }
 
 /** PATCH /api/inbox/[id] — approve a queued SMS, creating a real transaction. */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getAuthUser(request);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
   let body: unknown;
-  try { body = await request.json(); } catch {
+  try {
+    body = await request.json();
+  } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const parsed = approveSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 422 });
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.flatten() },
+      { status: 422 },
+    );
   }
 
   // The item must exist, belong to the user, and still be pending.
@@ -67,8 +74,9 @@ export async function PATCH(
   // row holds no currency of its own — the raw message is still here until
   // this approval purges it, so read the token straight from it. Only when
   // the message named none does the account holder's own currency apply.
-  let currency = parsed.data.currency?.toUpperCase()
-    ?? (item.raw_message ? detectCurrency(item.raw_message) ?? undefined : undefined);
+  let currency =
+    parsed.data.currency?.toUpperCase() ??
+    (item.raw_message ? (detectCurrency(item.raw_message) ?? undefined) : undefined);
   if (!currency) {
     const { data: profile } = await dbAdmin
       .from("users")
@@ -79,9 +87,8 @@ export async function PATCH(
   }
 
   // If the reviewer didn't override the category, resolve it from the merchant.
-  const categoryId = category_id !== undefined
-    ? category_id
-    : await resolveCategoryId(user.id, merchant);
+  const categoryId =
+    category_id !== undefined ? category_id : await resolveCategoryId(user.id, merchant);
 
   // A date-only value gets the current time-of-day, so same-day transactions
   // sort by when they were added.
@@ -189,14 +196,14 @@ export async function PATCH(
 
   return NextResponse.json(
     { ...transaction, duplicate: !!existingTx },
-    { status: existingTx ? 200 : 201 }
+    { status: existingTx ? 200 : 201 },
   );
 }
 
 /** DELETE /api/inbox/[id] — discard a queued SMS without creating anything. */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await getAuthUser(request);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

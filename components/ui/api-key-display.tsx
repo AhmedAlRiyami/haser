@@ -18,7 +18,8 @@ export function ApiKeyDisplay({ apiKey }: { apiKey: string }) {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  const masked = apiKey.slice(0, 8) + "•".repeat(Math.max(0, apiKey.length - 12)) + apiKey.slice(-4);
+  const masked =
+    apiKey.slice(0, 8) + "•".repeat(Math.max(0, apiKey.length - 12)) + apiKey.slice(-4);
 
   return (
     <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2">

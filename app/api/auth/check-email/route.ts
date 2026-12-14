@@ -16,11 +16,7 @@ export async function POST(request: NextRequest) {
 
   const email = parsed.data.email.trim().toLowerCase();
 
-  const { data, error } = await dbAdmin
-    .from("users")
-    .select("id")
-    .eq("email", email)
-    .maybeSingle();
+  const { data, error } = await dbAdmin.from("users").select("id").eq("email", email).maybeSingle();
 
   if (error) {
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 });

@@ -20,15 +20,14 @@ export async function GET(request: NextRequest) {
 
   // Anonymize: replace user_id with a masked email for context
   const userIds = [...new Set((data ?? []).map((r) => r.user_id))];
-  const { data: users } = await dbAdmin
-    .from("users")
-    .select("id, email")
-    .in("id", userIds);
+  const { data: users } = await dbAdmin.from("users").select("id, email").in("id", userIds);
 
-  const emailMap = Object.fromEntries((users ?? []).map((u) => [
-    u.id,
-    u.email ? u.email.slice(0, 3) + "***@" + u.email.split("@")[1] : "unknown",
-  ]));
+  const emailMap = Object.fromEntries(
+    (users ?? []).map((u) => [
+      u.id,
+      u.email ? u.email.slice(0, 3) + "***@" + u.email.split("@")[1] : "unknown",
+    ]),
+  );
 
   const rows = (data ?? []).map(({ user_id, ...rest }) => ({
     ...rest,

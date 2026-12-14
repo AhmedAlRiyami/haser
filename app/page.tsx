@@ -72,12 +72,7 @@ function SpendCard({ t }: { t: T }) {
       <div className="border-b border-border p-5">
         <p className="text-xs text-muted-foreground">{t("spentThisMonth")}</p>
         <p className="font-display tabular mt-1.5 text-3xl text-card-foreground">
-          OMR{" "}
-          <AnimatedNumber
-            value={1247.5}
-            minimumFractionDigits={3}
-            maximumFractionDigits={3}
-          />
+          OMR <AnimatedNumber value={1247.5} minimumFractionDigits={3} maximumFractionDigits={3} />
         </p>
         <p className="mt-2 text-xs font-medium text-success">
           {t("lessThanLast", { pct: SAMPLE.change })}
@@ -130,20 +125,13 @@ function IncomingMessage({ t }: { t: T }) {
         <Check className="h-3.5 w-3.5" aria-hidden />
         {t("addedFromMessage")}
       </p>
-      <p className="mt-3 text-sm font-medium text-card-foreground">
-        {SAMPLE.merchant}
-      </p>
+      <p className="mt-3 text-sm font-medium text-card-foreground">{SAMPLE.merchant}</p>
       <div className="mt-1 flex items-center justify-between">
         <span className="tabular text-xs text-muted-foreground">
           {t("cardEnding", { last4: SAMPLE.card })}
         </span>
         <span className="font-display tabular text-sm text-card-foreground">
-          OMR{" "}
-          <AnimatedNumber
-            value={5.915}
-            minimumFractionDigits={3}
-            maximumFractionDigits={3}
-          />
+          OMR <AnimatedNumber value={5.915} minimumFractionDigits={3} maximumFractionDigits={3} />
         </span>
       </div>
     </div>
@@ -224,10 +212,7 @@ export default async function LandingPage() {
               style={{ "--enter-step": 2 } as React.CSSProperties}
             >
               <Link href="/login">
-                <Button
-                  size="lg"
-                  className="group h-12 rounded-full px-7 text-base shadow-glow"
-                >
+                <Button size="lg" className="group h-12 rounded-full px-7 text-base shadow-glow">
                   {t("getStarted")}
                   <ArrowRight
                     className="ms-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
@@ -244,10 +229,7 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <div
-            className="enter space-y-4"
-            style={{ "--enter-step": 3 } as React.CSSProperties}
-          >
+          <div className="enter space-y-4" style={{ "--enter-step": 3 } as React.CSSProperties}>
             <SpendCard t={t} />
             <IncomingMessage t={t} />
           </div>
@@ -324,9 +306,7 @@ export default async function LandingPage() {
       {/* Setup: genuinely a sequence, so it is numbered. */}
       <section id="how" className="scroll-mt-20 border-t border-border/60 bg-card/40">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
-            {t("setupTitle")}
-          </h2>
+          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">{t("setupTitle")}</h2>
 
           <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((id, i) => (
@@ -337,9 +317,7 @@ export default async function LandingPage() {
                 >
                   {i + 1}
                 </span>
-                <h3 className="font-display mt-4 text-lg text-foreground">
-                  {t(`${id}t`)}
-                </h3>
+                <h3 className="font-display mt-4 text-lg text-foreground">{t(`${id}t`)}</h3>
                 <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
                   {t(`${id}b`)}
                 </p>
@@ -352,9 +330,7 @@ export default async function LandingPage() {
       {/* Roadmap: a list, because that is what it is. */}
       <section id="upcoming" className="scroll-mt-20 border-t border-border/60">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
-            {t("roadmapTitle")}
-          </h2>
+          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">{t("roadmapTitle")}</h2>
 
           <ul className="mt-12 divide-y divide-border border-y border-border">
             {ROADMAP.map(({ id, icon: Icon }) => (
@@ -379,14 +355,9 @@ export default async function LandingPage() {
       </section>
 
       {/* Reviews: one lead quote, two supporting. */}
-      <section
-        id="testimonials"
-        className="scroll-mt-20 border-t border-border/60 bg-card/40"
-      >
+      <section id="testimonials" className="scroll-mt-20 border-t border-border/60 bg-card/40">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">
-            {t("reviewsTitle")}
-          </h2>
+          <h2 className="reveal font-display max-w-xl text-4xl md:text-5xl">{t("reviewsTitle")}</h2>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
             <figure className="reveal rounded-2xl border border-border bg-card p-8 shadow-soft">
@@ -398,12 +369,8 @@ export default async function LandingPage() {
                   {t("t1n").charAt(0)}
                 </span>
                 <span className="text-sm">
-                  <span className="font-medium text-foreground">
-                    {t("t1n")}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {t("t1r")}
-                  </span>
+                  <span className="font-medium text-foreground">{t("t1n")}</span>
+                  <span className="block text-xs text-muted-foreground">{t("t1r")}</span>
                 </span>
               </figcaption>
             </figure>
@@ -419,9 +386,7 @@ export default async function LandingPage() {
                   </blockquote>
                   <figcaption className="mt-4 text-sm">
                     <span className="font-medium text-foreground">{t(`${id}n`)}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {t(`${id}r`)}
-                    </span>
+                    <span className="block text-xs text-muted-foreground">{t(`${id}r`)}</span>
                   </figcaption>
                 </figure>
               ))}
@@ -476,9 +441,7 @@ export default async function LandingPage() {
             </span>
             <span className="text-sm font-medium">{tc("brand")}</span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} Haser
-          </p>
+          <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} Haser</p>
           <div className="flex items-center gap-6 text-xs text-muted-foreground">
             <a href="#" className="transition-colors hover:text-foreground">
               {t("privacy")}

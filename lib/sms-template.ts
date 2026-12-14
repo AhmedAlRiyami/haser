@@ -136,7 +136,7 @@ export type DerivedTemplate = { pattern: string; signature: string; default_type
  */
 export function deriveTemplate(
   msg: string,
-  fields: { amount: number; merchant: string; account: string; type: TxType }
+  fields: { amount: number; merchant: string; account: string; type: TxType },
 ): DerivedTemplate | null {
   const spans = [
     findAmountSpan(msg, fields.amount),
@@ -153,7 +153,10 @@ export function deriveTemplate(
   const clean: Span[] = [];
   let lastEnd = -1;
   for (const s of spans) {
-    if (s.start >= lastEnd) { clean.push(s); lastEnd = s.start + s.len; }
+    if (s.start >= lastEnd) {
+      clean.push(s);
+      lastEnd = s.start + s.len;
+    }
   }
 
   let pattern = "";
@@ -185,7 +188,7 @@ export function applyTemplate(
   msg: string,
   pattern: string,
   defaultType: TxType,
-  receivedAt?: string | null
+  receivedAt?: string | null,
 ): AppliedTemplate {
   let groups: Record<string, string> | undefined;
   try {
@@ -195,7 +198,9 @@ export function applyTemplate(
   }
   if (!groups) return null;
 
-  const amountMatch = (groups.amount ?? "").match(/\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?|\.\d{1,3}/);
+  const amountMatch = (groups.amount ?? "").match(
+    /\d{1,3}(?:,\d{3})*(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?|\.\d{1,3}/,
+  );
   if (!amountMatch) return null;
   const amount = num(amountMatch[0]);
   if (!amount || amount <= 0) return null;
@@ -211,15 +216,18 @@ export function applyTemplate(
   const accountRaw = (groups.account ?? "").trim();
   if (accountRaw.replace(/\D/g, "").length < 3) return null;
   // Preserve the masked token; only synthesize a mask for bare digits.
-  const account = /[*x×•·]/i.test(accountRaw) ? accountRaw.toUpperCase() : "****" + accountRaw.replace(/\D/g, "");
+  const account = /[*x×•·]/i.test(accountRaw)
+    ? accountRaw.toUpperCase()
+    : "****" + accountRaw.replace(/\D/g, "");
 
   const type = classifyType(msg) ?? defaultType;
 
   let date = groups.date ? parseDateToken(groups.date) : null;
   if (!date) {
-    date = receivedAt && !isNaN(new Date(receivedAt).getTime())
-      ? new Date(receivedAt).toISOString()
-      : new Date().toISOString();
+    date =
+      receivedAt && !isNaN(new Date(receivedAt).getTime())
+        ? new Date(receivedAt).toISOString()
+        : new Date().toISOString();
   }
 
   // The pattern itself can't carry the currency: `escapeLiteral` wildcards the

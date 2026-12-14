@@ -105,9 +105,7 @@ export function ShortcutSetupGuide({
       {/* Step 2: set up the automation */}
       <div className="space-y-3">
         <h3 className="text-sm font-medium text-foreground">{t("step2Title")}</h3>
-        <p>
-          {t("step2Body")}
-        </p>
+        <p>{t("step2Body")}</p>
         <video
           ref={videoRef}
           src="/shortcut-setup/set-automation.mp4"
