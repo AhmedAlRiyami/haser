@@ -151,7 +151,7 @@ export function cleanMerchant(raw: string): string | null {
   // A lone "+" is what's left when the template wildcarded the phone ref that
   // followed it ("ANTHROPIC* CLAUDE SUB +14152360599" → "… SUB +"). Strip it
   // before the trailing-number rule, which the "+" would otherwise shield
-  // ("BASE44 1270530785 +").
+  // ("TESTSHOP 1234567890 +").
   m = m.replace(/\s+\+$/, "");
   m = m.replace(/\s+\d[\d/.\-]*$/, dropRef);            // bare ref / date
   m = m.replace(/[.،,;:<>«»\s]+$/, "").trim();          // incl. RTL-artifact angle brackets

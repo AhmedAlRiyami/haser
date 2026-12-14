@@ -202,7 +202,7 @@ export function applyTemplate(
 
   // The very cleanup the heuristic parser applies, not a weaker copy of it: a
   // capture group ends wherever the next literal begins, so it keeps the ref
-  // numbers and phone-ref remnants ("BASE44 1270530785 +") that cleanMerchant
+  // numbers and phone-ref remnants ("TESTSHOP 1234567890 +") that cleanMerchant
   // knows to drop. Returning null here is the safe outcome — the message goes
   // to review instead of being auto-confirmed under a one-off name.
   const merchant = cleanMerchant(groups.merchant ?? "");
